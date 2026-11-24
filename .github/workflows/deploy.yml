@@ -9,20 +9,20 @@ on:
   schedule:
     - cron: "7,22,37,52 * * * *"
 
+permissions:
+  contents: read
+
 concurrency:
   group: hermannsoft-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     name: Prepare website
     runs-on: ubuntu-latest
 
-    permissions:
-      contents: read
-
     steps:
-      - name: Download latest Silex files
+      - name: Download private Silex project
         uses: actions/checkout@v6
         with:
           repository: HermannTheGSD/hermannsoft-silex-source
@@ -31,33 +31,59 @@ jobs:
           path: site
           persist-credentials: false
 
-      - name: Prepare website files
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          package-manager-cache: false
+
+      - name: Build website with Silex
         shell: bash
+        working-directory: site
         run: |
           set -euo pipefail
 
-          test -f site/public/index.html
+          test -f public/index.html
 
-          mkdir -p publish
-          cp -a site/public/. publish/
+          if [ -f build.sh ]; then
+            echo "Using Silex build.sh"
+            sh build.sh
+          else
+            echo "Using standard Silex Eleventy build"
+            npx --yes @11ty/eleventy@3.1.6 \
+              --input=public --output=_site
 
-          test -f publish/index.html
+            for dir in css assets js; do
+              if [ -d "public/$dir" ]; then
+                cp -R "public/$dir" "_site/"
+              fi
+            done
+          fi
 
-          echo "Website source:"
-          git -C site rev-parse HEAD
+          test -f _site/index.html
 
-          echo "Files to publish:"
-          find publish -maxdepth 2 -type f
+          if [ -f public/legal-disclaimer.html ]; then
+            test -f _site/legal-disclaimer/index.html
+          fi
 
-          echo "Website preparation successful"
+          for file in _site/index.html \
+                      _site/legal-disclaimer/index.html; do
+            if [ -f "$file" ] && \
+               head -n 1 "$file" | grep -q '^---'; then
+              echo "::error::Unprocessed front matter in $file"
+              exit 1
+            fi
+          done
+
+          echo "Silex website built successfully"
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
 
-      - name: Upload website
+      - name: Upload built website
         uses: actions/upload-pages-artifact@v5
         with:
-          path: publish
+          path: site/_site
 
   deploy:
     name: Deploy website
@@ -73,6 +99,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Publish GitHub Pages
+      - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
