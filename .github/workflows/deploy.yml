@@ -1,4 +1,3 @@
-
 name: Publish HermannSoft Website
 
 on:
@@ -77,16 +76,39 @@ jobs:
 
           echo "Silex website built successfully"
 
-
       - name: Include FX Studio browser editor
-        working-directory: site
+        shell: bash
         run: |
-          test -f fx-studio-online/index.html
-          test -f fx-studio-online/runtime/pyodide.js
-          mkdir -p _site/fx-studio-online
-          cp -a fx-studio-online/. _site/fx-studio-online/
+          set -euo pipefail
 
+          source_dir="site/fx-studio-online"
+          target_dir="site/_site/apps/fx-studio"
 
+          for file in index.html fx-worker.js engine.bin glitch_fx.bin \
+                      runtime/pyodide.js runtime/pyodide.asm.js \
+                      runtime/pyodide.asm.wasm runtime/pyodide-lock.json \
+                      runtime/python_stdlib.zip; do
+            if [[ ! -s "$source_dir/$file" ]]; then
+              echo "::error::Missing or empty on private main branch: fx-studio-online/$file"
+              exit 1
+            fi
+          done
+
+          python3 - "$source_dir/runtime" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          runtime = Path(sys.argv[1])
+          packages = json.loads((runtime / "pyodide-lock.json").read_text())["packages"]
+          for name in ("numpy", "opencv-python", "pillow"):
+              wheel = runtime / packages[name]["file_name"]
+              if not wheel.is_file() or wheel.stat().st_size == 0:
+                  sys.exit(f"::error::Missing or empty on private main branch: {wheel.name}")
+          PY
+
+          mkdir -p "$target_dir"
+          cp -a "$source_dir/." "$target_dir/"
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
