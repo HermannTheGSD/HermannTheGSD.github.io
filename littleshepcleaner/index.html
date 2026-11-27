@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Silex v3.10.0">
-<link rel="stylesheet" href="/css/littleshepcleaner-11eed4ac6db63d3ecda5fae54101e2b8ca1e9f8862b227b7657e150514f7356b.css" />
+<link rel="stylesheet" href="/css/littleshepcleaner-279347c7860fb1f7572e32e6b45392830a65509b41b5cbfff6cef7970fa9f1fc.css" />
 
 <meta name="google-site-verification" content="05WeRmr4yf681RS2C4fBdfe8Gn_ZBRbLM_NEHWckz6U" />
 
@@ -250,7 +250,352 @@ body {
     background-color: #000000 !important;
     min-height: 100%;
 }
+  
+  
+  
+  /* =========================================
+   HermannGSDsoftware - Image Gallery
+   ========================================= */
+
+/* Gallery layout */
+.hgsd-gallery {
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    max-width: 100%;
+    height: auto !important;
+    box-sizing: border-box;
+}
+  
+/* Gallery thumbnails */
+.hgsd-gallery > img {
+    display: block;
+    position: relative !important;
+
+    flex: 0 0 auto;
+    max-width: 100%;
+    min-width: 0;
+
+    object-fit: contain;
+    box-sizing: border-box;
+
+    border: 2px solid #333333;
+    border-radius: 6px;
+    cursor: zoom-in;
+
+    transition:
+        border-color 0.18s ease,
+        filter 0.18s ease;
+}
+
+/* Thumbnail hover */
+.hgsd-gallery > img:hover,
+.hgsd-gallery > img:focus-visible {
+    border-color: #1bff00;
+    filter: brightness(1.12);
+}
+
+/* Fullscreen lightbox */
+#hgsd-lightbox {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 16px;
+    border: none;
+    background: transparent;
+    box-sizing: border-box;
+    overflow: hidden;
+    cursor: zoom-out;
+}
+
+/* Show only when opened */
+#hgsd-lightbox:not([open]) {
+    display: none !important;
+}
+
+#hgsd-lightbox[open] {
+    display: grid !important;
+    place-items: center;
+}
+
+/* Darkened website background */
+#hgsd-lightbox::backdrop {
+    background: rgba(0, 0, 0, 0.92);
+}
+
+/* Enlarged image container */
+#hgsd-lightbox .hgsd-lightbox-frame {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    cursor: default;
+}
+
+/* Enlarged image */
+#hgsd-lightbox .hgsd-lightbox-image {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: calc(100vw - 32px);
+    max-height: 88vh;
+    max-height: 88dvh;
+    object-fit: contain;
+    border-radius: 6px;
+    box-shadow: 0 0 35px rgba(0, 0, 0, 0.65);
+}
+
+/* Close button */
+#hgsd-lightbox .hgsd-lightbox-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+
+    display: grid;
+    place-items: center;
+
+    width: 42px;
+    height: 42px;
+    margin: 0;
+    padding: 0;
+
+    border: 1px solid #777777;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.85);
+    color: #ffffff;
+
+    font-family: Arial, sans-serif;
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+
+    transition:
+        color 0.18s ease,
+        border-color 0.18s ease;
+}
+
+#hgsd-lightbox .hgsd-lightbox-close:hover,
+#hgsd-lightbox .hgsd-lightbox-close:focus-visible {
+    color: #1bff00;
+    border-color: #1bff00;
+}
+
+/* Prevent background scrolling */
+html.hgsd-lightbox-open,
+html.hgsd-lightbox-open body {
+    overflow: hidden !important;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+    .hgsd-gallery {
+        gap: 8px;
+    }
+
+    .hgsd-gallery > img {
+        max-width: 100%;
+    }
+
+    #hgsd-lightbox {
+        padding: 8px;
+    }
+
+    #hgsd-lightbox .hgsd-lightbox-image {
+        max-width: calc(100vw - 16px);
+    }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .hgsd-gallery > img,
+    #hgsd-lightbox .hgsd-lightbox-close {
+        transition: none;
+    }
+}
+  
+  
+  
 </style>
+
+
+
+<script>
+(() => {
+    "use strict";
+
+    function initializeGallery() {
+
+        const thumbnails = document.querySelectorAll(
+            ".hgsd-gallery > img"
+        );
+
+        if (!thumbnails.length) return;
+
+        if (document.getElementById("hgsd-lightbox")) {
+            return;
+        }
+
+        // Create the lightbox
+        const lightbox = document.createElement("dialog");
+
+        lightbox.id = "hgsd-lightbox";
+        lightbox.setAttribute(
+            "aria-label",
+            "Enlarged image"
+        );
+
+        lightbox.innerHTML = `
+            <div class="hgsd-lightbox-frame">
+                <img
+                    class="hgsd-lightbox-image"
+                    alt=""
+                >
+                <button
+                    class="hgsd-lightbox-close"
+                    type="button"
+                    aria-label="Close image"
+                >&#215;</button>
+            </div>
+        `;
+
+        document.body.appendChild(lightbox);
+
+        const enlargedImage = lightbox.querySelector(
+            ".hgsd-lightbox-image"
+        );
+
+        const closeButton = lightbox.querySelector(
+            ".hgsd-lightbox-close"
+        );
+
+        let activeThumbnail = null;
+
+        // Open enlarged image
+        function openImage(thumbnail) {
+
+            if (lightbox.open) return;
+
+            const source =
+                thumbnail.dataset.full ||
+                thumbnail.getAttribute("src") ||
+                thumbnail.currentSrc;
+
+            if (!source) return;
+
+            activeThumbnail = thumbnail;
+
+            enlargedImage.src = source;
+            enlargedImage.alt = thumbnail.alt || "";
+
+            lightbox.showModal();
+
+            document.documentElement.classList.add(
+                "hgsd-lightbox-open"
+            );
+
+            closeButton.focus({
+                preventScroll: true
+            });
+        }
+
+        // Close enlarged image
+        function closeImage() {
+            if (lightbox.open) {
+                lightbox.close();
+            }
+        }
+
+        // Restore the original page
+        lightbox.addEventListener("close", () => {
+
+            document.documentElement.classList.remove(
+                "hgsd-lightbox-open"
+            );
+
+            enlargedImage.removeAttribute("src");
+
+            if (activeThumbnail) {
+                activeThumbnail.focus({
+                    preventScroll: true
+                });
+
+                activeThumbnail = null;
+            }
+        });
+
+        // Close button
+        closeButton.addEventListener(
+            "click",
+            closeImage
+        );
+
+        // Close when clicking outside the image
+        lightbox.addEventListener("click", event => {
+            if (event.target === lightbox) {
+                closeImage();
+            }
+        });
+
+        // Escape key
+        lightbox.addEventListener("cancel", event => {
+            event.preventDefault();
+            closeImage();
+        });
+
+        // Activate all gallery images
+        thumbnails.forEach(thumbnail => {
+
+            thumbnail.setAttribute("tabindex", "0");
+            thumbnail.setAttribute("role", "button");
+            thumbnail.setAttribute("aria-haspopup", "dialog");
+
+            thumbnail.setAttribute(
+                "aria-label",
+                thumbnail.alt
+                    ? "Enlarge: " + thumbnail.alt
+                    : "Enlarge image"
+            );
+
+            thumbnail.addEventListener("click", event => {
+                event.preventDefault();
+                openImage(thumbnail);
+            });
+
+            // Keyboard accessibility
+            thumbnail.addEventListener("keydown", event => {
+
+                if (
+                    event.key === "Enter" ||
+                    event.key === " "
+                ) {
+                    event.preventDefault();
+                    openImage(thumbnail);
+                }
+            });
+        });
+    }
+
+    // Wait until the page is fully structured
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializeGallery,
+            { once: true }
+        );
+    } else {
+        initializeGallery();
+    }
+})();
+</script>
 
 <title>Free Windows Software & Creative Tools | HermannGSDsoftware</title>
 <link rel="icon" href="https://hermannthegsd.github.io/assets/HermannSoftLogo.webp" />
@@ -259,5 +604,5 @@ body {
 <meta name="og:description" property="og:description" content="Discover free Windows software for photo editing, image effects, video processing and creative projects. Explore useful tools and download them for free."/>
 <meta name="og:image" property="og:image" content="https://hermannthegsd.github.io/assets/HermannSoftLogo.webp"/>
 <link href="https://fonts.googleapis.com" rel="preconnect" ><link href="https://fonts.googleapis.com/css2" rel="preconnect" crossorigin ><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P:ital,wght@0,400&display=swap" rel="stylesheet" ><link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:ital,wght@0,400;0,500;0,600;0,700&display=swap" rel="stylesheet" ></head>
-<body id="iq6coh"><div id="itdvq-4-2-3-2-4" class="oss-container"><div id="izufgsj-3" class="silex-default-container"><a href="/" id="i358f-4-2-3-2-4" class="oss-nav__logo">HermannGSDsoftware</a><img id="it841z-2-2-4" src="/assets/HermannSoftLogo.webp"/></div></div><div id="itdvq-4-2-3-4-2" class="oss-container"></div><div id="i3f1xl-2-2-2-3" class="silex-default-container"><div id="iy4iyg-2-2-2-3" class="silex-default-container projects_container site-frame-border auto-grow-content"><div id="ivfe7k-2-2-3-4-2" class="silex-default-container mobile-top-menu site-menu"><A type="button" href="/" id="i6sxu7-3-2-3-4-2">[ MAIN MENU ]</A><A type="button" href="/projects/" id="i6sxu7-2-2-2-4-4-2">[ PROJECTS ]</A><A type="button" href="/legal-disclaimer/" id="i6sxu7-2-2-2-3-3-4-2">[ LEGAL ]</A><A type="button" href="/about/" id="i6sxu7-2-2-2-3-4-4-2">[ ABOUT ]</A><A type="button" href="/contact/" id="i6sxu7-2-2-2-3-4-7-4-2">[ CONTACT ]</A></div><div id="iwalw1-2" class="silex-default-container fx_studiocontainer"><div id="idn62k" class="silex-default-text">LittleShepCleaner</div><div id="ivb0ap" class="silex-default-text">Simple scanner and cleaner for PC. Removes unnecessary temp-files and logs.<br/>Copying and moving data between different operating systems also creates<br/>metadata that you dont need. Here is you own little janitor to help you to take<br/>trash out. With nice retro-look.</div><img id="i4ovoj" src="/assets/screenshot.png"/></div><div id="ihb09j-2" class="silex-default-container fxstudiocontainer"><A href="https://github.com/HermannTheGSD/LittleShepCleaner/releases/download/v1.8.3/LittleShepCleaner-Setup-1.8.3.exe" id="isxhb1" class="silex-default-text">Download LittleShepCleaner x64 (beta)</A><div id="irixaf" class="silex-default-text">Note that actual software may vary from shown picture due to software updates.</div></div><div id="iky0zk" class="silex-default-container"></div></div></div></body>
+<body id="iq6coh"><div id="itdvq-4-2-3-2-4" class="oss-container"><div id="izufgsj-3" class="silex-default-container"><a href="/" id="i358f-4-2-3-2-4" class="oss-nav__logo">HermannGSDsoftware</a><img id="it841z-2-2-4" src="/assets/HermannSoftLogo.webp"/></div></div><div id="itdvq-4-2-3-4-2" class="oss-container"></div><div id="i3f1xl-2-2-2-3" class="silex-default-container"><div id="iy4iyg-2-2-2-3" class="silex-default-container projects_container site-frame-border auto-grow-content"><div id="ivfe7k-2-2-3-4-2" class="silex-default-container mobile-top-menu site-menu"><A type="button" href="/" id="i6sxu7-3-2-3-4-2">[ MAIN MENU ]</A><A type="button" href="/projects/" id="i6sxu7-2-2-2-4-4-2">[ PROJECTS ]</A><A type="button" href="/legal-disclaimer/" id="i6sxu7-2-2-2-3-3-4-2">[ LEGAL ]</A><A type="button" href="/about/" id="i6sxu7-2-2-2-3-4-4-2">[ ABOUT ]</A><A type="button" href="/contact/" id="i6sxu7-2-2-2-3-4-7-4-2">[ CONTACT ]</A></div><div id="iwalw1-2" class="silex-default-container fx_studiocontainer"><div id="idn62k" class="silex-default-text">LittleShepCleaner</div><div id="ivb0ap" class="silex-default-text">Simple scanner and cleaner for PC. Removes unnecessary temp-files and logs.<br/>Copying and moving data between different operating systems also creates<br/>metadata that you dont need. Here is you own little janitor to help you to take<br/>trash out. With nice retro-look.</div></div><div id="in5zwi" class="silex-default-container hgsd-gallery"><img src="/assets/lsc1.png" id="imm6wg"/><img src="/assets/lsc2.png" id="ijhjt2"/><img src="/assets/lsc3.png" id="ii8vqu"/></div><div id="ihb09j-2" class="silex-default-container fxstudiocontainer"><A href="https://github.com/HermannTheGSD/LittleShepCleaner/releases/download/v1.8.3/LittleShepCleaner-Setup-1.8.3.exe" id="isxhb1" class="silex-default-text">Download LittleShepCleaner x64 (beta)</A><div id="irixaf" class="silex-default-text">Note that actual software may vary from shown picture due to software updates.</div></div><div id="iky0zk" class="silex-default-container"></div></div></div></body>
 </html>
