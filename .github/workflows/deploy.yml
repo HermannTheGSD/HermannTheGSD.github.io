@@ -77,6 +77,17 @@ jobs:
 
           echo "Silex website built successfully"
 
+
+      - name: Include FX Studio browser editor
+        working-directory: site
+        run: |
+          test -f fx-studio-online/index.html
+          test -f fx-studio-online/runtime/pyodide.js
+          mkdir -p _site/fx-studio-online
+          cp -a fx-studio-online/. _site/fx-studio-online/
+
+
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
 
