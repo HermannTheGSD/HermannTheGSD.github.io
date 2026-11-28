@@ -1,5 +1,4 @@
 /* Page-specific content styles. Shared layout lives in site.css. */
-#iovvb5-2 { font-family: var(--heading-font); font-size: 24px; font-weight: 400; letter-spacing: -1px; text-align: center; color: #ff00c8; }
 #ikroti-2 { color: #fff800; font-family: var(--body-font); font-size: 17px; text-align: center; }
 #i0ug8u-2 { font-family: Verdana, Geneva, sans-serif; font-weight: 900; }
 #iv9xmt-2 { color: #00b92a; font-family: Verdana, Geneva, sans-serif; font-size: 15px; font-weight: 100; }
@@ -28,4 +27,3 @@
 #ius6ni { color: #fff800; font-family: var(--body-font); font-size: 20px; }
 #iihurf { color: #fff800; font-family: var(--body-font); font-size: 20px; }
 #i4e5xz { color: #fff800; font-family: var(--body-font); font-size: 20px; }
-#iovvb5-2 { font-size: clamp(16px, 2.3vw, 24px); }
