@@ -1,0 +1,26 @@
+FocusBlur Online — Third-party components
+© HermannGSDsoftware 2026 (application code)
+
+The application dynamically loads third-party code and model weights; those
+files are not included in this archive. Their own licenses apply.
+
+Transformers.js v3.8.1 — Apache License 2.0
+Hugging Face and contributors
+Source and license: https://github.com/huggingface/transformers.js/tree/3.8.1
+Project: https://github.com/huggingface/transformers.js
+Runtime URL: https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1
+
+ONNX Runtime Web — MIT License
+Microsoft and contributors; loaded by Transformers.js
+Source and license: https://github.com/microsoft/onnxruntime
+
+Depth Anything V2 Small (ONNX) — Apache License 2.0
+Depth Anything V2 authors and ONNX Community contributors
+Original: https://github.com/DepthAnything/Depth-Anything-V2
+Model: https://huggingface.co/onnx-community/depth-anything-v2-small
+Pinned model revision: 0d8d94ea44f483e26c9c33dad1a97c453ef9b80c
+
+Apache License 2.0 text: ./APACHE-2.0.txt
+The original model and its ONNX conversion are not modified by this app.
+No remote inference API is used: photos are processed locally. The CDN and
+model host receive normal download requests, not the selected image files.

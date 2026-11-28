@@ -1,0 +1,38 @@
+FOCUSBLUR ONLINE 1.0.0 — JULKAISUOHJE
+
+1. Pura ZIP suoraan GitHub Pages -repositoriosi juureen, jossa ovat
+   index.html, assets, projects ja fx-studio-online. Tuloksena on uusi
+   focusblur-online-hakemisto. Älä korvaa vanhoja sivuja tai CSS-tiedostoja.
+2. GitHub Desktop: Commit to main, Push origin. Tarkista GitHub Actionsista
+   tai Settings > Pages, että julkaisu onnistui ja kansio on julkaisuhaarassa.
+   Jos automaatio rakentaa sivuston uudelleen Silex-lähteistä, varmista että
+   se kopioi myös focusblur-online-hakemiston julkaisuartefaktiin.
+3. Avaa https://hermannthegsd.github.io/focusblur-online/ selaimessa.
+   Käytä ensitestiin uutta Edgeä tai Chromea. Älä avaa HTML:ää file://-osoitteella.
+4. Load images: valitse valokuva. Ensimmäinen kerta lataa Transformers.js:n,
+   ONNX-ajoympäristön sekä mallipainot jsDelivristä ja Hugging Facesta.
+   WebGPU käyttää FP32-mallia (99,1 MB), CPU q8-mallia (27,3 MB), lisäksi runtime.
+   WebGPU-virheessä ohjelma yrittää CPU/WASM-tilaa. Latausnopeus ja suorituskyky
+   riippuvat yhteydestä ja laitteesta. Mitään API-avainta ei tarvita.
+5. Kokeile tarkennuspistettä, liukusäätimiä, maskisiveltimiä, Save all JPGs ja
+   Export depth JPG. Tarkista toisella laitteella ennen julkisen linkin lisäämistä.
+6. Silex Projects-sivulle: lisää FocusBlur-korttiin Web-version-painike.
+   Linkki: /focusblur-online/ (tai koko yllä oleva HTTPS-osoite).
+   Poista FocusBlur-kortin Under construction -overlay, jos haluat.
+   Tallenna ja julkaise sivu; säilytä focusblur-online-kansio uuden exportin yli.
+
+Ei Pythonia, npm-asennusta, palvelinta, porttiohjausta eikä omaa GPU-palvelinta.
+Tämä on kevyt V2 Small -versio, ei DA3MONO-LARGE:n täysi porttaus. Sumennus
+on yksinkertaistettu syvyysohjattu algoritmi, ei työpöytäversion tarkka vastine.
+Rajaukset: 2048 px sivu, 6 välilehteä, 35 MB lähtötiedosto. Esikatselu 1000 px.
+Läpinäkyvyys yhdistetään valkoiseen. JPG ei säilytä läpinäkyvyyttä tai EXIF-tietoja.
+HEIC/TIFF eivät kuulu tuettuihin formaatteihin. Save folder toimii selaimissa,
+joissa File System Access API on käytettävissä; muut käyttävät latauksia.
+
+Tarkastukset: Node.js syntaksi (3 JS-tiedostoa); Chromiumin käyttöliittymä ja
+kuvankäsittely testattu keinotekoisella syvyyskartalla ja simuloidulla worker-
+viestinnällä. Testit: esikatselu, JPG-vienti, syvyyskartan JPG, terävä kohde,
+pehmennetty tausta, maski, palautus, vertailu, zoom, välilehdet, virheellinen
+kuva sekä mobiilileveys. Testiympäristön verkkorajoitukset estivät oikean
+mallin latauksen ja normaalin moduuliworkerin end-to-end-verkkotestin.
+Tee siksi vaiheet 3–5 ennen ohjelman linkittämistä kävijöille.
