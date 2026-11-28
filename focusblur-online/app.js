@@ -16,7 +16,7 @@ let worker=null,requestId=0;const waiting=new Map();
 function getWorker(){
  if(worker)return worker;
  if(!window.Worker||!window.OffscreenCanvas||!window.isSecureContext)throw Error("Use a current browser via HTTPS or localhost.");
- worker=new Worker(new URL("./depth-worker.js",location.href),{type:"module"});
+ worker=new Worker(new URL("./depth-worker.js?v=2",location.href),{type:"module"});
  worker.onmessage=({data})=>{const job=waiting.get(data.id);if(!job)return;if(data.message){status(data.message);const p=el("progress");if(Number.isFinite(data.percent)){p.max=100;p.value=data.percent;}else p.removeAttribute("value");return;}waiting.delete(data.id);clearTimeout(job.timer);if(data.error)job.reject(Error(data.error));else job.resolve(data.result);};
  worker.onerror=()=>failWorker("Processing worker failed. Reload the page to retry.");return worker;
 }
