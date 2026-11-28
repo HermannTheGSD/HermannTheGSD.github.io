@@ -13,13 +13,11 @@
 html { min-height: 100%; background: #000; scrollbar-gutter: stable; }
 body { margin: 0; min-height: 100vh; background: #000; color: #e6edf3; font: 16px/1.6 Arial, sans-serif; overflow-wrap: anywhere; }
 .site-width { width: var(--frame-width); max-width: var(--frame-max); margin-inline: auto; }
-.site-header { min-height: 76px; display: flex; align-items: center; padding-inline: var(--frame-border); }
-.site-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--brand-green); text-decoration: none; font-size: 20px; font-weight: 700; line-height: 1.2; }
-.site-brand img { display: block; width: 52px; height: 52px; object-fit: contain; flex: none; }
+
+
 .site-frame { border: var(--frame-border) dashed var(--frame-green); border-radius: 0 10px 10px 10px; min-width: 0; margin-bottom: 20px; }
-.site-menu { display: flex; flex-wrap: wrap; align-content: center; justify-content: flex-end; align-items: center; gap: 10px; min-height: 88px; padding: 10px; }
-.site-menu a { display: block; flex: none; font: 400 20px/26px Arial, sans-serif; color: var(--frame-green); text-decoration: none; white-space: nowrap; }
-.site-menu a:hover, .site-brand:hover { color: var(--brand-green); text-decoration: underline; }
+
+
 a:focus-visible, button:focus-visible, textarea:focus-visible { outline: 2px solid var(--brand-green); outline-offset: 3px; }
 .site-content { padding: 0 var(--frame-padding) 20px; min-width: 0; }
 .site-content img { max-width: 100%; height: auto; object-fit: contain; }
@@ -54,11 +52,43 @@ html.lightbox-open { overflow: hidden; }
 .online-fallback { display: block; width: fit-content; margin: 8px auto 16px; color: var(--frame-green); font-size: 14px; }
 @media (max-width: 768px) {
   :root { --frame-width: calc(100% - 16px); --frame-border: 6px; --frame-padding: 8px; }
-  .site-header { min-height: 68px; }
-  .site-brand { font-size: clamp(14px, 4.5vw, 20px); }
-  .site-brand img { width: 44px; height: 44px; }
-  .site-menu { justify-content: center; gap: 8px; min-height: 80px; padding: 10px 6px; }
-  .site-menu a { font-size: 14px; line-height: 20px; }
+
+
   .site-content .Projects_card { flex-basis: 100%; }
   .gallery-cleaner > button { width: min(100%, 520px); }
 }
+
+/* Shared website header: exact layout used by both online editors. */
+.hgsd-site-header {
+  box-sizing:border-box; display:flex; align-items:center;
+  justify-content:space-between; flex-wrap:wrap; gap:12px;
+  margin:0 calc(0px - var(--hgsd-body-inset, 0px));
+  padding:10px clamp(12px,4vw,48px);
+  background:#000; border-bottom:1px solid #26342a;
+}
+.hgsd-site-header .hgsd-site-brand {
+  display:flex; align-items:center; gap:8px; max-width:100%;
+  color:#1bff00; text-decoration:none; font:700 20px/1.2 Arial,sans-serif;
+}
+.hgsd-site-header .hgsd-site-brand img {
+  display:block; width:46px; height:46px; object-fit:contain; flex:none;
+}
+.hgsd-site-header .hgsd-site-brand span { min-width:0; overflow-wrap:anywhere; }
+.hgsd-site-header .hgsd-site-links {
+  display:flex; align-items:center; flex-wrap:wrap; gap:12px;
+  max-width:100%; margin:0; padding:0;
+}
+.hgsd-site-header .hgsd-site-links a {
+  color:#00b92a; text-decoration:none; font:400 15px/1.2 Arial,sans-serif;
+  white-space:nowrap;
+}
+.hgsd-site-header a:hover { text-decoration:underline; }
+.hgsd-site-header a:focus-visible { outline:2px solid #1bff00; outline-offset:3px; }
+@media (max-width:480px) {
+  .hgsd-site-header .hgsd-site-brand { font-size:16px; }
+  .hgsd-site-header .hgsd-site-links a { font-size:12px; }
+}
+
+/* Preserve existing visual typography when promoting text to semantic headings. */
+.site-content .hgsd-semantic-heading { margin:0; font-size:inherit; font-weight:inherit; }
+.site-content .hgsd-contact-heading { margin:1em 0; font-size:inherit; font-weight:inherit; }
