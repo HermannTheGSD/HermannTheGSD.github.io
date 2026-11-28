@@ -23,6 +23,6 @@ async function handle({id,key,mode,file,controls}){
   const bitmap=await createImageBitmap(file);try{const [w,h]=size(bitmap.width,bitmap.height),c=canvas(w,h),ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(bitmap,0,0,w,h);const blob=await c.convertToBlob({type:'image/png'});images.set(key,{source:c,depth:null});postMessage({id,result:{blob,w,h,scaled:w!==bitmap.width||h!==bitmap.height}});}finally{bitmap.close();}return;
  }
  const record=images.get(key);if(!record)throw Error('Image is no longer open.');
- const bypass=mode!=='depth'&&(controls.original||(controls.blur<=-100&&!controls.highlight));const d=bypass?null:await getDepth(record,id);send(id,'Rendering locally…');const c=render(record.source,d,controls,mode);const blob=await c.convertToBlob({type:mode==='preview'?'image/png':'image/jpeg',quality:1});postMessage({id,result:{blob,w:record.source.width,h:record.source.height}});
+ const bypass=mode!=='depth'&&(controls.original||(controls.blur<=-100&&!controls.highlight));const d=bypass?null:await getDepth(record,id);send(id,'Rendering locally…');const c=render(record.source,d,controls,mode);const blob=await c.convertToBlob({type:mode==='preview'||mode==='transfer'?'image/png':'image/jpeg',quality:1});postMessage({id,result:{blob,w:record.source.width,h:record.source.height}});
 }
 self.onmessage=e=>{const data=e.data;chain=chain.then(()=>handle(data)).catch(err=>{postMessage({id:data.id,error:err?.message||String(err)});});};

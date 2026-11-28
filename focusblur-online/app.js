@@ -3,7 +3,7 @@ const el=id=>document.getElementById(id);
 const labels={blur:"Background blur",band:"Focus range",offset:"Focus offset",highlight:"Highlight roll-off"};
 const tabs=[];
 let nextKey=0,opening=false;
-let current=null, comparing=false, activeStroke=null, directory=null, pending=0, queue=Promise.resolve(), exporting=false;
+let current=null, comparing=false, activeStroke=null, directory=null, pending=0, queue=Promise.resolve(), exporting=false, transferring=false;
 const defaults=()=>({blur:0,band:0,offset:0,highlight:0,focus:null,strokes:[],original:false});
 const status=message=>el("status").textContent=message;
 function enqueue(task){
@@ -39,6 +39,7 @@ function redrawTabs(){
 }
 function select(t){
   current=t;comparing=false;activeStroke=null;redrawTabs();
+  el("sendToFX").disabled=!t||transferring;
   el("adjust").disabled=!t;el("frame").hidden=!t;el("empty").hidden=!!t;
   for(const id of ["save","compare","preview","minus","plus","zoom","large"])el(id).disabled=!t;
   el("title").textContent=t?t.file.name:"Preview";
@@ -96,14 +97,33 @@ el("files").onchange=async()=>{
   for(const file of files){
     if(tabs.length>=6){status("Maximum 6 photos. Close a tab to open more.");break;}
     try{
-      status("Opening "+file.name+"…");
-      const key=++nextKey;const {blob,w,h,scaled}=await enqueue(()=>request({file,key},"source",{}));
-      if(!w||!h)throw new Error("Could not determine image dimensions.");
-      const t={file,key,w,h,c:defaults(),source:URL.createObjectURL(blob),result:null,zoom:1,radius:28,overlay:true,tool:"focus",rev:0};
-      tabs.push(t);select(t);status("Opened "+file.name+(scaled?" · resized to "+w+" × "+h:""));if(el("auto").checked)preview(t);
+      await openImage(file);
     }catch(error){report(error);}
   }
   }finally{opening=false;}
+};
+async function openImage(file, transferred=false){
+  if(tabs.length>=6)throw Error("Maximum 6 photos. Close a tab to open more.");
+  status("Opening "+file.name+"…");
+  const key=++nextKey;const {blob,w,h,scaled}=await enqueue(()=>request({file,key},"source",{}));
+  if(!w||!h)throw Error("Could not determine image dimensions.");
+  const c=defaults();
+  // The incoming photo already contains its edits; don't apply an automatic blur.
+  if(transferred)c.original=true;
+  const t={file,key,w,h,c,source:URL.createObjectURL(blob),result:null,zoom:1,radius:28,overlay:true,tool:"focus",rev:0};
+  tabs.push(t);select(t);
+  status((transferred?"Imported edited image · ":"Opened ")+file.name+(scaled?" · resized to "+w+" × "+h:""));
+  if(!transferred&&el("auto").checked)preview(t);
+}
+el("sendToFX").onclick=async()=>{
+  if(!current||exporting||transferring)return;
+  const t=current,c=structuredClone(t.c);
+  transferring=exporting=true;el("sendToFX").disabled=true;
+  try{
+    await HGSDImageTransfer.send({destination:"../fx-studio-online/",target:"fx",link:el("transferLink"),name:t.file.name,status,
+      render:async()=>{status("Rendering full-size image for FX Studio…");const {blob}=await enqueue(()=>request(t,"transfer",c));return blob;}});
+  }catch(error){report(Error("Image transfer failed: "+(error.message||error)));}
+  finally{transferring=exporting=false;el("sendToFX").disabled=!current;}
 };
 el("preview").onclick=()=>preview(current);
 el("auto").onchange=()=>{if(el("auto").checked)preview(current);else for(const t of tabs){clearTimeout(t.timer);t.rev++;}};
@@ -165,3 +185,4 @@ document.addEventListener("keydown",e=>{
   }else if(key==="f1"){e.preventDefault();el("info").click();}
 });
 select(null);
+HGSDImageTransfer.receive("focus",file=>openImage(file,true),status);
