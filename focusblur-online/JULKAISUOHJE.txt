@@ -1,8 +1,9 @@
-FOCUSBLUR ONLINE 1.0.0 — JULKAISUOHJE
+FOCUSBLUR ONLINE 1.0.1 — JULKAISUOHJE
 
 1. Pura ZIP suoraan GitHub Pages -repositoriosi juureen, jossa ovat
    index.html, assets, projects ja fx-studio-online. Tuloksena on uusi
-   focusblur-online-hakemisto. Älä korvaa vanhoja sivuja tai CSS-tiedostoja.
+   focusblur-online-hakemisto. Päivitettäessä korvaa vain tämän hakemiston
+   samannimiset tiedostot. Älä korvaa muita sivuja tai CSS-tiedostoja.
 2. GitHub Desktop: Commit to main, Push origin. Tarkista GitHub Actionsista
    tai Settings > Pages, että julkaisu onnistui ja kansio on julkaisuhaarassa.
    Jos automaatio rakentaa sivuston uudelleen Silex-lähteistä, varmista että
@@ -36,3 +37,7 @@ pehmennetty tausta, maski, palautus, vertailu, zoom, välilehdet, virheellinen
 kuva sekä mobiilileveys. Testiympäristön verkkorajoitukset estivät oikean
 mallin latauksen ja normaalin moduuliworkerin end-to-end-verkkotestin.
 Tee siksi vaiheet 3–5 ennen ohjelman linkittämistä kävijöille.
+
+Versio 1.0.1: File-, Edit-, View-, Tools- ja Help-pudotusvalikot poistettu.
+Kaikki niiden toiminnot säilyvät suorissa säätimissä, kuvavälilehdissä tai
+Info-painikkeessa. Sivuston navigointi ja näppäinoikotiet säilyvät.

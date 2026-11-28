@@ -164,27 +164,4 @@ document.addEventListener("keydown",e=>{
     e.preventDefault();if(key==="o")el("files").click();else if(key==="s")exportImages("photo");else if(key==="r"&&current)el("reset").click();else if(key==="-")zoom(1/1.2);else if(key==="0")zoom(0);else if(key==="+"||key==="=")zoom(1.2);
   }else if(key==="f1"){e.preventDefault();el("info").click();}
 });
-const menuGroups={
-  File:[["Load images…","open"],["Save all JPGs","save"],["Save folder…","folder"],["Export depth JPG","depth"],["Close current image","closeTab"]],
-  Edit:[["Restore original","reset"],["Reset mask","clear"]],
-  View:[["Auto preview","auto"],["Show mask overlay","showMask"],["Zoom in","plus"],["Zoom out","minus"],["Reset zoom","zoom"],["Enlarge","large"]],
-  Tools:[["Focus point","focus"],["Add to subject","add"],["Remove from subject","remove"]],
-  Help:[["Info","info"]]
-};
-for(const [name,items] of Object.entries(menuGroups)){
-  const group=document.createElement("details"),summary=document.createElement("summary"),list=document.createElement("div");
-  group.name="app-menu";summary.textContent=name;list.className="items";group.append(summary,list);
-  for(const [label,action] of items){
-    const button=document.createElement("button");button.textContent=label;
-    button.onclick=()=>{
-      group.open=false;
-      if(action==="closeTab"){el("tabs").querySelector("[aria-pressed=true]")?.nextElementSibling.click();return;}
-      if(["focus","add","remove"].includes(action)){if(current){current.tool=action;el("tool").value=action;}return;}
-      el(action).click();
-    };
-    list.append(button);
-  }
-  el("menus").append(group);
-}
-document.addEventListener("pointerdown",e=>{if(!e.target.closest("#menus"))for(const menu of el("menus").children)menu.open=false;});
 select(null);
