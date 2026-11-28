@@ -58,19 +58,19 @@ body { min-height:100vh; background:#000; padding-top:0; }
 }
 </style><!-- HGSD FX SEO BEGIN -->
 <title>Free Online Photo Effects, Glitch &amp; Animation Editor | FX Studio</title>
-<meta name="description" content="Add glitch effects and creative filters to photos, layer effects and build animations online for free. Export JPG images or frame sequences; create GIFs with the desktop edition.">
+<meta name="description" content="Add glitch effects and creative filters to photos, layer effects and build animations online for free. Export JPG images, animated GIFs or JPG frame sequences.">
 <link rel="canonical" href="https://hermannthegsd.github.io/fx-studio-online/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HermannGSDsoftware">
 <meta property="og:title" content="Free Online Photo Effects, Glitch &amp; Animation Editor | FX Studio">
-<meta property="og:description" content="Add glitch effects and creative filters to photos, layer effects and build animations online for free. Export JPG images or frame sequences; create GIFs with the desktop edition.">
+<meta property="og:description" content="Add glitch effects and creative filters to photos, layer effects and build animations online for free. Export JPG images, animated GIFs or JPG frame sequences.">
 <meta property="og:url" content="https://hermannthegsd.github.io/fx-studio-online/">
 <meta property="og:image" content="https://hermannthegsd.github.io/assets/HermannSoftLogo.webp">
 <meta property="og:image:alt" content="HermannGSDsoftware logo">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Free Online Photo Effects, Glitch &amp; Animation Editor | FX Studio">
-<meta name="twitter:description" content="Add glitch effects and creative filters to photos, layer effects and build animations online for free. Export JPG images or frame sequences; create GIFs with the desktop edition.">
+<meta name="twitter:description" content="Add glitch effects and creative filters to photos, layer effects and build animations online for free. Export JPG images, animated GIFs or JPG frame sequences.">
 <meta name="twitter:image" content="https://hermannthegsd.github.io/assets/HermannSoftLogo.webp">
 <meta name="twitter:image:alt" content="HermannGSDsoftware logo">
 <link rel="icon" href="/assets/HermannSoftLogo.webp" type="image/webp">
@@ -81,7 +81,7 @@ body { min-height:100vh; background:#000; padding-top:0; }
   "@id": "https://hermannthegsd.github.io/fx-studio-online/#application",
   "name": "FX Studio for Images online",
   "url": "https://hermannthegsd.github.io/fx-studio-online/",
-  "description": "Add glitch effects and creative filters to photos, layer effects and build animations online for free. Export JPG images or frame sequences; create GIFs with the desktop edition.",
+  "description": "Add glitch effects and creative filters to photos, layer effects and build animations online for free. Export JPG images, animated GIFs or JPG frame sequences.",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "Any",
   "isAccessibleForFree": true,
@@ -101,7 +101,7 @@ body { min-height:100vh; background:#000; padding-top:0; }
     "Layered image effects and masks",
     "Reusable custom effect presets",
     "Animation frames and keyframes",
-    "JPG image and JPG frame sequence export"
+    "JPG image, animated GIF and JPG frame sequence export"
   ]
 }
 </script>
@@ -133,8 +133,8 @@ body { min-height:100vh; background:#000; padding-top:0; }
 <section class="work"><div class="bar"><button id="undo">Undo</button><button id="redo">Redo</button><button id="compare">Show original</button><button id="fit">Fit</button><button id="actual">100%</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button></div>
 <div id="stage" class="stage" tabindex="0" aria-label="Preview, drop images here"><div class="empty"><strong>Drop images here</strong><p>Open one or more images, up to 32 MiB each. Larger dimensions are reduced automatically.</p></div><canvas id="canvas"></canvas></div>
 <div id="status" role="status">No image selected</div><div class="bar"><button id="save" class="primary">Export JPG</button><button id="cancelExport" hidden>Cancel export</button><button id="saveProject">Save project</button><button id="desktopSave">Save desktop project</button><button id="openProject">Open project</button><button id="linkFiles" hidden>Choose project images and masks</button><button id="closeTab">Close image</button></div>
-<details id="timeline"><summary>Animation editor</summary><div class="bar"><button id="frameAdd">Add current image as frame</button><button id="play">Play</button><button id="sequence">Export JPG sequence (.zip)</button><button id="frameSave">Export frame as JPG</button></div>
-<div class="keygrid"><label>Frame JPG width<input type="number" id="frameWidth" min="1" placeholder="Original"></label><label>Frame JPG height<input type="number" id="frameHeight" min="1" placeholder="Original"></label><label>Repeat count<input id="repeat" type="number" min="0" value="0" title="0 loops continuously"></label></div><label>Frame background<input type="color" id="frameBg" value="#ffffff"></label><label>Frames<select id="frames"></select></label><label>Duration (ms)<input id="duration" type="number" min="20" max="60000" value="200"></label>
+<details id="timeline"><summary>Animation editor</summary><div class="bar"><button id="frameAdd">Add current image as frame</button><button id="play">Play</button><button id="gifExport">Export GIF</button><button id="sequence">Export JPG sequence (.zip)</button><button id="frameSave">Export frame as JPG</button></div>
+<div class="keygrid"><label>Frame width<input type="number" id="frameWidth" min="1" placeholder="Original"></label><label>Frame height<input type="number" id="frameHeight" min="1" placeholder="Original"></label><label>Repeat count<input id="repeat" type="number" min="0" value="0" title="0 loops continuously"></label></div><label>Frame background<input type="color" id="frameBg" value="#ffffff"></label><label>Frames<select id="frames"></select></label><label>Duration (ms)<input id="duration" type="number" min="20" max="60000" value="200"></label>
 <div class="bar"><button id="frameUpdate">Capture current effects</button><button id="frameCopy">Duplicate frame</button><button id="frameUp">Earlier</button><button id="frameDown">Later</button><button id="frameDelete">Remove frame</button></div>
 <div class="bar"><button id="prevFrame">Previous frame</button><button id="nextFrame">Next frame</button><button id="durationAll">Apply duration to all</button></div><label>Frames to add<input id="frameNumber" type="number" min="1" max="500" value="5"></label><button id="addMany">Add multiple frames</button>
 <label>Frame image<select id="frameSource"></select></label><label>Frame layer<select id="frameLayer"></select></label><div class="keygrid"><div id="frameParams"></div><label>Amount (%)<input id="keyAmount" type="number" min="0" max="100"></label><label>Opacity (%)<input id="keyOpacity" type="number" min="0" max="100"></label><label>Seed<input id="keySeed" type="number" min="0" max="2147483647"></label></div><label><input id="keyVisible" type="checkbox"> Layer visible</label><div class="bar"><button id="keySave">Set keyframe</button><button id="keyClear">Clear keyframe</button><button id="keyInterpolate">Interpolate keyframes</button></div><label>Animation style<select id="style"></select></label><label>Animate property<select id="autoProp"></select></label><div class="keygrid"><label>From<input id="autoStart" type="number"></label><label>To<input id="autoEnd" type="number"></label><label>Cycles<input id="autoCycles" type="number" value="1" min="1" max="30"></label></div><label>Random seed<input id="autoSeed" type="number" min="0" max="2147483647" value="17"></label><button id="animate">Animate property</button><button id="animateAll">Animate entire effect</button></details>
@@ -153,17 +153,17 @@ body { min-height:100vh; background:#000; padding-top:0; }
     <li>Use the JPG export option to save your edited image.</li>
   </ol>
   <h2>Create animated images and prepare frames for an animated GIF</h2>
-  <p>The animation editor lets you create frames from an image, change their duration, animate effect properties and interpolate between keyframes. Preview the animation and export the frames as a JPG sequence in a ZIP file.</p>
-  <p>Looking for a GIF animation maker with direct animated GIF export? The free <a href="/fx-studio-for-images/">FX Studio for Images desktop edition for Windows</a> supports animated GIF creation. The browser edition exports JPG images and JPG frame sequences, not finished GIF files.</p>
+  <p>The animation editor lets you create frames from an image, change their duration, animate effect properties and interpolate between keyframes. Preview the animation and export an animated GIF or the frames as a JPG sequence in a ZIP file.</p>
+  <p>Create and export animated GIFs directly in the browser. The free <a href="/fx-studio-for-images/">FX Studio for Images desktop edition for Windows</a> also supports animated GIF creation.</p>
   <h2>Frequently asked questions</h2>
   <h3>Can I use FX Studio for Images without installing software?</h3>
   <p>Yes. The online edition runs in a compatible web browser. The desktop edition is a separate download.</p>
   <h3>Can I combine multiple photo effects?</h3>
   <p>Yes. Use effect layers and their settings to build a custom look. The desktop edition offers additional capabilities.</p>
   <h3>Can I create animations from a single photo?</h3>
-  <p>Yes. Add frames from the image, animate effect properties and preview the result. Export JPG frames online or use the desktop edition for animated GIF export.</p>
+  <p>Yes. Add frames from the image, animate effect properties and preview the result. Export an animated GIF or JPG frames online.</p>
   <h3>What image files can I export online?</h3>
-  <p>Export edited images as JPG files or export animation frames as a JPG sequence. The editor accepts image files up to 32 MiB each and may reduce larger image dimensions automatically.</p>
+  <p>Export edited still images as JPG files. Export animations as animated GIFs or JPG frame sequences. The editor accepts image files up to 32 MiB each and may reduce larger image dimensions automatically.</p>
   <p>Developed by <a href="/">HermannGSDsoftware</a>. See the <a href="/fx-studio-for-images/">FX Studio project and free Windows download</a> for more information.</p>
 </section>
 <!-- HGSD FX GUIDE END -->
@@ -524,7 +524,7 @@ function refresh(){const L=current();$('tabs').replaceChildren(...docs.map(d=>bu
  if(L){parameterFields(L);$('seed').value=L.seed;$('amount').parentElement.hidden=!!(L.params||L.children);$('amount').min=signed.has(L.type)?-100:0;for(const key of ['amount','opacity']){$(key).value=L[key];$(key+'Out').textContent=L[key]+'%'}$('blend').value=L.blend;$('visible').textContent=L.visible?'Hide layer':'Show layer';$('up').disabled=doc.sel===doc.layers.length-1;$('down').disabled=doc.sel===0;$('clearMask').disabled=$('invertMask').disabled=!L.mask}
  $('compare').textContent=original?'Show edited':'Show original';$('stage').classList.toggle('loaded',!!doc);
  options($('frames'),frames.map((f,i)=>[i,(i+1)+'. '+f.doc.name+' · '+f.duration+' ms'+(Object.keys(f.keys||{}).length?' ◆':'')]));$('frames').selectedIndex=frame;
- for(const id of ['sequence','frameDelete','frameUpdate','frameCopy','frameSave','frameUp','frameDown','play','duration'])$(id).disabled=!frames[frame];$('animate').disabled=!L||!frames.length;if(frames[frame])$('duration').value=frames[frame].duration;
+ $('gifExport').disabled=frames.length<2;for(const id of ['sequence','frameDelete','frameUpdate','frameCopy','frameSave','frameUp','frameDown','play','duration'])$(id).disabled=!frames[frame];$('animate').disabled=!L||!frames.length;if(frames[frame])$('duration').value=frames[frame].duration;
  $('addMany').disabled=!doc;frameFields();autoFields();dragLayers();effects();schedule()}
 let generation=0,previewBusy=false;
 function schedule(){generation++;if(previewBusy)return;cancelAnimationFrame(pending);pending=requestAnimationFrame(async()=>{const ticket=generation;previewBusy=true;try{if(!doc)return;const f=frameView&&frames[frame],d=f?f.doc:doc;let [w,h]=f?frameSize(d.image):[d.image.naturalWidth,d.image.naturalHeight];if(!within(w,h)){w=d.image.naturalWidth;h=d.image.naturalHeight}
@@ -556,10 +556,10 @@ document.addEventListener('keydown',e=>{
  if(id){e.preventDefault();if(!$(id).disabled)$(id).click()}
 });
 function download(blob,name){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)}
-let exportToken=0;
-$('cancelExport').onclick=()=>{exportToken++;$('cancelExport').hidden=true;note('Export cancelled')};
-function frameCanvas(im,w,h){
- const c=surface(w,h),ctx=c.getContext('2d');ctx.fillStyle=$('frameBg').value;ctx.fillRect(0,0,w,h);
+let exportToken=0,gifCancel=null;
+$('cancelExport').onclick=()=>{exportToken++;gifCancel?.();$('cancelExport').hidden=true;note('Export cancelled')};
+function frameCanvas(im,w,h,bg=$('frameBg').value){
+ const c=surface(w,h),ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
  const ratio=Math.min(w/im.naturalWidth,h/im.naturalHeight),dw=Math.max(1,Math.round(im.naturalWidth*ratio)),dh=Math.max(1,Math.round(im.naturalHeight*ratio));ctx.drawImage(im,Math.floor((w-dw)/2),Math.floor((h-dh)/2),dw,dh);return c;
 }
 function frameSize(im){
@@ -567,7 +567,7 @@ function frameSize(im){
  return [W||(H?Math.max(1,Math.round(H*r)):im.naturalWidth),H||(W?Math.max(1,Math.round(W/r)):im.naturalHeight)];
 }
 for(const id of ['frameWidth','frameHeight','frameBg'])$(id).addEventListener('input',()=>{if(frameView)schedule()});
-async function jpg(d,layers,suffix='',w=d.image.naturalWidth,h=d.image.naturalHeight){const token=++exportToken;$('cancelExport').hidden=false;note('Rendering JPG…');try{if(!within(w,h))throw Error('Maximum output is 2,048 px per side and 3 megapixels');const c=await render(d,clone(layers),w,h,()=>token!==exportToken,suffix?frameCanvas(d.image,w,h):d.image),ctx=c.getContext('2d');ctx.globalCompositeOperation='destination-over';ctx.fillStyle='white';ctx.fillRect(0,0,w,h);
+async function jpg(d,layers,suffix='',w=d.image.naturalWidth,h=d.image.naturalHeight){gifCancel?.();const token=++exportToken;$('cancelExport').hidden=false;note('Rendering JPG…');try{if(!within(w,h))throw Error('Maximum output is 2,048 px per side and 3 megapixels');const c=await render(d,clone(layers),w,h,()=>token!==exportToken,suffix?frameCanvas(d.image,w,h):d.image),ctx=c.getContext('2d');ctx.globalCompositeOperation='destination-over';ctx.fillStyle='white';ctx.fillRect(0,0,w,h);
  const blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',1));if(!blob||blob.type!=='image/jpeg')throw Error('Browser could not encode this image at full resolution');if(token!==exportToken)return;download(blob,d.name.replace(/\.[^.]+$/,'')+suffix+'-FXStudio.jpg');note('Exported JPG · '+w+' × '+h+' px')}catch(e){if(token===exportToken)note('Export failed: '+e.message,true)}finally{if(token===exportToken)$('cancelExport').hidden=true}}
 $('save').onclick=()=>jpg(doc,doc.layers);
 function presetList(){options($('presets'),presets.map((p,i)=>[i,p.name]));refresh()}
@@ -714,7 +714,7 @@ function frameArchive(entries){
  return new Blob([...blocks,...directory,end],{type:'application/zip'});
 }
 $('sequence').onclick=async()=>{
- const token=++exportToken,entries=[];let total=0;pause();$('cancelExport').hidden=false;
+ gifCancel?.();const token=++exportToken,entries=[];let total=0;pause();$('cancelExport').hidden=false;
  try{
    if(frames.length>65535)throw Error('Too many frames for one ZIP');
    const W=$('frameWidth').valueAsNumber,H=$('frameHeight').valueAsNumber;
@@ -734,6 +734,56 @@ $('sequence').onclick=async()=>{
    }
    if(token!==exportToken)return;download(frameArchive(entries),'FXStudio-JPG-frames.zip');note('Exported '+entries.length+' JPG frames');
  }catch(e){if(token===exportToken)note(e.message,true)}finally{if(token===exportToken)$('cancelExport').hidden=true}
+};
+
+// Animated GIFs use a single canvas size and the existing local Pillow encoder.
+$('gifExport').onclick=async()=>{
+ if(frames.length<2)return;
+ gifCancel?.();
+ const token=++exportToken,parts=[];let total=0,encoder=null,pending=null,workerError=null;
+ const cancel=()=>{encoder?.terminate();encoder=null;pending?.reject(Error('Export cancelled'));pending=null};
+ gifCancel=cancel;pause();$('cancelExport').hidden=false;
+ try{
+   if(!['frameWidth','frameHeight'].every(id=>$(id).checkValidity()))throw Error('Choose positive whole frame dimensions.');
+   const repeats=$('repeat').value===''?0:$('repeat').valueAsNumber;
+   if(!Number.isInteger(repeats)||repeats<0||repeats>65536)throw Error('Choose a repeat count from 0 to 65,536.');
+   const batch=frames.map(f=>({doc:f.doc,layers:clone(f.layers),duration:f.duration}));
+   const [w,h]=frameSize(batch[0].doc.image),bg=$('frameBg').value;
+   if(!within(w,h))throw Error('Maximum output is 2,048 px per side and 3 megapixels');
+   encoder=new Worker('gif-worker.js');
+   function fail(error){workerError=error;pending?.reject(error);pending=null}
+   encoder.onmessage=({data})=>{
+     if(data?.error)return fail(Error(data.error));
+     if(!(data?.buffer instanceof ArrayBuffer))return fail(Error('GIF encoder returned invalid data'));
+     const request=pending;pending=null;request?.resolve(new Uint8Array(data.buffer));
+   };
+   encoder.onerror=event=>{event.preventDefault();fail(Error('GIF encoder failed to start. Open the editor through your website.'))};
+   encoder.onmessageerror=()=>fail(Error('GIF encoder returned invalid data'));
+   function encode(pixels,duration,first){
+     if(workerError)throw workerError;
+     return new Promise((resolve,reject)=>{
+       pending={resolve,reject};
+       encoder.postMessage({rgba:pixels.data,w,h,duration,first,repeats},[pixels.data.buffer]);
+     });
+   }
+   for(const [i,f] of batch.entries()){
+     if(token!==exportToken)return;
+     note('Rendering GIF frame '+(i+1)+' / '+batch.length);
+     const c=await render(f.doc,f.layers,w,h,()=>token!==exportToken,frameCanvas(f.doc.image,w,h,bg));
+     if(token!==exportToken)return;
+     const ctx=c.getContext('2d');ctx.globalCompositeOperation='destination-over';ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+     note('Encoding GIF frame '+(i+1)+' / '+batch.length);
+     const bytes=await encode(ctx.getImageData(0,0,w,h),Math.round(f.duration/10)*10,i===0);
+     if(token!==exportToken)return;
+     total+=bytes.length;if(total+1>128*1024**2)throw Error('GIF exceeds 128 MiB. Reduce the frame dimensions or frame count.');
+     parts.push(bytes);
+   }
+   if(token!==exportToken)return;
+   parts.push(Uint8Array.of(0x3b));download(new Blob(parts,{type:'image/gif'}),'FXStudio-animation.gif');
+   note('Exported GIF · '+batch.length+' frames · '+w+' × '+h+' px');
+ }catch(e){if(token===exportToken)note('GIF export failed: '+e.message,true)}finally{
+   cancel();if(gifCancel===cancel)gifCancel=null;if(token===exportToken)$('cancelExport').hidden=true;
+ }
 };
 
 function frameFields(){const f=frames[frame];for(const k of frameControls)$(k).disabled=!f;options($('frameSource'),docs.map((d,i)=>[i,d.name]));$('frameSource').selectedIndex=f?docs.indexOf(f.doc):-1;
