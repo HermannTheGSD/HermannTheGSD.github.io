@@ -1,4 +1,4 @@
-FOCUSBLUR ONLINE 1.0.1 — JULKAISUOHJE
+FOCUSBLUR ONLINE 1.0.2 — JULKAISUOHJE
 
 1. Pura ZIP suoraan GitHub Pages -repositoriosi juureen, jossa ovat
    index.html, assets, projects ja fx-studio-online. Tuloksena on uusi
@@ -41,3 +41,13 @@ Tee siksi vaiheet 3–5 ennen ohjelman linkittämistä kävijöille.
 Versio 1.0.1: File-, Edit-, View-, Tools- ja Help-pudotusvalikot poistettu.
 Kaikki niiden toiminnot säilyvät suorissa säätimissä, kuvavälilehdissä tai
 Info-painikkeessa. Sivuston navigointi ja näppäinoikotiet säilyvät.
+
+Versio 1.0.2: hakukoneoptimoitu sivuotsikko, kuvaus, canonical, robots,
+Open Graph, X/Twitter Card ja WebApplication/WebPage JSON-LD. Englanninkielinen
+käyttöohje ja FAQ ohjelman alla. Ei linkkiä työpöytäversioon. JavaScript-
+tiedostot ja kuvankäsittely ovat ennallaan.
+Julkaisun jälkeen: lisää Projects-sivulle kuvaava linkki (esimerkiksi
+Free AI photo background blur and depth map generator), pyydä indeksointia
+Google Search Consolen URL Inspection -työkalulla ja lisää sivun URL
+mahdolliseen nykyiseen sitemap.xml-tiedostoon. Älä korvaa koko sivuston
+sivustokarttaa tai robots.txt-tiedostoa tällä päivityksellä.

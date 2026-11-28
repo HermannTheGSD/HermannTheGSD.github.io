@@ -1,17 +1,192 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Free browser-based AI depth map and photo background blur editor. Adjust focus and export JPG images locally."><link rel="icon" href="../assets/HermannSoftLogo.webp"><title>FocusBlur Online · AI Depth Map &amp; Lens Blur · HermannGSDsoftware</title>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#111613">
+  <title>Free AI Photo Background Blur &amp; Depth Map Generator | FocusBlur</title>
+  <meta name="description" content="Blur photo backgrounds, create AI depth maps and adjust selective focus online for free. Simulate shallow depth of field and export JPGs without uploading photos.">
+  <meta name="author" content="HermannGSDsoftware">
+  <meta name="application-name" content="FocusBlur Online">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://hermannthegsd.github.io/focusblur-online/">
+  <link rel="icon" href="../assets/HermannSoftLogo.webp" type="image/webp">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HermannGSDsoftware">
+  <meta property="og:title" content="Free AI Photo Background Blur &amp; Depth Map Generator | FocusBlur">
+  <meta property="og:description" content="Blur photo backgrounds, create AI depth maps and adjust selective focus online for free. Simulate shallow depth of field and export JPGs without uploading photos.">
+  <meta property="og:url" content="https://hermannthegsd.github.io/focusblur-online/">
+  <meta property="og:image" content="https://hermannthegsd.github.io/assets/HermannSoftLogo.webp">
+  <meta property="og:image:type" content="image/webp">
+  <meta property="og:image:width" content="500">
+  <meta property="og:image:height" content="500">
+  <meta property="og:image:alt" content="HermannGSDsoftware logo">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Free AI Photo Background Blur &amp; Depth Map Generator | FocusBlur">
+  <meta name="twitter:description" content="Blur photo backgrounds, create AI depth maps and adjust selective focus online for free. Simulate shallow depth of field and export JPGs without uploading photos.">
+  <meta name="twitter:image" content="https://hermannthegsd.github.io/assets/HermannSoftLogo.webp">
+  <meta name="twitter:image:alt" content="HermannGSDsoftware logo">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://hermannthegsd.github.io/#organization",
+      "name": "HermannGSDsoftware",
+      "url": "https://hermannthegsd.github.io/",
+      "logo": "https://hermannthegsd.github.io/assets/HermannSoftLogo.webp"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://hermannthegsd.github.io/focusblur-online/#webpage",
+      "url": "https://hermannthegsd.github.io/focusblur-online/",
+      "name": "Free AI Photo Background Blur & Depth Map Generator | FocusBlur",
+      "description": "Blur photo backgrounds, create AI depth maps and adjust selective focus online for free. Simulate shallow depth of field and export JPGs without uploading photos.",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://hermannthegsd.github.io/#organization"
+      },
+      "mainEntity": {
+        "@id": "https://hermannthegsd.github.io/focusblur-online/#app"
+      }
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://hermannthegsd.github.io/focusblur-online/#app",
+      "name": "FocusBlur Online",
+      "alternateName": "FocusBlur Depthmapper Online",
+      "url": "https://hermannthegsd.github.io/focusblur-online/",
+      "description": "Blur photo backgrounds, create AI depth maps and adjust selective focus online for free. Simulate shallow depth of field and export JPGs without uploading photos.",
+      "applicationCategory": "MultimediaApplication",
+      "applicationSubCategory": "Photo editing and depth map generation",
+      "operatingSystem": "Any operating system with a compatible web browser",
+      "browserRequirements": "Modern browser with JavaScript, Web Workers, OffscreenCanvas and HTTPS; WebGPU or WebAssembly for AI inference. Internet access required for initial model and runtime download.",
+      "softwareVersion": "1.0.2",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR",
+        "url": "https://hermannthegsd.github.io/focusblur-online/"
+      },
+      "featureList": [
+        "AI depth map generation from a single photo using Depth Anything V2 Small",
+        "Depth-guided photo background and lens blur",
+        "Adjustable focus point, focus range, focus offset and highlight roll-off",
+        "Manual subject mask correction",
+        "Original image comparison and zoom",
+        "JPG photo and grayscale depth map export",
+        "Local browser processing using WebGPU or CPU/WASM"
+      ],
+      "publisher": {
+        "@id": "https://hermannthegsd.github.io/#organization"
+      },
+      "image": "https://hermannthegsd.github.io/assets/HermannSoftLogo.webp"
+    }
+  ]
+}
+  </script>
 <style>
 :root{color-scheme:dark;--bg:#111613;--surface:#19201b;--line:#354238;--lime:#b5ee83;--ink:#ecf1e9;--muted:#a6b3a7;font:15px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
 *{box-sizing:border-box}body{margin:0}header,footer,nav,.row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}header{padding:16px clamp(14px,3vw,40px);border-bottom:1px solid var(--line);justify-content:space-between}h1{font:600 clamp(20px,3vw,29px)/1.2 Georgia,serif;margin:0}h1 span{color:var(--lime)}button,select,summary{font:inherit;color:inherit;background:#222c24;border:1px solid var(--line);border-radius:6px;padding:7px 11px;cursor:pointer}button:hover,summary:hover{border-color:var(--lime)}button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--lime)}button:disabled{opacity:.48;cursor:default}.primary{background:var(--lime);color:#152011;border-color:transparent;font-weight:650}main{max-width:1700px;margin:auto;padding:18px clamp(12px,2vw,32px)}#tabs{display:flex;gap:8px;overflow:auto;margin-bottom:12px}.tab{display:flex;white-space:nowrap}.tab img{height:24px;width:32px;object-fit:cover;vertical-align:middle;margin-right:6px}.tab [aria-pressed=true]{border-color:var(--lime)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px}.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}h2{font-size:17px;margin:0 0 12px}fieldset{border:0;margin:0;padding:0}legend{font-weight:650;margin-bottom:10px}.control{display:block;margin:0 0 14px}.control output{float:right;color:var(--lime);font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--lime)}input[type=checkbox]{accent-color:var(--lime)}hr{border:0;border-top:1px solid var(--line);margin:18px 0}.viewer{padding:0;overflow:hidden;display:flex;flex-direction:column}.bar{padding:10px 12px;justify-content:space-between}.viewport{background:#0a100c;min-height:240px;height:min(62vh,740px);overflow:auto;display:grid;align-items:safe center;justify-items:safe center}.viewer:fullscreen .viewport{flex:1;height:auto}.empty{padding:24px;text-align:center;color:var(--muted);max-width:420px}.empty strong{display:block;font:500 27px Georgia,serif;color:var(--ink);margin:8px}.empty button{margin:12px}.frame{position:relative;flex:none}.frame img{display:block;width:100%;height:100%}.frame canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}small,footer{color:var(--muted)}footer{margin-top:14px;min-height:1.6em}progress{width:80px;accent-color:var(--lime)}dialog{max-width:min(470px,94vw);border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:25px}dialog::backdrop{background:#000a}[hidden]{display:none!important}.row select{max-width:100%}#compare{touch-action:none;user-select:none}#status{overflow-wrap:anywhere}@media(max-width:780px){.layout{grid-template-columns:1fr}.viewport{height:46vh}.bar{gap:5px}header{gap:12px}}
 
-html{background:#000}body{background:#000;min-height:100vh}.site-top{padding:10px clamp(12px,4vw,48px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #26342a}.site-brand{display:flex;align-items:center;gap:8px;color:#1bff00;font:bold 20px Arial,sans-serif;text-decoration:none}.site-brand img{width:46px;height:46px;object-fit:contain}.site-links{display:flex;flex-wrap:wrap;gap:12px}.site-links a{color:#00b92a;text-decoration:none;font:15px Arial,sans-serif}.site-links a:hover,.site-brand:hover{text-decoration:underline}header{background:var(--bg)}main{background:var(--bg);border-radius:0 0 10px 10px}.privacy{color:var(--muted);font-size:13px;margin:0 0 12px}.privacy a,dialog a{color:var(--lime)}.frame img{object-fit:contain}@media(max-width:480px){.site-brand{font-size:16px}.site-links a{font-size:12px}.panel{padding:10px}.viewer{padding:0}}
-</style></head><body><div class="site-top"><a class="site-brand" href="../">HermannGSDsoftware<img src="../assets/HermannSoftLogo.webp" alt=""></a><nav class="site-links" aria-label="Website navigation"><a href="../">[ MAIN MENU ]</a><a href="../projects/">[ PROJECTS ]</a><a href="../legal-disclaimer/">[ LEGAL ]</a><a href="../about/">[ ABOUT ]</a><a href="../contact/">[ CONTACT ]</a></nav></div>
+html{background:#000;scrollbar-gutter:stable}body{background:#000;min-height:100vh}header{background:var(--bg)}main{background:var(--bg);border-radius:0 0 10px 10px}.privacy{color:var(--muted);font-size:13px;margin:0 0 12px}.privacy a,dialog a{color:var(--lime)}.frame img{object-fit:contain}@media(max-width:480px){.panel{padding:10px}.viewer{padding:0}}
+
+/* Shared HermannGSDsoftware website navigation. */
+.hgsd-site-header {
+  box-sizing:border-box; display:flex; align-items:center;
+  justify-content:space-between; flex-wrap:wrap; gap:12px;
+  margin:0 calc(0px - var(--hgsd-body-inset, 0px));
+  padding:10px clamp(12px,4vw,48px);
+  background:#000; border-bottom:1px solid #26342a;
+}
+.hgsd-site-header .hgsd-site-brand {
+  display:flex; align-items:center; gap:8px; max-width:100%;
+  color:#1bff00; text-decoration:none; font:700 20px/1.2 Arial,sans-serif;
+}
+.hgsd-site-header .hgsd-site-brand img {
+  display:block; width:46px; height:46px; object-fit:contain; flex:none;
+}
+.hgsd-site-header .hgsd-site-brand span { min-width:0; overflow-wrap:anywhere; }
+.hgsd-site-header .hgsd-site-links {
+  display:flex; align-items:center; flex-wrap:wrap; gap:12px;
+  max-width:100%; margin:0; padding:0;
+}
+.hgsd-site-header .hgsd-site-links a {
+  color:#00b92a; text-decoration:none; font:400 15px/1.2 Arial,sans-serif;
+  white-space:nowrap;
+}
+.hgsd-site-header a:hover { text-decoration:underline; }
+.hgsd-site-header a:focus-visible { outline:2px solid #1bff00; outline-offset:3px; }
+@media (max-width:480px) {
+  .hgsd-site-header .hgsd-site-brand { font-size:16px; }
+  .hgsd-site-header .hgsd-site-links a { font-size:12px; }
+}
+
+/* FocusBlur guide: same layout as the FX Studio Online guide, with FocusBlur colors. */
+.hgsd-focus-guide { box-sizing:border-box; width:calc(100% - 24px); max-width:1100px; margin:30px auto 40px; padding:24px clamp(16px,4vw,36px); color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:12px; line-height:1.65; overflow-wrap:anywhere; }
+.hgsd-focus-guide .guide-title { font-size:clamp(22px,3vw,30px); line-height:1.25; margin:0 0 12px; color:var(--ink); }
+.hgsd-focus-guide h3 { font-size:19px; line-height:1.35; margin:24px 0 8px; color:var(--ink); }
+.hgsd-focus-guide h4 { font-size:16px; margin:18px 0 6px; color:var(--ink); }
+.hgsd-focus-guide p { margin:0 0 12px; color:#d5e0d4; }
+.hgsd-focus-guide ol { padding-left:24px; margin:8px 0 16px; }
+.hgsd-focus-guide li { margin:5px 0; }
+.hgsd-focus-guide a { color:var(--lime); text-decoration:underline; }
+.hgsd-focus-guide a:focus-visible { outline:2px solid var(--lime); outline-offset:3px; }
+.hgsd-focus-guide p:last-child { margin-bottom:0; }
+</style></head><body><div class="hgsd-site-header">
+  <a class="hgsd-site-brand" href="/"><span>HermannGSDsoftware</span><img src="/assets/HermannSoftLogo.webp" alt="" width="46" height="46"></a>
+  <nav class="hgsd-site-links" aria-label="Website navigation">
+    <a href="/">[ MAIN MENU ]</a>
+    <a href="/projects/">[ PROJECTS ]</a>
+    <a href="/legal-disclaimer/">[ LEGAL ]</a>
+    <a href="/about/">[ ABOUT ]</a>
+    <a href="/contact/">[ CONTACT ]</a>
+  </nav>
+</div>
 <header><h1>FocusBlur <span>/</span> Online</h1><nav aria-label="File actions"><button class="primary" id="open">Load images…</button><button id="save">Save all JPGs</button><button id="folder">Save folder…</button><button id="info">Info</button></nav></header>
 <main><p class="privacy">Local processing · No photo uploads · First use downloads AI files (27–99 MB plus runtime). Up to 2048 px per side, 6 photos. <a href="./THIRD_PARTY.txt">Model &amp; library information</a></p><input id="files" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.bmp,.avif" hidden><div id="tabs" aria-label="Open images"></div>
 <div class="layout"><section class="panel viewer" id="viewer"><div class="row bar"><strong id="title">Preview</strong><div class="row"><button id="minus" aria-label="Zoom out">−</button><button id="zoom">100%</button><button id="plus" aria-label="Zoom in">+</button><button id="large">Enlarge</button></div></div><div class="viewport" id="view"><div class="empty" id="empty"><strong>Open a photograph</strong>Choose a focus point and adjust the background blur.<br><button id="browse">Choose images…</button></div><div class="frame" id="frame" hidden><img id="photo" alt="Current photograph" draggable="false"><canvas id="overlay" aria-label="Focus point and mask brush canvas"></canvas></div></div>
 <div class="row bar"><button id="compare">Hold to compare</button><button id="preview">Render preview</button><label><input type="checkbox" id="auto" checked> Auto preview</label></div></section>
 <aside class="panel"><fieldset id="adjust" disabled><legend>Lens adjustments</legend><div id="sliders"></div><button id="reset">Restore original</button><hr><h2>Focus &amp; mask</h2><label>Tool <select id="tool"><option value="focus">Focus point</option><option value="add">Add to subject</option><option value="remove">Remove from subject</option></select></label><label class="control" style="margin-top:12px">Brush radius <output id="brushValue">28 px</output><input id="brush" type="range" min="4" max="180" value="28"></label><label><input type="checkbox" id="showMask" checked> Show mask overlay</label><div class="row" style="margin-top:10px"><button id="clear">Reset mask</button><button id="depth">Export depth JPG</button></div></fieldset></aside></div>
 <footer><progress id="progress" hidden></progress><span role="status" id="status">Ready · Photos stay in your browser.</span></footer></main>
-<dialog id="about"><h2>FocusBlur Online</h2><p>Depth Anything V2 Small · Lightweight browser version 1.0.1<br>WebGPU / CPU (WASM)<br>© HermannGSDsoftware 2026</p><p>Click the photograph to focus. Paint with Add or Remove to correct subject boundaries. Hold Compare to see the original. Use the wheel to zoom.</p><p>Photos and edited depth maps are exported as JPG, up to 2048 px per side. Depth JPGs use 8-bit grayscale (dark = near). Results differ from the desktop model. <a href="./THIRD_PARTY.txt">Third-party information</a>.</p><button id="updates">Check for updates</button> <button id="closeInfo">Close</button><p id="updateStatus"></p></dialog>
+<!-- HGSD FOCUS GUIDE BEGIN -->
+<section class="hgsd-focus-guide" aria-labelledby="hgsd-focus-guide-title">
+  <h2 class="guide-title" id="hgsd-focus-guide-title">Free online AI photo background blur and depth map generator</h2>
+  <p>FocusBlur Online is a free browser-based photo editor for creating depth maps from images and adding depth-guided lens blur. Simulate a shallow depth of field, soften distracting backgrounds and keep the subject of a portrait, product photo, pet photograph or other image in focus. No software installation or account is required.</p>
+  <h3>Blur photo backgrounds and create a shallow depth of field</h3>
+  <p>Unlike a uniform blur filter, FocusBlur uses an AI depth map to estimate the relative distance of objects in a photograph. Choose a focus point directly on the image and adjust Background blur, Focus range and Focus offset to create selective focus. Highlight roll-off lets you adjust the brighter areas of the result. The lightweight lens blur effect approximates an out-of-focus photographic background.</p>
+  <h3>How to blur the background of an image online</h3>
+  <ol>
+    <li>Click Load images or Choose images in the editor above and select a photo.</li>
+    <li>Allow the AI model to load and estimate depth. The first run downloads model and runtime files.</li>
+    <li>Choose Focus point under Focus &amp; mask, then click the area of the photo that should remain sharp.</li>
+    <li>Adjust Background blur, Focus range, Focus offset and Highlight roll-off. Use Auto preview or click Render preview.</li>
+    <li>If necessary, use Add to subject or Remove from subject to refine the focus mask. Adjust the brush radius and use Reset mask to start over.</li>
+    <li>Press and hold Hold to compare to check the original image, then click Save all JPGs to download the edited photos.</li>
+  </ol>
+  <h3>Generate and download an AI depth map from a single image</h3>
+  <p>FocusBlur uses the Depth Anything V2 Small model for monocular depth estimation. Open a photo and select Export depth JPG to download an 8-bit grayscale depth map (dark = near, light = far). Subject mask edits are included in the exported depth map. It represents relative scene depth rather than calibrated physical distances, and can be useful for depth-based compositing, image effects and creative editing.</p>
+  <h3>Private, local photo processing in your browser</h3>
+  <p>The editor runs locally using WebGPU when available, with a CPU/WebAssembly fallback. Your photos are not uploaded to a processing server by this tool. An internet connection is needed to load the page and download the AI model and runtime, which the browser may cache for later use. The initial download includes approximately 27–99 MB of model files, plus the runtime. Speed and compatibility depend on your device and browser.</p>
+  <h3>Frequently asked questions</h3>
+  <h4>Is FocusBlur Online free to use?</h4>
+  <p>Yes. The browser-based editor is free, with no registration or software installation required.</p>
+  <h4>Can I blur the background without blurring the subject?</h4>
+  <p>Yes. Select the subject as your focus point and adjust the focus range and blur strength. If the estimated depth is inaccurate around hair, edges or other fine details, refine the mask manually. Results depend on the input photo and depth estimation.</p>
+  <h4>Can I generate a depth map from a normal 2D photograph?</h4>
+  <p>Yes. AI estimates relative depth from one image without a depth sensor or a second photo. Use Export depth JPG to save the resulting grayscale image.</p>
+  <h4>Which image formats and sizes are supported?</h4>
+  <p>Open JPG, JPEG, PNG, WebP, BMP or AVIF images that your browser can decode. Input files are limited to 35 MiB each, with up to six photos open at a time. Larger images are resized to a maximum of 2048 pixels on the longest side; previews use up to 1000 pixels. Both edited photos and depth maps are exported as JPG files.</p>
+  <h4>Which browsers can run the AI photo editor?</h4>
+  <p>Use a current browser with JavaScript, Web Workers, OffscreenCanvas and WebAssembly support over HTTPS. Recent versions of Chrome or Edge are a good starting point. WebGPU can accelerate depth estimation on supported devices; the CPU fallback may be slower. Save folder requires additional browser support, otherwise files use normal downloads.</p>
+  <p>Developed by <a href="/">HermannGSDsoftware</a>. See the <a href="/projects/">software projects</a> and <a href="./THIRD_PARTY.txt">AI model and third-party library information</a>.</p>
+</section>
+<!-- HGSD FOCUS GUIDE END -->
+
+<dialog id="about"><h2>FocusBlur Online</h2><p>Depth Anything V2 Small · Lightweight browser version 1.0.2<br>WebGPU / CPU (WASM)<br>© HermannGSDsoftware 2026</p><p>Click the photograph to focus. Paint with Add or Remove to correct subject boundaries. Hold Compare to see the original. Use the wheel to zoom.</p><p>Photos and edited depth maps are exported as JPG, up to 2048 px per side. Depth JPGs use 8-bit grayscale (dark = near). Results differ from the desktop model. <a href="./THIRD_PARTY.txt">Third-party information</a>.</p><button id="updates">Check for updates</button> <button id="closeInfo">Close</button><p id="updateStatus"></p></dialog>
 <script src="./app.js" defer></script>
 </body></html>
