@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="FX Studio for Images – browser image editor.">
-  <title>FX Studio for Images — Browser Edition</title>
+  
+  
   <style>
     :root {color-scheme:dark;--bg:#110b18;--panel:#21162c;--panel2:#2c1c3b;--text:#f3eaff;--muted:#b9a6c9;--edge:#493459;--purple:#aa74e4;--green:#00c74b;}
     *{box-sizing:border-box}body{margin:0;padding:17px;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -56,7 +56,68 @@ body { min-height:100vh; background:#000; padding-top:0; }
   .hgsd-online-brand { min-height:68px; font-size:clamp(14px,4.5vw,20px); }
   .hgsd-online-brand img { width:44px; height:44px; }
 }
-</style></head><body><header class="hgsd-online-header">
+</style><!-- HGSD FX SEO BEGIN -->
+<title>Free Online Photo Effects, Glitch &amp; Animation Editor | FX Studio</title>
+<meta name="description" content="Add glitch effects and creative filters to photos, layer effects and build animations online for free. Export JPG images or frame sequences; create GIFs with the desktop edition.">
+<link rel="canonical" href="https://hermannthegsd.github.io/fx-studio-online/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HermannGSDsoftware">
+<meta property="og:title" content="Free Online Photo Effects, Glitch &amp; Animation Editor | FX Studio">
+<meta property="og:description" content="Add glitch effects and creative filters to photos, layer effects and build animations online for free. Export JPG images or frame sequences; create GIFs with the desktop edition.">
+<meta property="og:url" content="https://hermannthegsd.github.io/fx-studio-online/">
+<meta property="og:image" content="https://hermannthegsd.github.io/assets/HermannSoftLogo.webp">
+<meta property="og:image:alt" content="HermannGSDsoftware logo">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Free Online Photo Effects, Glitch &amp; Animation Editor | FX Studio">
+<meta name="twitter:description" content="Add glitch effects and creative filters to photos, layer effects and build animations online for free. Export JPG images or frame sequences; create GIFs with the desktop edition.">
+<meta name="twitter:image" content="https://hermannthegsd.github.io/assets/HermannSoftLogo.webp">
+<meta name="twitter:image:alt" content="HermannGSDsoftware logo">
+<link rel="icon" href="/assets/HermannSoftLogo.webp" type="image/webp">
+<script type="application/ld+json" id="hgsd-fx-seo-schema">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "@id": "https://hermannthegsd.github.io/fx-studio-online/#application",
+  "name": "FX Studio for Images online",
+  "url": "https://hermannthegsd.github.io/fx-studio-online/",
+  "description": "Add glitch effects and creative filters to photos, layer effects and build animations online for free. Export JPG images or frame sequences; create GIFs with the desktop edition.",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true,
+  "inLanguage": "en",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "EUR"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "HermannGSDsoftware",
+    "url": "https://hermannthegsd.github.io/"
+  },
+  "featureList": [
+    "Photo effects and digital glitches",
+    "Layered image effects and masks",
+    "Reusable custom effect presets",
+    "Animation frames and keyframes",
+    "JPG image and JPG frame sequence export"
+  ]
+}
+</script>
+<style id="hgsd-fx-seo-style">
+.hgsd-fx-guide { box-sizing:border-box; width:100%; max-width:1100px; margin:30px auto 40px; padding:24px clamp(16px,4vw,36px); color:#f3eaff; background:#1a1024; border:1px solid #493459; border-radius:12px; line-height:1.65; overflow-wrap:anywhere; }
+.hgsd-fx-guide h1 { font-size:clamp(22px,3vw,30px); line-height:1.25; margin:0 0 12px; color:#f3eaff; }
+.hgsd-fx-guide h2 { font-size:19px; line-height:1.35; margin:24px 0 8px; color:#f3eaff; }
+.hgsd-fx-guide h3 { font-size:16px; margin:18px 0 6px; color:#f3eaff; }
+.hgsd-fx-guide p { margin:0 0 12px; color:#e0d2eb; }
+.hgsd-fx-guide ol { padding-left:24px; margin:8px 0 16px; }
+.hgsd-fx-guide li { margin:5px 0; }
+.hgsd-fx-guide a { color:#b8edcf; text-decoration:underline; }
+.hgsd-fx-guide a:focus-visible { outline:2px solid #b8edcf; outline-offset:3px; }
+</style>
+<!-- HGSD FX SEO END -->
+</head><body><header class="hgsd-online-header">
   <a class="hgsd-online-brand" href="/">HermannGSDsoftware<img src="/assets/HermannSoftLogo.webp" alt="" width="52" height="52"></a>
   <div class="sub">FX Studio for Images online</div>
 </header><main class="shell"><header class="top"><button id="open" class="btn primary">Open images</button></header>
@@ -78,6 +139,35 @@ body { min-height:100vh; background:#000; padding-top:0; }
 <div class="bar"><button id="prevFrame">Previous frame</button><button id="nextFrame">Next frame</button><button id="durationAll">Apply duration to all</button></div><label>Frames to add<input id="frameNumber" type="number" min="1" max="500" value="5"></label><button id="addMany">Add multiple frames</button>
 <label>Frame image<select id="frameSource"></select></label><label>Frame layer<select id="frameLayer"></select></label><div class="keygrid"><div id="frameParams"></div><label>Amount (%)<input id="keyAmount" type="number" min="0" max="100"></label><label>Opacity (%)<input id="keyOpacity" type="number" min="0" max="100"></label><label>Seed<input id="keySeed" type="number" min="0" max="2147483647"></label></div><label><input id="keyVisible" type="checkbox"> Layer visible</label><div class="bar"><button id="keySave">Set keyframe</button><button id="keyClear">Clear keyframe</button><button id="keyInterpolate">Interpolate keyframes</button></div><label>Animation style<select id="style"></select></label><label>Animate property<select id="autoProp"></select></label><div class="keygrid"><label>From<input id="autoStart" type="number"></label><label>To<input id="autoEnd" type="number"></label><label>Cycles<input id="autoCycles" type="number" value="1" min="1" max="30"></label></div><label>Random seed<input id="autoSeed" type="number" min="0" max="2147483647" value="17"></label><button id="animate">Animate property</button><button id="animateAll">Animate entire effect</button></details>
 <div class="foot">© HermannGSDsoftware 2026</div></section></div></main>
+<!-- HGSD FX GUIDE BEGIN -->
+<section class="hgsd-fx-guide" aria-labelledby="hgsd-fx-guide-title">
+  <h1 id="hgsd-fx-guide-title">Free online photo effects, glitch art and animation editor</h1>
+  <p>FX Studio for Images online is a free browser-based image editor for transforming photos, digital artwork and other images with creative filters and glitch effects. Combine effect layers, adjust opacity and blending, and preview your edits before exporting a JPG.</p>
+  <h2>Apply glitch effects to photos and images</h2>
+  <p>Use the effect library to create digital glitch art, experiment with distortions and combine different image effects. Adjust the settings of each layer, use masks to control where an effect appears and compare your work with the original. Save a combination of effects as a reusable User FX preset.</p>
+  <h2>How to add creative effects to an image</h2>
+  <ol>
+    <li>Open an image using the editor above or drag it into the preview area.</li>
+    <li>Choose an effect from the library and add it as a layer.</li>
+    <li>Adjust the effect, opacity, blend mode or mask to refine the result.</li>
+    <li>Use the JPG export option to save your edited image.</li>
+  </ol>
+  <h2>Create animated images and prepare frames for an animated GIF</h2>
+  <p>The animation editor lets you create frames from an image, change their duration, animate effect properties and interpolate between keyframes. Preview the animation and export the frames as a JPG sequence in a ZIP file.</p>
+  <p>Looking for a GIF animation maker with direct animated GIF export? The free <a href="/fx-studio-for-images/">FX Studio for Images desktop edition for Windows</a> supports animated GIF creation. The browser edition exports JPG images and JPG frame sequences, not finished GIF files.</p>
+  <h2>Frequently asked questions</h2>
+  <h3>Can I use FX Studio for Images without installing software?</h3>
+  <p>Yes. The online edition runs in a compatible web browser. The desktop edition is a separate download.</p>
+  <h3>Can I combine multiple photo effects?</h3>
+  <p>Yes. Use effect layers and their settings to build a custom look. The desktop edition offers additional capabilities.</p>
+  <h3>Can I create animations from a single photo?</h3>
+  <p>Yes. Add frames from the image, animate effect properties and preview the result. Export JPG frames online or use the desktop edition for animated GIF export.</p>
+  <h3>What image files can I export online?</h3>
+  <p>Export edited images as JPG files or export animation frames as a JPG sequence. The editor accepts image files up to 32 MiB each and may reduce larger image dimensions automatically.</p>
+  <p>Developed by <a href="/">HermannGSDsoftware</a>. See the <a href="/fx-studio-for-images/">FX Studio project and free Windows download</a> for more information.</p>
+</section>
+<!-- HGSD FX GUIDE END -->
+
 
 <script>/*UTIF, jpeg-js and pako third-party notices. jpeg-js browser encoder adapted to return Uint8Array.
 utif
