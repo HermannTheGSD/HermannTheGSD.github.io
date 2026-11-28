@@ -1,0 +1,31 @@
+/* Page-specific content styles. Shared layout lives in site.css. */
+#iovvb5-2 { font-family: var(--heading-font); font-size: 24px; font-weight: 400; letter-spacing: -1px; text-align: center; color: #ff00c8; }
+#ikroti-2 { color: #fff800; font-family: var(--body-font); font-size: 17px; text-align: center; }
+#i0ug8u-2 { font-family: Verdana, Geneva, sans-serif; font-weight: 900; }
+#iv9xmt-2 { color: #00b92a; font-family: Verdana, Geneva, sans-serif; font-size: 15px; font-weight: 100; }
+#iz9maq-2 { background-color: #000000; border: 2px dashed #00b92a; border-radius: 0px 10px 10px 10px; display: flex; padding: 5px 5px 5px 5px; position: relative; }
+#iepqlq-2 { align-items: center; background-color: #1d1d1d; border-radius: 0px 10px 10px 10px; display: flex; flex-basis: 45%; flex-direction: column; flex-grow: 1; justify-content: center; min-height: 126px; padding: 10px; }
+#ixv0eh-2 { align-items: center; background-color: #1d1d1d; border-radius: 0px 10px 10px 10px; display: flex; flex-basis: 45%; flex-direction: column; flex-grow: 1; justify-content: center; min-height: 126px; padding: 10px; }
+#ifgwea-2 { align-items: center; background-color: #1d1d1d; border-radius: 0px 10px 10px 10px; display: flex; flex-basis: 45%; flex-direction: column; flex-grow: 1; justify-content: center; min-height: 126px; padding: 10px; position: relative; }
+#ih8u9k-2 { font-family: var(--heading-font); font-size: 17px; letter-spacing: 0px; }
+#ifhedh-2 { font-family: var(--heading-font); font-size: 17px; letter-spacing: 0px; }
+#iixvdu-2 { color: #bebebe; font-family: var(--body-font); font-size: 13px; font-weight: 300; }
+#i2u4fjb-2 { color: #bebebe; font-family: var(--body-font); font-size: 13px; font-weight: 300; }
+#ilbbbl-4 { width: 100px; }
+#iysehzg { font-family: var(--heading-font); font-size: 17px; letter-spacing: 0px; }
+#i54yg8h { color: #bebebe; font-family: var(--body-font); font-size: 13px; font-weight: 300; }
+#imag2et { align-items: center; background-color: #1d1d1d; border-radius: 0px 10px 10px 10px; display: flex; flex-basis: 45%; flex-direction: column; flex-grow: 1; justify-content: center; min-height: 126px; padding: 10px; }
+#ilbbbl-4-3-2 { width: 100px; }
+#ilbbbl-3-2 { width: 100px; }
+#ilbbbl-2-4 { width: 100px; }
+#ihw6ovd { column-gap: 12px; display: flex; flex-wrap: wrap; row-gap: 12px; width: 100%; }
+#iysehzg-3 { font-family: var(--heading-font); font-size: 17px; letter-spacing: 0px; }
+#i54yg8h-3 { color: #bebebe; font-family: var(--body-font); font-size: 13px; font-weight: 300; }
+#ilbbbl-4-3 { width: 100px; }
+#iysehzg-4 { font-family: var(--heading-font); font-size: 17px; letter-spacing: 0px; }
+#i54yg8h-4 { color: #bebebe; font-family: var(--body-font); font-size: 13px; font-weight: 300; }
+#imag2et-3 { align-items: center; background-color: #1d1d1d; border-radius: 0px 10px 10px 10px; display: flex; flex-basis: 45%; flex-direction: column; flex-grow: 1; justify-content: center; min-height: 126px; padding: 10px; }
+#ius6ni { color: #fff800; font-family: var(--body-font); font-size: 20px; }
+#iihurf { color: #fff800; font-family: var(--body-font); font-size: 20px; }
+#i4e5xz { color: #fff800; font-family: var(--body-font); font-size: 20px; }
+#iovvb5-2 { font-size: clamp(16px, 2.3vw, 24px); }

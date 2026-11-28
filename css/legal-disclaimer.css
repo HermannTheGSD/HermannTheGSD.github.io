@@ -1,0 +1,6 @@
+/* Page-specific content styles. Shared layout lives in site.css. */
+#i3qnks-2 { color: #ff00c8; font-family: var(--heading-font); font-size: 12px; max-width: 100%; text-align: center; width: 100%; }
+#il2prr-2 { color: #fff800; font-family: var(--body-font); font-size: 17px; text-align: center; }
+#ioirya-2-3 { align-items: center; display: flex; justify-content: center; position: relative; }
+#in8679-2 { color: #f7ff00; display: inherit; font-family: var(--body-font); font-size: 16px; max-width: 100%; text-align: center; width: 100%; }
+#in8679-2 { display:block; overflow-wrap:anywhere; } #i3qnks-2 h1 { font-size:clamp(15px, 2vw, 24px); line-height:1.6; }

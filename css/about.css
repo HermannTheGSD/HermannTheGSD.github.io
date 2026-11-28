@@ -1,0 +1,4 @@
+/* Page-specific content styles. Shared layout lives in site.css. */
+#itijxh { color: #fff800; font-family: var(--body-font); font-size: 15px; text-align: center; }
+#ieiari { align-items: center; display: flex; flex-direction: column; }
+#itijxh { line-height:1.8; }

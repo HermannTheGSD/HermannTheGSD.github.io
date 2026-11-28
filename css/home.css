@@ -1,0 +1,32 @@
+/* Page-specific content styles. Shared layout lives in site.css. */
+#iovvb5-2-2 { font-family: var(--heading-font); font-size: 24px; font-weight: 400; letter-spacing: -1px; text-align: center; color: #ff00c8; max-width: 100%; width: 100%; }
+#ikroti-2-2 { color: #c0c0c0; font-family: var(--body-font); font-size: 17px; text-align: center; }
+#i0ug8u-2-2 { font-family: Verdana, Geneva, sans-serif; font-weight: 900; }
+#iv9xmt-2-2 { color: #00b92a; font-family: Verdana, Geneva, sans-serif; font-size: 15px; font-weight: 100; }
+#ilbbbl-4-2 { width: 30px; }
+#iysehzg-2 { font-family: var(--heading-font); font-size: 15px; letter-spacing: 0px; }
+#i54yg8h-2 { font-family: var(--body-font); font-size: 14px; font-weight: 300; }
+#imag2et-2 { align-items: center; background-color: #1d1d1d; border-radius: 0px 10px 10px 10px; display: flex; flex-basis: 45%; flex-direction: column; flex-grow: 1; justify-content: center; min-height: 126px; padding: 10px; }
+#ilbbbl-4-3-2-2 { width: 30px; }
+#ih8u9k-2-2 { font-family: var(--heading-font); font-size: 15px; letter-spacing: 0px; }
+#iixvdu-2-2 { color: #bebebe; font-family: var(--body-font); font-size: 14px; font-weight: 300; }
+#ifgwea-2-2 { align-items: center; background-color: #1d1d1d; border-radius: 0px 10px 10px 10px; display: flex; flex-basis: 45%; flex-direction: column; flex-grow: 1; justify-content: center; min-height: 126px; padding: 10px; position: relative; }
+#ilbbbl-3-2-2 { width: 35px; }
+#ifhedh-2-2 { font-family: var(--heading-font); font-size: 15px; letter-spacing: 0px; }
+#i2u4fjb-2-2 { color: #bebebe; font-family: var(--body-font); font-size: 14px; font-weight: 300; }
+#ixv0eh-2-2 { align-items: center; background-color: #1d1d1d; border-radius: 0px 10px 10px 10px; display: flex; flex-basis: 45%; flex-direction: column; flex-grow: 1; justify-content: center; min-height: 126px; padding: 10px; }
+#ilbbbl-2-4-2 { width: 35px; }
+#icyggh-2-2 { font-family: var(--heading-font); font-size: 15px; letter-spacing: 0px; }
+#ikxatme-2-2 { color: #bebebe; font-family: var(--body-font); font-size: 14px; font-weight: 300; }
+#iepqlq-2-2 { align-items: center; background-color: #1d1d1d; border-radius: 0px 10px 10px 10px; display: flex; flex-basis: 45%; flex-direction: column; flex-grow: 1; justify-content: center; min-height: 126px; padding: 10px; }
+#ihw6ovd-2 { column-gap: 12px; display: flex; flex-wrap: wrap; row-gap: 12px; width: 100%; }
+#iz9maq-2-2 { background-color: #000000; border: 2px dashed #00b92a; border-radius: 0px 10px 10px 10px; display: flex; padding: 5px 5px 5px 5px; position: relative; }
+#daily-project-image { align-content: center; align-items: center; display: flex; flex-direction: column; position: relative; }
+#iilus2 { align-content: center; align-items: center; display: flex; flex-direction: column; position: relative; }
+#if1bl5 { color: #ff00c8; font-family: var(--body-font); }
+#daily-project-images { position: static; }
+#irxhfi { color: #ff00c8; font-family: var(--body-font); }
+#daily-project-image { text-align: center; text-decoration: none; margin: 18px auto; }
+#daily-project-images { display:block; width:min(100%, 340px); aspect-ratio:1; height:auto; object-fit:contain; }
+#iilus2 { gap:8px; } .support-link { color:#5cb85c !important; padding:8px; }
+#iovvb5-2-2 { font-size: clamp(16px, 2.3vw, 24px); }

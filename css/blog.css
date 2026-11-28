@@ -1,0 +1,6 @@
+/* Page-specific content styles. Shared layout lives in site.css. */
+#idnook { color: #ff00c8; font-family: var(--heading-font); font-size: 10px; letter-spacing: -1px; max-width: 100%; width: 100%; }
+#iaq58a { color: #ff00c8; font-family: var(--heading-font); font-size: 10px; letter-spacing: -1px; max-width: 100%; width: 100%; }
+#iaq58a-2 { color: #ff00c8; font-family: var(--heading-font); font-size: 10px; letter-spacing: -1px; max-width: 100%; width: 100%; }
+#ii19l9 { max-width: 100%; width: 27.701%; }
+#ii19l9 { display:block; width:min(100%, 420px); margin: 12px auto; } #idnook,#iaq58a,#iaq58a-2 { line-height:1.9; }

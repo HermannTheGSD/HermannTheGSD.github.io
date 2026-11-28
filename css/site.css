@@ -1,0 +1,64 @@
+/* Shared site layout. Edit these values to change every page. */
+:root {
+  --frame-width: 80%;
+  --frame-max: 1500px;
+  --frame-border: 10px;
+  --frame-green: #00b92a;
+  --brand-green: #1bff00;
+  --frame-padding: 12px;
+  --body-font: "Pixelify Sans", Arial, sans-serif;
+  --heading-font: "Press Start 2P", Verdana, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { min-height: 100%; background: #000; scrollbar-gutter: stable; }
+body { margin: 0; min-height: 100vh; background: #000; color: #e6edf3; font: 16px/1.6 Arial, sans-serif; overflow-wrap: anywhere; }
+.site-width { width: var(--frame-width); max-width: var(--frame-max); margin-inline: auto; }
+.site-header { min-height: 76px; display: flex; align-items: center; padding-inline: var(--frame-border); }
+.site-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--brand-green); text-decoration: none; font-size: 20px; font-weight: 700; line-height: 1.2; }
+.site-brand img { display: block; width: 52px; height: 52px; object-fit: contain; flex: none; }
+.site-frame { border: var(--frame-border) dashed var(--frame-green); border-radius: 0 10px 10px 10px; min-width: 0; margin-bottom: 20px; }
+.site-menu { display: flex; flex-wrap: wrap; align-content: center; justify-content: flex-end; align-items: center; gap: 10px; min-height: 88px; padding: 10px; }
+.site-menu a { display: block; flex: none; font: 400 20px/26px Arial, sans-serif; color: var(--frame-green); text-decoration: none; white-space: nowrap; }
+.site-menu a:hover, .site-brand:hover { color: var(--brand-green); text-decoration: underline; }
+a:focus-visible, button:focus-visible, textarea:focus-visible { outline: 2px solid var(--brand-green); outline-offset: 3px; }
+.site-content { padding: 0 var(--frame-padding) 20px; min-width: 0; }
+.site-content img { max-width: 100%; height: auto; object-fit: contain; }
+.site-content a { color: inherit; }
+.silex-default-text, .silex-default-text_projects { padding: 10px; }
+.silex-default-text_projects { color: #fff; font-family: Arial, sans-serif; }
+.site-content .Projects_card { min-width: 0; position: relative; overflow: hidden; text-align: center; }
+.Projects_card > img { object-fit: contain; }
+.Projects_card ul { text-align: left; padding-left: 1.25em; }
+.Projects_card a:hover, .site-content a:hover { text-decoration: underline; }
+.site-content .construction-overlay { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; background: rgba(0,0,0,.75); border: 8px dashed #ffdd00; z-index: 1; pointer-events: none; }
+.construction-overlay > div { color: #ff9300; font: 400 clamp(22px, 3.2vw, 50px)/1.2 Impact, Charcoal, sans-serif; text-align: center; margin: 0; padding: 12px; }
+/* Product screenshot gallery */
+.hgsd-gallery { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 12px auto; }
+.hgsd-gallery > button { border: 0; background: none; padding: 0; cursor: zoom-in; min-width: 0; max-width: 100%; }
+.hgsd-gallery > button > img { display: block; width: 100%; height: auto; object-fit: contain; border-radius: 5px; }
+.hgsd-gallery > button:hover { outline: 1px solid var(--brand-green); }
+.gallery-fx > button { width: min(100%, 620px); }
+.gallery-cleaner > button { width: calc((100% - 24px) / 3); }
+#hgsd-lightbox { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 12px; border: 0; background: transparent; overflow: auto; }
+#hgsd-lightbox[open] { display: grid; place-items: center; }
+#hgsd-lightbox::backdrop { background: rgba(0,0,0,.9); }
+.lightbox-frame { position: relative; max-width: 100%; }
+.lightbox-frame img { display: block; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); width: auto; height: auto; object-fit: contain; }
+.lightbox-close { position: absolute; top: 6px; right: 6px; width: 42px; height: 42px; border: 1px solid #fff; border-radius: 50%; background: #111; color: #fff; font: 30px/1 Arial, sans-serif; cursor: pointer; }
+.lightbox-close:hover { color: var(--brand-green); border-color: var(--brand-green); }
+html.lightbox-open { overflow: hidden; }
+/* Online editor: no dashed frame and no width restriction on the workspace. */
+.online-menu { padding-inline: var(--frame-border); border-top: var(--frame-border) solid transparent; }
+.online-workspace { width: 100%; min-width: 0; }
+.online-workspace iframe { display: block; width: 100%; height: 90vh; height: 90dvh; min-height: 560px; border: 0; background: #110b18; border-radius: 12px; }
+.online-fallback { display: block; width: fit-content; margin: 8px auto 16px; color: var(--frame-green); font-size: 14px; }
+@media (max-width: 768px) {
+  :root { --frame-width: calc(100% - 16px); --frame-border: 6px; --frame-padding: 8px; }
+  .site-header { min-height: 68px; }
+  .site-brand { font-size: clamp(14px, 4.5vw, 20px); }
+  .site-brand img { width: 44px; height: 44px; }
+  .site-menu { justify-content: center; gap: 8px; min-height: 80px; padding: 10px 6px; }
+  .site-menu a { font-size: 14px; line-height: 20px; }
+  .site-content .Projects_card { flex-basis: 100%; }
+  .gallery-cleaner > button { width: min(100%, 520px); }
+}
