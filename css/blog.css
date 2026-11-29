@@ -1,19 +1,85 @@
-/* Page-specific content styles. Shared layout lives in site.css. */
-#idnook { color: #ff00c8; font-family: var(--heading-font); font-size: 10px; letter-spacing: -1px; max-width: 100%; width: 100%; }
-#iaq58a { color: #ff00c8; font-family: var(--heading-font); font-size: 10px; letter-spacing: -1px; max-width: 100%; width: 100%; }
-#iaq58a-2 { color: #ff00c8; font-family: var(--heading-font); font-size: 10px; letter-spacing: -1px; max-width: 100%; width: 100%; }
-#ii19l9 { max-width: 100%; width: 27.701%; }
-#ii19l9 { display:block; width:min(100%, 420px); margin: 12px auto; } #idnook,#iaq58a,#iaq58a-2 { line-height:1.9; }
+/* Blog only. Shared header, page title and frame remain in site.css. */
+#iyu57b {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  min-width: 0;
+  margin: 0 auto 0 0;
+  padding: 4px 10px 16px;
+  color: #eadff0;
+  font: 16px/1.7 Arial, sans-serif;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
 
-/* Automatic styling for all blog entries */
-#iyu57b .silex-default-text {
-    color: #ff00c8;
-    font-family: var(--heading-font);
-    font-size: 10px;
-    letter-spacing: -1px;
-    max-width: 100%;
-    width: 100%;
-    line-height: 1.9;
-    padding: 10px;
-    box-sizing: border-box;
+/* The same rules apply to newly added text blocks and paragraphs. */
+#iyu57b .silex-default-text,
+#iyu57b p {
+  display: block;
+  float: none;
+  max-width: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 16px 0 12px;
+  color: inherit;
+  font: inherit;
+  letter-spacing: normal;
+  text-align: left !important;
+}
+#iyu57b > .silex-default-text:not(:first-child),
+#iyu57b > p:not(:first-child) {
+  border-top: 1px solid #38253b;
+}
+#iyu57b time {
+  color: #ff83df;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+#iyu57b figure {
+  margin: 0 0 16px;
+  max-width: 100%;
+  text-align: left;
+}
+#iyu57b figcaption {
+  color: #c5b7cd;
+  font-size: 14px;
+  text-align: left;
+}
+
+/* Every blog image is a compact, left-aligned thumbnail, even if an
+   HTML editor adds inline width, height, float or alignment styles. */
+#iyu57b img {
+  display: block !important;
+  position: static !important;
+  float: none !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: min(100%, 260px) !important;
+  max-height: 320px !important;
+  margin: 4px auto 16px 0 !important;
+  padding: 0;
+  object-fit: contain;
+  border: 1px solid #49344b;
+  border-radius: 6px;
+}
+#iyu57b img[data-blog-zoom] { cursor: zoom-in; }
+#iyu57b img[data-blog-zoom]:hover,
+#iyu57b img[data-blog-zoom]:focus-visible {
+  outline: 2px solid var(--brand-green);
+  outline-offset: 3px;
+}
+
+/* The lightbox is outside the blog container, so thumbnail limits do not
+   affect the enlarged image. Reuse the site's existing lightbox styles. */
+#hgsd-lightbox .lightbox-frame img {
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+}
+#hgsd-lightbox .lightbox-close { z-index: 1; }
+
+@media (max-width: 480px) {
+  #iyu57b { padding-inline: 4px; }
 }
