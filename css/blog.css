@@ -4,3 +4,16 @@
 #iaq58a-2 { color: #ff00c8; font-family: var(--heading-font); font-size: 10px; letter-spacing: -1px; max-width: 100%; width: 100%; }
 #ii19l9 { max-width: 100%; width: 27.701%; }
 #ii19l9 { display:block; width:min(100%, 420px); margin: 12px auto; } #idnook,#iaq58a,#iaq58a-2 { line-height:1.9; }
+
+/* Automatic styling for all blog entries */
+#iyu57b .silex-default-text {
+    color: #ff00c8;
+    font-family: var(--heading-font);
+    font-size: 10px;
+    letter-spacing: -1px;
+    max-width: 100%;
+    width: 100%;
+    line-height: 1.9;
+    padding: 10px;
+    box-sizing: border-box;
+}
