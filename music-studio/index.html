@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#101310" />
+    <meta
+      name="description"
+      content="Compose electronic music with a piano roll, four-oscillator synthesizer, GSDkicker bass drum synthesizer, sample library and effects mixer. Export your song as WAV or MP3."
+    />
+    <title>ShepWaves online · HermannGSDsoftware</title>
+    <link rel="icon" type="image/webp" href="./shepwave_icon.webp" />
+    <link rel="stylesheet" href="./studio.css" />
+    <link rel="stylesheet" href="./workstation.css" />
+    <link rel="stylesheet" href="./playlist.css" />
+    <link rel="stylesheet" href="./resize.css" />
+    <link rel="stylesheet" href="./kicker.css" />
+    <link rel="stylesheet" href="./eq.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img
+          class="brand-logo"
+          src="./shepwave_icon.webp"
+          width="48"
+          height="48"
+          alt=""
+        />
+        <div><strong>ShepWaves online</strong><small>HermannGSDsoftware</small></div>
+      </div>
+      <div class="files">
+        <button id="new">New</button><button id="open">Open</button
+        ><button id="save">Save project</button
+        ><button id="theme" title="Appearance and performance">Settings</button
+        ><button id="export" class="accent">↗ Export audio</button>
+      </div>
+    </header>
+    <nav id="dock" aria-label="Workspace windows"></nav>
+    <main id="desktop">
+      <section id="transportWin" class="window">
+        <div class="transport">
+          <div class="player">
+            <button id="play" class="accent" aria-label="Play">▶</button
+            ><button id="stop" aria-label="Stop">■</button
+            ><button id="loop" aria-pressed="false">↻ Loop</button
+            ><button id="click" aria-pressed="false">Click</button>
+          </div>
+          <output id="clock">01.1.1</output
+          ><label
+            >Tempo <input id="bpm" type="number" min="40" max="280" /></label
+          ><label
+            >Bars <input id="bars" type="number" min="1" max="128" /></label
+          ><span class="sig">4 / 4</span
+          ><label class="meter"
+            >Master
+            <meter
+              id="level"
+              min="0"
+              max="1"
+              value="0"
+              aria-label="Master peak"
+            ></meter
+          ></label>
+          <div class="history">
+            <button id="undo" title="Undo (Ctrl+Z)">↶</button
+            ><button id="redo" title="Redo (Ctrl+Y)">↷</button>
+          </div>
+        </div>
+      </section>
+      <aside id="tracksWin" class="window">
+        <div class="section">
+          <span class="eyebrow">SESSION</span
+          ><input id="title" aria-label="Project name" maxlength="80" />
+          <div class="railhead">
+            <h2>Tracks</h2>
+            <button id="add" title="Add track">＋</button>
+          </div>
+          <div id="tracks"></div>
+        </div>
+        <div class="asidefoot">
+          <button id="midi">↑ Import MIDI</button
+          ><button id="sample">↑ Import sample</button
+          ><button id="browseSamples">Sample library</button><button id="help">? Shortcuts &amp; guide</button>
+        </div>
+      </aside>
+
+      <section class="piano window" id="pianoWin">
+        <div class="editorhead">
+          <div>
+            <span class="eyebrow">SEQUENCER</span>
+            <h1>Piano roll <span id="part"></span></h1>
+          </div>
+          <div class="edtools">
+            <button id="arrange">Edit bars</button
+            ><button
+              id="panMode"
+              aria-pressed="false"
+              title="Pan the grid with touch or mouse"
+            >
+              Pan</button
+            ><label
+              >Snap
+              <select id="snap">
+                <option value="1">1/4</option>
+                <option value=".5">1/8</option>
+                <option value=".25" selected>1/16</option>
+                <option value=".125">1/32</option>
+                <option value=".3333333333333333">1/8T</option>
+              </select></label
+            ><label
+              >Zoom
+              <select id="zoom">
+                <option value="32">Small</option>
+                <option value="48" selected>Medium</option>
+                <option value="80">Large</option>
+              </select></label
+            >
+          </div>
+        </div>
+        <div
+          id="roll"
+          tabindex="0"
+          aria-label="Piano roll. Middle C (C4, MIDI 60) is highlighted and is the default sample root. Click to add a note. Drag its body to move or its right edge to resize."
+        >
+          <div id="sheet">
+            <canvas id="grid"></canvas><canvas id="keys"></canvas
+            ><canvas id="ruler"></canvas>
+            <div id="cursor"></div>
+          </div>
+        </div>
+        <div class="notefoot">
+          <span class="sample-root-hint" title="Middle C (MIDI 60). Samples play at their original pitch here with default root and tuning.">C4 · Sample root (default)</span>
+          <span id="noteinfo">Draw a note</span
+          ><label
+            >Velocity
+            <input
+              id="velocity"
+              type="range"
+              min="1"
+              max="127"
+              value="100"
+            /><output id="vout">100</output></label
+          ><button id="duplicate">Duplicate</button
+          ><button id="delete">Delete</button>
+        </div>
+      </section>
+      <section class="window" id="playlistWin">
+        <div class="playlist-tools"><div><span class="eyebrow">ARRANGEMENT</span><h2>Playlist</h2></div><span class="playlist-hint">Right-click any sound control to create automation · double-click a track to open Piano roll</span><label>Zoom <select aria-label="Playlist zoom"><option value="16">Small</option><option value="32" selected>Medium</option><option value="64">Large</option><option value="128">Detail</option></select></label><button class="playlist-delete">Delete selected automation</button></div>
+        <div class="playlist-scroll"><div class="playlist-rows"></div></div>
+        <div class="playlist-footer">Click to add points · drag points · drag curves or hollow handles to bend · right-click a point to delete · drag clip header / right edge to move / resize · Shift: free movement</div>
+      </section>
+      <section class="rack window" id="instrumentWin">
+        <div class="faceplate" id="faceplate">
+          <span class="screw"></span>
+          <div>
+            <strong>GSD<span>wave</span></strong
+            ><small>POLYPHONIC UNISON SYNTHESIZER</small>
+          </div>
+          <div class="plate-lines" aria-hidden="true"></div>
+          <span class="screw"></span>
+        </div>
+        <div id="rackbody" class="instrument-body"></div>
+      </section>
+      <section class="rack window floating" id="mixerWin" hidden>
+        <div id="mixbody"></div>
+      </section>
+      <section class="window floating" id="samplesWin" hidden>
+        <div class="sample-library-tools"><h2>Sample library</h2><div class="row"><button id="libraryImport">＋ Import samples</button><button id="stopSamplePreview">■ Stop preview</button></div><input id="sampleSearch" type="search" placeholder="Search samples…" aria-label="Search samples" /><small id="sampleCount"></small><p>Drag a sample onto a track in Tracks or Playlist, or select a track and click Assign.</p></div>
+        <div id="sampleList"></div>
+      </section>
+      <section class="rack window floating" id="effectsWin" hidden>
+        <div id="fxbody"></div>
+      </section>
+    </main>
+    <footer>
+      <span id="status" role="status">Ready</span
+      ><span>ShepWaves online · Stereo workstation</span>
+    </footer>
+    <dialog id="dialog">
+      <div class="dhead">
+        <h2 id="dtitle"></h2>
+        <button id="close" aria-label="Close">×</button>
+      </div>
+      <div id="dbody"></div>
+    </dialog>
+    <input
+      type="file"
+      id="projectFile"
+      hidden
+      accept=".shepwaves,.pulseform,.json"
+    /><input
+      type="file"
+      id="audioFile"
+      hidden
+      accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a"
+    />
+    <input type="file" id="midiFile" hidden accept=".mid,.midi,audio/midi,audio/x-midi" />
+    <input type="file" id="libraryFiles" multiple hidden accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a" />
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

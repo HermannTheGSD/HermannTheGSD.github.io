@@ -1,0 +1,42 @@
+/* Resizable workspace windows: keep the original dock and grid defaults. */
+#desktop > .window.custom-sized {
+  display: flex;
+  flex-direction: column;
+  justify-self: start;
+  max-width: calc(100vw - 28px);
+  min-width: min(360px, calc(100vw - 28px));
+  min-height: var(--window-min-height, 240px);
+}
+#desktop > .window.custom-sized[hidden] { display: none !important; }
+.custom-sized > .winbar,
+.custom-sized > .editorhead,
+.custom-sized > .notefoot,
+.custom-sized > .playlist-tools,
+.custom-sized > .playlist-footer { flex: 0 0 auto; }
+#pianoWin.custom-sized .editorhead { flex-wrap: wrap; }
+#pianoWin.custom-sized .edtools { flex-wrap: wrap; min-width: 0; }
+#pianoWin.custom-sized #roll { height: auto; min-height: 110px; flex: 1 1 120px; }
+#playlistWin.custom-sized .playlist-scroll { max-height: none; min-height: 110px; flex: 1 1 110px; }
+#mixerWin.custom-sized #mixbody { flex: 1 1 auto; min-height: 0; min-width: 0; overflow: auto; }
+#mixerWin.custom-sized .racktop { flex-wrap: wrap; }
+#mixerWin.custom-sized .console-layout { grid-template-columns: minmax(0,1fr) minmax(150px,25%); }
+#mixerWin.custom-sized .strip-bank { min-width: 0; }
+#playlistWin.custom-sized { container-type: inline-size; --playlist-label: clamp(120px, 38cqi, 220px); }
+#playlistWin.custom-sized .playlist-hint { min-width: 0; }
+#pianoWin.custom-sized .notefoot label { flex-wrap: wrap; min-width: 0; }
+.window-resize { position: absolute; z-index: 20; touch-action: none; user-select: none; }
+.resize-n, .resize-s { height: 6px; left: 12px; right: 12px; cursor: ns-resize; }
+.resize-n { top: 0; } .resize-s { bottom: 0; }
+.resize-w, .resize-e { width: 6px; top: 12px; bottom: 12px; cursor: ew-resize; }
+.resize-w { left: 0; } .resize-e { right: 0; }
+.resize-nw, .resize-ne, .resize-sw, .resize-se { width: 12px; height: 12px; }
+.resize-nw { top: 0; left: 0; cursor: nwse-resize; }
+.resize-ne { top: 0; right: 0; cursor: nesw-resize; }
+.resize-sw { bottom: 0; left: 0; cursor: nesw-resize; }
+.resize-se { bottom: 0; right: 0; cursor: nwse-resize; }
+.resize-se::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(135deg, transparent 0 3px, var(--muted) 3px 4px, transparent 4px 5px); clip-path: polygon(100% 0,100% 100%,0 100%); }
+.window-resize:hover { background-color: var(--accent); opacity: .7; }
+.window.resizing { outline: 1px solid var(--accent); user-select: none; }
+.instrument-menu { max-width: calc(100vw - 10px); max-height: calc(100vh - 10px); overflow: auto; }
+.instrument-menu small { overflow-wrap: anywhere; }
+.instrument-menu button[aria-checked="true"] { color: var(--accent); }

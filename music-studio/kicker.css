@@ -1,0 +1,24 @@
+.kicker-modules {grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));}
+.kicker-modules .kick-hero {grid-column:1/-1;background:linear-gradient(125deg,#142329,#202822);border-color:#476457;}
+.kick-hero h3 {font-size:clamp(17px,2.4vw,27px);letter-spacing:.07em;color:#bbf6a0;text-transform:none;}
+.kick-view {width:100%;height:auto;max-height:150px;display:block;border:1px solid #42594e;border-radius:6px;}
+.kick-hero p {color:#b6c8c0;font-size:12px;line-height:1.5;margin:8px 0 0;}
+.kicker-modules .module:not(.kick-hero) {display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));gap:7px;align-content:start;}
+.kicker-modules .module h3 {grid-column:1/-1;}
+#samplesWin {width:min(380px,calc(100% - 24px));left:12px;top:125px;}
+.sample-library-tools {padding:10px;display:grid;gap:8px;}
+.sample-library-tools h2,.sample-library-tools p {margin:0;}
+.sample-library-tools p {font-size:12px;color:var(--muted);}
+#sampleSearch {width:100%;min-width:0;}
+#sampleList {max-height:min(55vh,500px);overflow:auto;padding:0 10px 10px;overscroll-behavior:contain;}
+#sampleList h3 {font-size:12px;color:var(--accent);margin:12px 0 4px;position:sticky;top:0;background:var(--well);z-index:1;}
+.library-sample {display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:4px;padding:4px;margin:3px 0;cursor:grab;min-width:0;}
+.library-sample:active {cursor:grabbing;}
+.library-sample .sample-name {flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px;}
+.library-sample button {font-size:11px;padding:5px 7px;flex:none;}
+.sample-drop {outline:2px solid var(--accent)!important;outline-offset:-2px;background-color:color-mix(in srgb,var(--accent) 15%,var(--well))!important;}
+/* The piano roll's global canvas rule is absolute; this display is in flow. */
+.kick-view {position:static;pointer-events:none;touch-action:auto;}
+.instrument-body .modules.kicker-modules {grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));}
+.instrument-body .modules.kicker-modules > .module:has(.control.rotary):not(.oscillator) {grid-column:auto;}
+#samplesWin {left:max(12px,calc(100% - min(380px,100% - 24px) - 12px));}
