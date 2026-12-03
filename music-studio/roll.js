@@ -1,8 +1,7 @@
-import { clamp, note, SAMPLE_ROOT } from "./model.js";
+import { clamp, note } from "./model.js";
 const KEY = 49,
   TOP = 23,
   ROW = 16;
-const ROOT_HIGHLIGHT = "#ffc86a";
 const names = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
 export const pitch = (k) => names[k % 12] + (Math.floor(k / 12) - 1);
 export function piano(api) {
@@ -17,7 +16,6 @@ export function piano(api) {
   let drag = null,
     pan = null,
     panning = false;
-  let pendingCenter = null;
   el("panMode").onclick = () => {
     panning = !panning;
     el("panMode").setAttribute("aria-pressed", panning);
@@ -61,12 +59,6 @@ export function piano(api) {
       sx = box.scrollLeft,
       sy = box.scrollTop;
     if (!w || !h) return;
-    if (pendingCenter !== null) {
-      const firstNote = pendingCenter;
-      pendingCenter = null;
-      center(firstNote);
-      return;
-    }
     const c = layer(grid, sx, sy, w, h),
       k = layer(keys, sx, sy, KEY, h),
       r = layer(ruler, sx, sy, w, TOP);
@@ -82,22 +74,7 @@ export function piano(api) {
       c.fillRect(0, y, w, ROW - 1);
       k.fillStyle = black ? "#252b29" : "#c4cec7";
       k.fillRect(0, y, KEY - (black ? 9 : 0), ROW - 1);
-      if (key === SAMPLE_ROOT) {
-        // Highlight the full middle-C lane, not just its keyboard label.
-        c.globalAlpha = 0.22;
-        c.fillStyle = ROOT_HIGHLIGHT;
-        c.fillRect(0, y, w, ROW);
-        c.globalAlpha = 1;
-        c.fillStyle = ROOT_HIGHLIGHT;
-        c.fillRect(0, y, w, 1);
-        c.fillRect(0, y + ROW - 1, w, 1);
-        k.fillStyle = ROOT_HIGHLIGHT;
-        k.fillRect(0, y, KEY, ROW - 1);
-        k.fillStyle = "#282015";
-        k.font = "bold 10px monospace";
-        k.fillText(pitch(key) + " ◆", 7, y + 12);
-        k.font = "10px monospace";
-      } else if (!black) {
+      if (!black) {
         k.fillStyle = "#25312c";
         k.fillText(pitch(key), 7, y + 12);
       }
@@ -339,27 +316,20 @@ export function piano(api) {
   new ResizeObserver(draw).observe(box);
   el("zoom").onchange = draw;
   el("snap").onchange = draw;
-  function center(firstNote = false) {
-    // A hidden canvas has no viewport; apply navigation on reopening.
-    if (!box.clientWidth || !box.clientHeight) {
-      pendingCenter = firstNote;
-      return;
-    }
-    pendingCenter = null;
-    const ns = api.track().notes,
-      mid = ns.length
-        ? firstNote
-          ? ns[0].k
-          : (Math.min(...ns.slice(0, 200).map((n) => n.k)) +
-              Math.max(...ns.slice(0, 200).map((n) => n.k))) / 2
-        : SAMPLE_ROOT;
-    if (firstNote) box.scrollLeft = ns.length ? Math.max(0, ns[0].b * zoom() - 12) : 0;
-    box.scrollTop = TOP + (127 - mid) * ROW - box.clientHeight / 2;
-    draw();
-  }
   return {
     draw,
-    center,
+    center(firstNote = false) {
+      const ns = api.track().notes,
+        mid = ns.length
+          ? firstNote
+            ? ns[0].k
+            : (Math.min(...ns.slice(0, 200).map((n) => n.k)) +
+                Math.max(...ns.slice(0, 200).map((n) => n.k))) / 2
+          : 60;
+      if (firstNote) box.scrollLeft = ns.length ? Math.max(0, ns[0].b * zoom() - 12) : 0;
+      box.scrollTop = TOP + (127 - mid) * ROW - box.clientHeight / 2;
+      draw();
+    },
     cursor(b) {
       el("cursor").style.left = KEY + b * zoom() + "px";
     },

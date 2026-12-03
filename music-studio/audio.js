@@ -1,6 +1,3 @@
-import { kickBuffer } from "./kicker.js";
-import { automationEngine } from "./automation.js";
-import { timelineEvents, automationTail } from "./timeline.js";
 import { synthBank } from "./synthesis.js";
 import { pattern } from "./arpeggio.js";
 import { processor, lengthOfTail } from "./effects.js";
@@ -46,7 +43,7 @@ function chain(...nodes) {
   for (let i = 1; i < nodes.length; i++) nodes[i - 1].connect(nodes[i]);
   return nodes.at(-1);
 }
-export function graph(c, p, meter = false, automate = false) {
+export function graph(c, p, meter = false) {
   const master = gain(c, p.master * 0.68),
     limiter = c.createDynamicsCompressor();
   limiter.threshold.value = -3;
@@ -68,22 +65,29 @@ export function graph(c, p, meter = false, automate = false) {
     order: null,
   };
   function connectSlots(ch, slots, bpm) {
-    const order=JSON.stringify(slots.map(s=>[s.id,s.type]));
-    if(order!==ch.order){
-      ch.input.disconnect();for(const u of ch.units.values())u.output.disconnect();
-      const next=new Map();let tail=ch.input;
-      for(const s of slots){
-        let u=ch.units.get(s.id);
-        if(!u||u.type!==s.type){
-          const fx=processor(c,s.type),input=gain(c,1),output=gain(c,1),dry=gain(c,s.on?0:1),wet=gain(c,s.on?1:0);
-          chain(input,dry,output);chain(input,fx.input);chain(fx.output,wet,output);
-          u={type:s.type,input,output,dry,wet,fx,dispose(){fx.dispose();[input,output,dry,wet].forEach(n=>n.disconnect());}};
+    const active = slots.filter((s) => s.on),
+      order = JSON.stringify(active.map((s) => [s.id, s.type]));
+    if (order !== ch.order) {
+      ch.input.disconnect();
+      for (const u of ch.units.values()) u.output.disconnect();
+      const next = new Map();
+      let tail = ch.input;
+      for (const s of active) {
+        let u = ch.units.get(s.id);
+        if (!u || u.type !== s.type) {
+          u = processor(c, s.type);
+          u.type = s.type;
         }
-        next.set(s.id,u);tail.connect(u.input);tail=u.output;
+        next.set(s.id, u);
+        tail.connect(u.input);
+        tail = u.output;
       }
-      tail.connect(ch.level);for(const [id,u] of ch.units)if(next.get(id)!==u)u.dispose();ch.units=next;ch.order=order;
+      tail.connect(ch.level);
+      for (const [id, u] of ch.units) if (next.get(id) !== u) u.dispose();
+      ch.units = next;
+      ch.order = order;
     }
-    for(const s of slots){const u=ch.units.get(s.id);parameter(u.dry.gain,s.on?0:1);parameter(u.wet.gain,s.on?1:0);u.fx.update(s.params,bpm);}
+    for (const s of active) ch.units.get(s.id).update(s.params, bpm);
   }
   function update(project) {
     const busSolo = project.buses.some((b) => b.solo),
@@ -141,14 +145,14 @@ export function graph(c, p, meter = false, automate = false) {
     parameter(master.gain, project.master * 0.68);
     for (const v of voices) {
       const t = project.tracks.find((t) => t.instrumentId === v.trackId);
-      if (t) { if(v.start <= c.currentTime) v.adjust(t); }
+      if (t) v.adjust(t);
       else v.release(0.008);
     }
   }
   const last = new WeakMap();
   function parameter(param, value) {
     if (last.get(param) === value) return;
-    if (!last.has(param) || (!meter && !automate)) param.value = value;
+    if (!last.has(param) || !meter) param.value = value;
     else param.setTargetAtTime(value, c.currentTime, 0.008);
     last.set(param, value);
   }
@@ -178,7 +182,7 @@ export function graph(c, p, meter = false, automate = false) {
         elapsed,
         () => voices.delete(v),
       );
-      if (v && (meter || automate)) voices.add(v);
+      if (v && meter) voices.add(v);
       return v;
     },
     releaseVoices() {
@@ -237,7 +241,7 @@ export function voice(
   elapsed = 0,
   finished = () => {},
 ) {
-  const a = { ...t.patch },
+  const a = t.patch,
     env = gain(c, 0),
     amp = (n.v / 127) * 0.62;
   if (!amp) return;
@@ -342,27 +346,24 @@ export function voice(
       env.gain.exponentialRampToValueAtTime(0.00005, end - 0.001);
     }
     env.gain.linearRampToValueAtTime(0, end);
-  } else if (t.type === "GSDkicker") {
-    const gate = elapsed + duration;
-    const buffer = kickBuffer(c,t.kicker,n.k,n.v,gate);
-    if(elapsed >= buffer.duration){nodes.forEach(n=>n.disconnect());return;}
-    const src=c.createBufferSource();src.buffer=buffer;sources.push(src);
-    bufferOffset=elapsed;end=start+buffer.duration-elapsed;
-    env.gain.value=t.kicker.level;chain(src,env,kill);
-    adjust = t => {if(t.type === "GSDkicker")env.gain.setTargetAtTime(t.kicker.level,c.currentTime,.008);};
   } else {
     const pitch =
       2 **
-      ((n.k - (t.type === "Hi-hat" ? 70 : 60)) / 12);
+      ((n.k - (t.type === "Kick" ? 48 : t.type === "Hi-hat" ? 70 : 60)) / 12);
     duration = Math.max(
       0.025,
       Math.min(
         duration,
-        t.type === "Clap" ? 0.2 : 0.12,
+        t.type === "Kick" ? 0.42 : t.type === "Clap" ? 0.2 : 0.12,
       ),
     );
     end = start + duration;
-    {
+    if (t.type === "Kick") {
+      const o = oscillator("sine", 140 * pitch);
+      o.frequency.setValueAtTime(140 * pitch, start);
+      exp(o.frequency, 43 * pitch, start + duration * 0.55);
+      o.connect(env);
+    } else {
       const src = c.createBufferSource();
       src.buffer = noise(c, "noise", 0.6);
       sources.push(src);
@@ -403,9 +404,8 @@ export function voice(
   }
   return {
     trackId: t.instrumentId,
-    start,
     adjust,
-    release(seconds = a.release) {
+    release(seconds = t.patch.release) {
       if (released || done) return;
       released = true;
       const now = c.currentTime,
@@ -428,36 +428,17 @@ export function events(p) {
     .sort((a, b) => a.n.b - b.n.b);
 }
 export async function render(p, samples) {
-  const a=automationEngine(p),tail=automationTail(p), frames=Math.ceil(rate*(a.duration+tail+.05));
-  // Avoid exceeding browser memory limits on very long projects.
-  if(frames>rate*60*25)throw Error('Export exceeds 25 minutes; shorten the project or effect tails');
-  const c=new OfflineAudioContext(2,frames,rate),g=graph(c,a.at(0),false,a.active);
-  if(!a.active){
-    for(const {t,n} of events(p))g.play(t,n,a.timeAt(n.b),a.timeAt(n.b+n.d)-a.timeAt(n.b),samples);
-    const data=await c.startRendering();g.dispose();return data;
-  }
-  const list=timelineEvents(p,a);let index=0;
-  // Suspensions on exact render-quantum boundaries allow both AudioParams and
-  // discrete graph/wavetable changes to be rendered using the live graph.
-  const interval=128*9, until=Math.ceil(a.duration*rate/128)*128;
-  function schedule(from,to){
-    g.update(a.at(Math.min(a.length,a.beatAt(from/rate))));
-    while(index<list.length&&a.timeAt(list[index].n.b)<to/rate){
-      const {t,n,i}=list[index++],track=a.at(n.b).tracks[i];
-      g.play(track,a.noteAt(t,n,n.b),a.timeAt(n.b),a.timeAt(n.b+n.d)-a.timeAt(n.b),samples);
-    }
-  }
-  schedule(0,Math.min(interval,until));
-  let next=Math.min(interval,until), suspended=next<frames?c.suspend(next/rate):null;
-  const rendering=c.startRendering();
-  try{
-    while(suspended){
-      await suspended;
-      const at=next;
-      if(at>=until){g.update(a.at(a.length));suspended=null;}
-      else{next=Math.min(at+interval,until);schedule(at,next);suspended=next<frames?c.suspend(next/rate):null;}
-      await c.resume();
-    }
-    return await rendering;
-  }finally{g.dispose();}
+  const beat = 60 / p.bpm,
+    tail = lengthOfTail(p);
+  const c = new OfflineAudioContext(
+      2,
+      Math.ceil(rate * (beat * p.bars * 4 + tail + 0.05)),
+      rate,
+    ),
+    g = graph(c, p);
+  for (const { t, n } of events(p))
+    g.play(t, n, n.b * beat, n.d * beat, samples);
+  const data = await c.startRendering();
+  g.dispose();
+  return data;
 }

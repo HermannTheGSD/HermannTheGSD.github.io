@@ -1,12 +1,11 @@
-import { eqLimits, eqDefaults, activeEQ, eqValues } from "./eq.js";
-import { uid } from "./ids.js";
 import { roomNetwork } from "./room.js";
 // Each range is [minimum, maximum, step, default].
 const wet = [0, 1, 0.01, 0.3],
   rate = [0.1, 16, 0.1, 1.5],
+  db = [-18, 18, 0.5, 0],
   hz = [40, 18000, 1, 1600];
 export const effects = {
-  EQ: eqLimits,
+  EQ: { low: db, mid: db, high: db },
   Distortion: { drive: [0, 1, 0.01, 0.35] },
   Compressor: { amount: [0, 1, 0.01, 0.4] },
   Chorus: { mix: wet },
@@ -36,10 +35,10 @@ export const effects = {
   },
 };
 export const slot = (type, values = {}) => ({
-  id: uid(),
+  id: crypto.randomUUID(),
   type,
   on: true,
-  params: type === "EQ" ? eqDefaults(values) : {
+  params: {
     ...Object.fromEntries(
       Object.entries(effects[type]).map(([k, r]) => [k, r[3]]),
     ),
@@ -144,35 +143,13 @@ export function processor(c, type) {
     else if (type === "Reverb") wetRoom("mix");
     else wetChorus("mix");
   } else if (type === "EQ") {
-    const nodes = new Map(), previous = new Map();
-    let order = null;
-    updates.push((v) => {
-      const bands = activeEQ(v), next = bands.map(b=>b.id).join('/');
-      if(next!==order){
-        input.disconnect();
-        for(const n of nodes.values())n.disconnect();
-        let tail=input;
-        for(const b of bands){
-          let n=nodes.get(b.id);
-          if(!n){n=filter(b.type,b.hz);nodes.set(b.id,n);}
-          tail.connect(n);tail=n;
-        }
-        tail.connect(output);order=next;
-      }
-      for(const b of bands){
-        const n=nodes.get(b.id), values=eqValues(v,b,c.sampleRate);
-        const old=previous.get(b.id);
-        for(const [k,value] of Object.entries(values))if(old?.[k]!==value){
-          if(!old)n[k].value=value;else set(n[k],value);
-        }
-        previous.set(b.id,values);
-      }
-      // A re-used point must start at its new value, not its deleted setting.
-      for(const id of previous.keys())if(!bands.some(b=>b.id===id)){
-        const n=nodes.get(id);for(const k of ['frequency','gain','Q'])n[k].cancelScheduledValues(c.currentTime);
-        previous.delete(id);
-      }
-    });
+    const lo = filter("lowshelf", 200),
+      mid = filter("peaking", 1200),
+      hi = filter("highshelf", 5000);
+    path(input, lo, mid, hi, output);
+    bind(lo.gain, "low");
+    bind(mid.gain, "mid");
+    bind(hi.gain, "high");
   } else if (type === "Low-pass" || type === "High-pass") {
     const n = filter(type === "Low-pass" ? "lowpass" : "highpass", 1000);
     path(input, n, output);

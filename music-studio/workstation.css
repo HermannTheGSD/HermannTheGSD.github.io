@@ -50,14 +50,6 @@ header {
   content: "•";
   padding-right: 5px;
 }
-/* Match the amber middle-C lane painted by roll.js. */
-.sample-root-hint {
-  font: 11px/1.2 ui-monospace, monospace;
-  color: #282015;
-  background: #ffc86a;
-  border-radius: 3px;
-  padding: 3px 6px;
-}
 .reset-layout {
   margin-left: auto;
 }

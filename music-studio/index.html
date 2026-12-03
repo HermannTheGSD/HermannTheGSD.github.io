@@ -6,16 +6,12 @@
     <meta name="theme-color" content="#101310" />
     <meta
       name="description"
-      content="Compose electronic music with a piano roll, four-oscillator synthesizer, GSDkicker bass drum synthesizer, sample library and effects mixer. Export your song as WAV or MP3."
+      content="Compose electronic music with a piano roll, four-oscillator synthesizer, sampler and effects mixer. Export your song as WAV or MP3."
     />
-    <title>ShepWaves online · HermannGSDsoftware</title>
+    <title>ShepWaves · HermannGSDsoftware</title>
     <link rel="icon" type="image/webp" href="./shepwave_icon.webp" />
     <link rel="stylesheet" href="./studio.css" />
     <link rel="stylesheet" href="./workstation.css" />
-    <link rel="stylesheet" href="./playlist.css" />
-    <link rel="stylesheet" href="./resize.css" />
-    <link rel="stylesheet" href="./kicker.css" />
-    <link rel="stylesheet" href="./eq.css" />
   </head>
   <body>
     <header>
@@ -27,7 +23,7 @@
           height="48"
           alt=""
         />
-        <div><strong>ShepWaves online</strong><small>HermannGSDsoftware</small></div>
+        <div><strong>ShepWaves</strong><small>HermannGSDsoftware</small></div>
       </div>
       <div class="files">
         <button id="new">New</button><button id="open">Open</button
@@ -81,7 +77,7 @@
         <div class="asidefoot">
           <button id="midi">↑ Import MIDI</button
           ><button id="sample">↑ Import sample</button
-          ><button id="browseSamples">Sample library</button><button id="help">? Shortcuts &amp; guide</button>
+          ><button id="help">? Shortcuts &amp; guide</button>
         </div>
       </aside>
 
@@ -121,7 +117,7 @@
         <div
           id="roll"
           tabindex="0"
-          aria-label="Piano roll. Middle C (C4, MIDI 60) is highlighted and is the default sample root. Click to add a note. Drag its body to move or its right edge to resize."
+          aria-label="Piano roll. Click to add a note. Drag its body to move or its right edge to resize."
         >
           <div id="sheet">
             <canvas id="grid"></canvas><canvas id="keys"></canvas
@@ -130,7 +126,6 @@
           </div>
         </div>
         <div class="notefoot">
-          <span class="sample-root-hint" title="Middle C (MIDI 60). Samples play at their original pitch here with default root and tuning.">C4 · Sample root (default)</span>
           <span id="noteinfo">Draw a note</span
           ><label
             >Velocity
@@ -144,11 +139,6 @@
           ><button id="duplicate">Duplicate</button
           ><button id="delete">Delete</button>
         </div>
-      </section>
-      <section class="window" id="playlistWin">
-        <div class="playlist-tools"><div><span class="eyebrow">ARRANGEMENT</span><h2>Playlist</h2></div><span class="playlist-hint">Right-click any sound control to create automation · double-click a track to open Piano roll</span><label>Zoom <select aria-label="Playlist zoom"><option value="16">Small</option><option value="32" selected>Medium</option><option value="64">Large</option><option value="128">Detail</option></select></label><button class="playlist-delete">Delete selected automation</button></div>
-        <div class="playlist-scroll"><div class="playlist-rows"></div></div>
-        <div class="playlist-footer">Click to add points · drag points · drag curves or hollow handles to bend · right-click a point to delete · drag clip header / right edge to move / resize · Shift: free movement</div>
       </section>
       <section class="rack window" id="instrumentWin">
         <div class="faceplate" id="faceplate">
@@ -165,16 +155,13 @@
       <section class="rack window floating" id="mixerWin" hidden>
         <div id="mixbody"></div>
       </section>
-      <section class="window floating" id="samplesWin" hidden>
-        <div class="sample-library-tools"><h2>Sample library</h2><div class="row"><button id="libraryImport">＋ Import samples</button><button id="stopSamplePreview">■ Stop preview</button></div><input id="sampleSearch" type="search" placeholder="Search samples…" aria-label="Search samples" /><small id="sampleCount"></small><p>Drag a sample onto a track in Tracks or Playlist, or select a track and click Assign.</p></div>
-        <div id="sampleList"></div>
-      </section>
       <section class="rack window floating" id="effectsWin" hidden>
         <div id="fxbody"></div>
       </section>
     </main>
     <footer>
-      
+      <span id="status" role="status">Ready</span
+      ><span>ShepWaves · Stereo workstation</span>
     </footer>
     <dialog id="dialog">
       <div class="dhead">
@@ -195,7 +182,6 @@
       accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a"
     />
     <input type="file" id="midiFile" hidden accept=".mid,.midi,audio/midi,audio/x-midi" />
-    <input type="file" id="libraryFiles" multiple hidden accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a" />
     <script type="module" src="./app.js"></script>
   </body>
 </html>
