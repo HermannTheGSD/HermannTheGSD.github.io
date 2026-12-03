@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ShepRestore Studio Online | HermannGSDsoftware</title>
+<meta name="description" content="Restore photographs with local neural image restoration, adaptive noise reduction, texture reconstruction, lighting and focus blur. Process images privately in your browser.">
+<meta name="theme-color" content="#131419"><link rel="icon" type="image/png" href="assets/favicon.png">
+<meta name="referrer" content="no-referrer">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#131419;color:#ececf3;font:14px system-ui,sans-serif}
+header,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:14px 20px;border-bottom:1px solid #393944;background:#202027}
+h1{font-size:20px;letter-spacing:-.7px;margin:0 auto 0 0}h1 span{color:#aca0ed}
+button,select,.button{font:inherit;border:1px solid #53525e;color:inherit;background:#302f38;padding:7px 10px;border-radius:5px;cursor:pointer}button:hover,.button:hover{background:#44414f}button:disabled,select:disabled{opacity:.5;cursor:default}
+.primary{background:#b4a1f2;color:#1c152d;border-color:#b4a1f2;font-weight:650}
+main{height:calc(100vh - 105px);min-height:450px;display:grid;grid-template-columns:minmax(0,1fr) 300px}
+#stage{overflow:auto;background:#17171b;position:relative;display:flex;align-items:safe center;justify-content:safe center;padding:10px}
+#stack{position:relative;flex:none}#stack canvas{display:block;width:100%;height:100%}#overlay{position:absolute;inset:0;touch-action:none;cursor:crosshair}
+#empty{text-align:center;color:#c2bfcb}aside{background:#222228;overflow:auto;padding:0 16px 20px;border-left:1px solid #3c3b43}
+fieldset{border:0;border-bottom:1px solid #43414b;margin:0;padding:16px 0}legend{float:none;max-width:100%;font-weight:700;color:#e3dafb;margin-bottom:12px}
+.control{display:grid;grid-template-columns:1fr auto;margin:5px 0}.control input{grid-column:span 2;width:100%;margin:2px 0 5px;accent-color:#b7a5ef}
+output{color:#b4adc4;font-variant-numeric:tabular-nums}select{max-width:100%}footer{min-height:45px;padding:8px 18px;font-size:13px;border-top:1px solid #3b3944}
+#status{margin-right:auto}#err{color:#ffb6a8}body.busy #overlay{cursor:wait}a{color:inherit}input[type=checkbox]{accent-color:#b7a5ef}
+html,body{height:100%;margin:0}body{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100dvh}
+main{width:100%;height:auto;min-height:0;min-width:0;grid-template-columns:minmax(0,1fr) clamp(270px,25vw,365px)}
+#stage,aside,fieldset,.control,.control input{min-width:0;min-inline-size:0}
+aside{min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding:0 14px 18px}
+aside fieldset{width:100%;max-width:100%}aside select{display:block;width:100%;min-width:0}aside .row>*{min-width:0}aside button{max-width:100%;white-space:normal}
+.control{grid-template-columns:minmax(0,1fr) auto}
+footer{min-height:32px;overflow-wrap:anywhere}#stack[hidden]{display:none}
+@media(max-width:640px){header{padding:6px;gap:4px}header button{padding:4px 7px}main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,46%)}aside{border-left:0;border-top:1px solid #43414b;padding:0 12px 12px}fieldset{padding:10px 0}}
+@media(max-height:460px){header{padding:3px 6px}footer{min-height:20px;padding:2px 6px}}
+
+header h1{display:flex;align-items:center;gap:12px;min-width:0;line-height:1.2;flex:1 1 270px}header h1 img{width:48px;height:48px;object-fit:contain;flex:none}header h1 small{display:block;color:#9da1b3;font-size:11px;letter-spacing:.08em;font-weight:500;margin-top:3px}header .home{font-size:12px;color:#c9c4e0;text-decoration:none;padding:7px 4px}header .home:hover{text-decoration:underline}#empty{max-width:380px;padding:24px;line-height:1.6}#empty strong{font-size:18px;color:#ececf3}#empty p{color:#aaa9b6}#empty .hint{font-size:12px}.note{font-size:12px;line-height:1.5;color:#bbb6cb;margin:8px 0}.busy #status::before{content:'';display:inline-block;width:10px;height:10px;border:2px solid #6b637f;border-top-color:#c5b1ff;border-radius:50%;margin-right:7px;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.busy #status::before{animation:none}}@media(max-width:640px){header h1{flex-basis:100%;font-size:17px}header h1 img{width:36px;height:36px}header .home{font-size:11px}}
+</style></head>
+<body><header><h1><a href="../" aria-label="HermannGSDsoftware home"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/logo.png"><img src="assets/logo.gif" alt="" width="60" height="60"></picture></a><div>ShepRestore <span>Studio Online</span><small>HermannGSDsoftware</small></div></h1><button id="open" class="primary">Open image</button><input id="file" type="file" hidden accept="image/png,image/jpeg,image/webp,image/bmp"><button id="compare">Hold original</button><button id="zoom">100%</button><button id="reset">Reset edits</button><button id="quit">Close image</button><a class="home" href="../web-tools/">Web tools</a></header>
+<main><section id="stage"><div id="empty"><strong>Restore a photograph</strong><p>Open an image to begin. Your images stay on your device.</p><p class="hint">PNG, JPEG, WebP or BMP · up to 16 MP (large images may need substantial memory).</p></div><div id="stack" hidden><canvas id="display"></canvas><canvas id="overlay"></canvas></div></section>
+<aside><fieldset><legend>Restoration</legend><div id="restoreSliders"></div><button id="generate">Import detail image</button><input id="detailFile" type="file" hidden accept="image/png,image/jpeg,image/webp,image/bmp"><p class="note">Optional: import an externally enhanced image of the same dimensions. The Windows Real-ESRGAN executable is not included in the web edition.</p><p><select id="gan" aria-label="Detail model"><option value="0">Learned restoration</option><option value="2">Learned + local texture synthesis</option><option value="1" disabled>Imported detail image</option></select></p></fieldset>
+<fieldset><legend>Light and colour</legend><div id="toneSliders"></div></fieldset>
+<fieldset><legend>Focus blur</legend><select id="mode" aria-label="Blur mode"><option value="0">Off</option><option value="1">Background · subject mask</option><option value="2">Focus point · radial</option></select><div id="focusSliders"></div></fieldset>
+<fieldset><legend>Local adjustments</legend><select id="tool" aria-label="Brush tool"><option value="reject">Remove AI texture</option><option value="allow">Restore AI texture</option><option value="original">Restore original pixels</option><option value="edited">Reapply edited pixels</option><option value="fg">Mark sharp subject</option><option value="bg">Mark blurred background</option><option value="focus">Set focus point</option></select><div id="brushSliders"></div><div class="row"><button id="undo">Undo stroke</button><label><input type="checkbox" id="show" checked> Show marks</label></div></fieldset>
+<fieldset><legend>Export</legend><div class="row"><select id="format" aria-label="File format"><option>PNG</option><option>JPEG</option><option>WebP</option><option>BMP</option></select><button id="save" class="primary">Save image</button></div><div id="exportSliders"></div></fieldset></aside></main>
+<footer><span id="status" role="status">Loading image engine…</span><span id="err" role="alert"></span></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const defs=[
+ ['restoreSliders','den','Noise reduction',0,100,85],['restoreSliders','texture','AI texture',0,100,55],['restoreSliders','sharp','Edge sharpening',0,150,15],
+ ['toneSliders','auto','AI tone and colour (%)',0,100,0],['toneSliders','ev','Exposure (%)',-100,100,0],['toneSliders','shadow','Shadows',-100,100,0],['toneSliders','light','Highlights',-100,100,0],['toneSliders','contrast','Contrast (%)',-100,100,0],['toneSliders','temp','Warmth',-100,100,0],['toneSliders','sat','Saturation (%)',-100,100,0],
+ ['focusSliders','blur','Blur radius',0,32,8],['focusSliders','band','Focus width (%)',2,90,25],['brushSliders','brush','Brush diameter (image px)',4,400,80],['brushSliders','strength','Retouch brush strength (%)',1,100,100],['exportSliders','quality','JPEG / WebP quality',10,100,96]];
+for(const [group,id,label,lo,hi,initial] of defs){
+ const wrap=document.createElement('label');wrap.className='control';wrap.textContent=label;
+ const out=document.createElement('output'),input=document.createElement('input');out.id=id+'Val';out.textContent=initial;
+ Object.assign(input,{id,type:'range',min:lo,max:hi,defaultValue:String(initial),value:initial});wrap.append(out,input);$(group).append(wrap);
+ input.oninput=()=>out.textContent=input.value;
+ if(!['brush','strength','quality'].includes(id))input.onchange=()=>run('Rendering',render);
+}
+function canvas(w,h,read=false){const c=document.createElement('canvas');c.width=w;c.height=h;if(read)c.getContext('2d',{willReadFrequently:true});return c}
+function ctx(c){return c.getContext('2d')}
+function rgb(c){const data=ctx(c).getImageData(0,0,c.width,c.height).data,raw=new Uint8Array(c.width*c.height*3);
+ for(let i=0,j=0;i<data.length;i+=4){raw[j++]=data[i];raw[j++]=data[i+1];raw[j++]=data[i+2]}return raw}
+let frame=null,busy=false,actual=false,comparing=false,stroke=null,opener='',engineReady=false;
+let worker=null,requestId=0;const pending=new Map();
+function failWorker(message){engineReady=false;for(const p of pending.values())p.reject(Error(message));pending.clear();if(worker)worker.terminate();worker=null;available();$('err').textContent=message;}
+function startWorker(){worker=new Worker('assets/worker.js');worker.onmessage=({data:{id,result,error}})=>{const p=pending.get(id);if(!p)return;pending.delete(id);error?p.reject(Error(error)):p.resolve(result)};worker.onerror=e=>failWorker(e.message||'Image worker failed. Reload the page.');worker.onmessageerror=()=>failWorker('Image worker communication failed. Reload the page.');}
+function ask(op,params={},body=null){return new Promise((resolve,reject)=>{if(!worker){reject(Error('Image engine is unavailable. Reload the page.'));return}const id=++requestId;pending.set(id,{resolve,reject});try{worker.postMessage({id,op,params,body},body instanceof Uint8Array?[body.buffer]:[])}catch(e){pending.delete(id);reject(e)}})}
+function available(){for(const id of ['compare','zoom','reset','generate','save','undo'])$(id).disabled=busy||!frame|| (id==='undo'&&!frame.strokes.length);
+ for(const e of document.querySelectorAll('aside input,aside select,header button')){if(!['compare','reset','zoom'].includes(e.id))e.disabled=busy||!engineReady||(!frame&&e.id!=='open')}
+ for(const id of ['compare','zoom','reset','generate','save','undo','quit'])if(!engineReady)$(id).disabled=true; $('gan').disabled=busy||!frame||!engineReady;$('gan').options[2].disabled=!frame||!frame.hasGan;document.body.classList.toggle('busy',busy)}
+async function run(label,fn){if(busy||!engineReady)return;if(stroke){stroke=null;replay()}if(comparing){comparing=false;drawView()}busy=true;available();$('err').textContent='';$('status').textContent=label+'…';
+ try{await fn();$('status').textContent=frame?frame.caption:'Ready'}catch(e){$('err').textContent=e.message;$('status').textContent='Action failed'}finally{busy=false;available()}}
+function defaults(){for(const [,id] of defs){const input=$(id);input.value=input.defaultValue;$(id+'Val').textContent=input.value}$('mode').value='0';$('tool').value='reject';$('gan').value='0'}
+function fit(){if(!frame)return;const s=actual?1:Math.max(.0001,Math.min(1,($('stage').clientWidth-22)/frame.w,($('stage').clientHeight-22)/frame.h));
+ $('stack').style.width=Math.max(1,Math.floor(frame.w*s))+'px';$('stack').style.height=Math.max(1,Math.floor(frame.h*s))+'px';$('zoom').textContent=actual?'Fit image':'100%'}
+if(typeof ResizeObserver==='function')new ResizeObserver(fit).observe($('stage'));else window.addEventListener('resize',fit);
+async function openFile(f){
+ if(!f)return;const im=await createImageBitmap(f);
+ if(im.width*im.height>16000000||Math.max(im.width,im.height)>16384){im.close();throw Error('Maximum image size is 16 MP and 16,384 px per side.')}
+ const src=canvas(im.width,im.height,true),w=src.width,h=src.height;ctx(src).fillStyle='white';ctx(src).fillRect(0,0,w,h);ctx(src).drawImage(im,0,0);im.close();
+ let meta;try{meta=await ask('open',{w,h},rgb(src))}catch(e){clearImage();throw e}
+ frame={src,w,h,protection:null,strokes:[],mask:canvas(w,h,true),seeds:canvas(Math.ceil(w/4),Math.ceil(h/4),true),fx:.5,fy:.5,hasGan:false,
+ caption:f.name+'  ·  '+w+' × '+h+'  ·  estimated luma noise '+meta.noise+'/255'};
+ opener=f.name.replace(/\.[^.]*$/,'');defaults();actual=false;
+ for(const id of ['display','overlay']){$(id).width=w;$(id).height=h}
+ $('stack').hidden=false;$('empty').hidden=true;fit();replay();await render()
+}
+function replay(){if(frame.protection)ctx(frame.protection).clearRect(0,0,frame.w,frame.h);const m=ctx(frame.mask),se=ctx(frame.seeds),o=ctx($('overlay'));m.fillStyle='white';m.fillRect(0,0,frame.w,frame.h);
+ se.clearRect(0,0,frame.seeds.width,frame.seeds.height);o.clearRect(0,0,frame.w,frame.h);frame.fx=.5;frame.fy=.5;
+ for(const s of frame.strokes)drawStroke(s);$('overlay').style.opacity=$('show').checked&&!comparing?'1':'0'}
+function path(c,points,width,color){
+ c.strokeStyle=c.fillStyle=color;c.lineCap='round';c.lineJoin='round';c.lineWidth=width;c.beginPath();c.moveTo(...points[0]);for(const p of points.slice(1))c.lineTo(...p);
+ if(points.length===1){c.arc(points[0][0],points[0][1],width/2,0,2*Math.PI);c.fill()}else c.stroke()
+}
+function drawStroke(s){const o=ctx($('overlay')),p=s.points;
+ if(s.kind==='focus'){frame.fx=p[0][0]/frame.w;frame.fy=p[0][1]/frame.h;o.strokeStyle='#ffe996';o.lineWidth=3;o.beginPath();o.arc(...p[0],14,0,2*Math.PI);o.stroke();return}
+ if(s.kind==='fg'||s.kind==='bg'){const g=ctx(frame.seeds);g.save();g.scale(frame.seeds.width/frame.w,frame.seeds.height/frame.h);path(g,p,s.size,s.kind==='fg'?'red':'blue');g.restore()}
+ else if(s.kind==='original'||s.kind==='edited'){
+  if(!frame.protection)frame.protection=canvas(frame.w,frame.h,true);
+  const c=ctx(frame.protection);c.save();c.globalCompositeOperation=s.kind==='original'?'source-over':'destination-out';
+  path(c,p,s.size,'rgba(255,255,255,'+s.power+')');c.restore()
+ }else path(ctx(frame.mask),p,s.size,s.kind==='reject'?'rgba(0,0,0,'+s.power+')':'rgba(255,255,255,'+s.power+')');
+ path(o,p,s.size,({reject:'rgba(249,125,80,.35)',allow:'rgba(180,137,255,.35)',original:'rgba(250,220,90,.5)',edited:'rgba(235,220,250,.35)',fg:'rgba(70,246,170,.44)',bg:'rgba(70,150,255,.44)'})[s.kind])
+}
+function drawView(){if(frame)ctx($('display')).drawImage(comparing?frame.src:frame.result||frame.src,0,0);$('overlay').style.opacity=$('show').checked&&!comparing?'1':'0'}
+async function render(){if(!frame)return;const {w,h,mask,seeds}=frame;
+ const m=ctx(mask).getImageData(0,0,w,h).data,s=ctx(seeds).getImageData(0,0,seeds.width,seeds.height).data,body=new Uint8Array(w*h+s.length/4);
+ for(let i=0;i<w*h;i++)body[i]=m[4*i];
+ for(let i=0;i<s.length;i+=4)body[w*h+i/4]=s[i+3]<80?0:(s[i]>s[i+2]?1:2);
+ if($('mode').value==='1'&&!body.subarray(w*h).includes(1))$('mode').value='0';
+ const q={mode:$('mode').value,blur:$('blur').value,gan:$('gan').value,fx:frame.fx,fy:frame.fy};
+ for(const id of ['band','den','texture','sharp','auto','ev','shadow','light','contrast','temp','sat'])q[id]=+$(id).value/100;
+ q.sat+=1; q.ev*=2;
+ const raw=await ask('render',q,body);
+ if(raw.length!==w*h*3)throw Error('Incomplete render.');
+ const pixels=new ImageData(w,h);for(let i=0,j=0;i<raw.length;i+=3){pixels.data[j++]=raw[i];pixels.data[j++]=raw[i+1];pixels.data[j++]=raw[i+2];pixels.data[j++]=255}
+ if(frame.protection){
+  const protect=ctx(frame.protection).getImageData(0,0,w,h).data,orig=ctx(frame.src).getImageData(0,0,w,h).data;
+  for(let i=0;i<protect.length;i+=4){const a=protect[i+3]/255;if(a)for(let k=0;k<3;k++)pixels.data[i+k]+=a*(orig[i+k]-pixels.data[i+k])}
+ }
+ if(!frame.result)frame.result=canvas(w,h);ctx(frame.result).putImageData(pixels,0,0);drawView()
+}
+function point(e){const r=$('overlay').getBoundingClientRect();return [Math.max(0,Math.min(frame.w-1,(e.clientX-r.left)*frame.w/r.width)),Math.max(0,Math.min(frame.h-1,(e.clientY-r.top)*frame.h/r.height))]}
+$('overlay').onpointerdown=e=>{if(!frame||busy||!engineReady||stroke||e.button!==0)return;$('overlay').setPointerCapture(e.pointerId);stroke={kind:$('tool').value,size:+$('brush').value,power:+$('strength').value/100,points:[point(e)]};drawStroke(stroke)};
+$('overlay').onpointermove=e=>{if(!stroke||stroke.kind==='focus')return;const p=point(e),prev=stroke.points[stroke.points.length-1];stroke.points.push(p);
+ path(ctx($('overlay')),[prev,p],stroke.size,'rgba(200,190,255,.36)')};
+$('overlay').onpointerup=()=>{if(!stroke)return;frame.strokes.push(stroke);if(stroke.kind==='focus')$('mode').value='2';if(stroke.kind==='fg')$('mode').value='1';stroke=null;replay();run('Rendering',render)};
+$('overlay').onpointercancel=$('overlay').onlostpointercapture=()=>{if(!stroke)return;stroke=null;if(frame)replay()};
+$('undo').onclick=()=>{frame.strokes.pop();if(!frame.strokes.some(s=>s.kind==='fg')&&$('mode').value==='1')$('mode').value='0';replay();run('Rendering',render)};
+$('show').onchange=drawView;$('mode').onchange=()=>{if($('mode').value==='1'&&!frame.strokes.some(s=>s.kind==='fg')){$('mode').value='0';$('tool').value='fg';$('status').textContent='Paint the subject to keep it sharp.';return}run('Rendering',render)};
+$('gan').onchange=()=>run('Rendering',render);$('zoom').onclick=()=>{actual=!actual;fit()};
+$('compare').onpointerdown=e=>{$('compare').setPointerCapture(e.pointerId);comparing=true;drawView()};$('compare').onpointerup=$('compare').onpointercancel=$('compare').onlostpointercapture=()=>{comparing=false;drawView()};$('compare').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();comparing=true;drawView()}};$('compare').onkeyup=$('compare').onblur=()=>{comparing=false;drawView()};
+$('reset').onclick=()=>{defaults();frame.strokes=[];replay();run('Rendering',render)};
+$('open').onclick=()=>$('file').click();$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)run('Analysing photograph',()=>openFile(f))};
+const blob=(c,type,quality)=>new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('Encoder failed.')),type,quality));
+async function importDetail(file){
+ const im=await createImageBitmap(file);try{if(im.width!==frame.w||im.height!==frame.h)throw Error('Detail image must match the source dimensions exactly.');const c=canvas(frame.w,frame.h,true);ctx(c).fillStyle='white';ctx(c).fillRect(0,0,c.width,c.height);ctx(c).drawImage(im,0,0);await ask('import',{},rgb(c));frame.hasGan=true;$('gan').value='1';await render()}finally{im.close()}
+}
+$('generate').onclick=()=>$('detailFile').click();$('detailFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)run('Importing detail',()=>importDetail(f))};
+function bmp(c){const w=c.width,h=c.height,stride=(w*3+3)&~3,b=new Uint8Array(54+stride*h),v=new DataView(b.buffer),pixels=rgb(c);
+ b[0]=66;b[1]=77;for(const [p,n] of [[2,b.length],[10,54],[14,40],[18,w],[22,h],[34,stride*h]])v.setUint32(p,n,true);
+ v.setUint16(26,1,true);v.setUint16(28,24,true);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let k=(y*w+x)*3,j=54+(h-1-y)*stride+x*3;b[j]=pixels[k+2];b[j+1]=pixels[k+1];b[j+2]=pixels[k]}
+ return new Blob([b],{type:'image/bmp'})}
+$('save').onclick=()=>run('Exporting',async()=>{await render();const fmt=$('format').value.toLowerCase(),mime='image/'+fmt;
+ const b=fmt==='bmp'?bmp(frame.result):await blob(frame.result,mime,+$('quality').value/100);if(b.type!==mime)throw Error('This browser does not support '+fmt+' export.');
+ const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=opener+'-restored.'+(fmt==='jpeg'?'jpg':fmt);a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)});
+function clearImage(){frame=null;stroke=null;comparing=false;actual=false;opener='';for(const id of ['display','overlay']){$(id).width=1;$(id).height=1}$('stack').hidden=true;$('empty').hidden=false;defaults();available()}
+async function initialize(){engineReady=false;available();$('status').textContent='Loading image engine…';try{if(typeof Worker!=='function'||typeof WebAssembly!=='object'||typeof createImageBitmap!=='function')throw Error('This browser does not support the required image-processing APIs. Try a current desktop browser.');startWorker();await ask('init');engineReady=true;$('status').textContent='Ready · local processing'}catch(e){failWorker(e.message);$('status').textContent='Engine unavailable'}finally{available()}}
+$('quit').onclick=()=>{clearImage();if(worker)worker.terminate();worker=null;initialize()};
+initialize();
+</script></body></html>
