@@ -1,12 +1,26 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ShepRestore Studio Online | HermannGSDsoftware</title>
-<meta name="description" content="Restore photographs with local neural image restoration, adaptive noise reduction, texture reconstruction, lighting and focus blur. Process images privately in your browser.">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Online Photo Restoration &amp; Noise Reduction | ShepRestore</title>
+<meta name="description" content="Restore old photos, reduce noise, sharpen details and adjust colours and lighting with ShepRestore. Edit and export images locally in your browser.">
 <meta name="theme-color" content="#131419"><link rel="icon" type="image/png" href="assets/favicon.png">
 <meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://hermannthegsd.github.io/sheprestore-online/">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HermannGSDsoftware">
+<meta property="og:title" content="Free Online Photo Restoration &amp; Noise Reduction | ShepRestore">
+<meta property="og:description" content="Restore old photos, reduce noise, sharpen details and adjust colours and lighting with ShepRestore. Edit and export images locally in your browser.">
+<meta property="og:url" content="https://hermannthegsd.github.io/sheprestore-online/">
+<meta property="og:image" content="https://hermannthegsd.github.io/sheprestore-online/assets/logo.png">
+<meta property="og:image:alt" content="ShepRestore logo">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Free Online Photo Restoration &amp; Noise Reduction | ShepRestore">
+<meta name="twitter:description" content="Restore old photos, reduce noise, sharpen details and adjust colours and lighting with ShepRestore. Edit and export images locally in your browser.">
+<meta name="twitter:image" content="https://hermannthegsd.github.io/sheprestore-online/assets/logo.png">
+<meta name="twitter:image:alt" content="ShepRestore logo">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#131419;color:#ececf3;font:14px system-ui,sans-serif}
 header,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:14px 20px;border-bottom:1px solid #393944;background:#202027}
-h1{font-size:20px;letter-spacing:-.7px;margin:0 auto 0 0}h1 span{color:#aca0ed}
+h1{font-size:20px;letter-spacing:-.7px;margin:0 auto 0 0}h1 .brand-copy{color:inherit}h1 .brand-copy>span{color:#aca0ed}
 button,select,.button{font:inherit;border:1px solid #53525e;color:inherit;background:#302f38;padding:7px 10px;border-radius:5px;cursor:pointer}button:hover,.button:hover{background:#44414f}button:disabled,select:disabled{opacity:.5;cursor:default}
 .primary{background:#b4a1f2;color:#1c152d;border-color:#b4a1f2;font-weight:650}
 main{height:calc(100vh - 105px);min-height:450px;display:grid;grid-template-columns:minmax(0,1fr) 300px}
@@ -28,10 +42,122 @@ footer{min-height:32px;overflow-wrap:anywhere}#stack[hidden]{display:none}
 @media(max-height:460px){header{padding:3px 6px}footer{min-height:20px;padding:2px 6px}}
 
 header h1{display:flex;align-items:center;gap:12px;min-width:0;line-height:1.2;flex:1 1 270px}header h1 img{width:48px;height:48px;object-fit:contain;flex:none}header h1 small{display:block;color:#9da1b3;font-size:11px;letter-spacing:.08em;font-weight:500;margin-top:3px}header .home{font-size:12px;color:#c9c4e0;text-decoration:none;padding:7px 4px}header .home:hover{text-decoration:underline}#empty{max-width:380px;padding:24px;line-height:1.6}#empty strong{font-size:18px;color:#ececf3}#empty p{color:#aaa9b6}#empty .hint{font-size:12px}.note{font-size:12px;line-height:1.5;color:#bbb6cb;margin:8px 0}.busy #status::before{content:'';display:inline-block;width:10px;height:10px;border:2px solid #6b637f;border-top-color:#c5b1ff;border-radius:50%;margin-right:7px;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.busy #status::before{animation:none}}@media(max-width:640px){header h1{flex-basis:100%;font-size:17px}header h1 img{width:36px;height:36px}header .home{font-size:11px}}
-</style></head>
-<body><header><h1><a href="../" aria-label="HermannGSDsoftware home"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/logo.png"><img src="assets/logo.gif" alt="" width="48" height="48"></picture></a><div>ShepRestore <span>Studio Online</span><small>HermannGSDsoftware</small></div></h1><button id="open" class="primary">Open image</button><input id="file" type="file" hidden="" accept="image/png,image/jpeg,image/webp,image/bmp"><button id="compare">Hold original</button><button id="zoom">100%</button><button id="reset">Reset edits</button><button id="quit">Close image</button><a class="home" href="../web-tools/">Web tools</a></header>
-<main><section id="stage"><div id="empty"><strong>Restore a photograph</strong><p>Open an image to begin. Your images stay on your device.</p><p class="hint">Max. 16MP</p></div><div id="stack" hidden=""><canvas id="display"></canvas><canvas id="overlay"></canvas></div></section>
-<aside><fieldset><legend>Restoration</legend><div id="restoreSliders"></div><button id="generate">Import detail image</button><input id="detailFile" type="file" hidden="" accept="image/png,image/jpeg,image/webp,image/bmp"><p class="note">Optional: import an externally enhanced image of the same dimensions. The Windows Real-ESRGAN executable is not included in the web edition. Desktop-version will have AI models for better enhance. Desktop-version is in development at the moment.</p><p><select id="gan" aria-label="Detail model"><option value="0">Learned restoration</option><option value="2">Learned + local texture synthesis</option><option value="1" disabled>Imported detail image</option></select></p></fieldset>
+</style>
+<meta name="author" content="HermannGSDsoftware">
+
+<meta property="og:locale" content="en_US">
+
+<meta property="og:image:width" content="1024">
+
+<meta property="og:image:height" content="1024">
+
+<meta property="og:image:type" content="image/png">
+
+<meta name="application-name" content="ShepRestore Studio Online">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://hermannthegsd.github.io/#organization",
+      "name": "HermannGSDsoftware",
+      "url": "https://hermannthegsd.github.io/",
+      "logo": "https://hermannthegsd.github.io/assets/HermannSoftLogo.webp"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://hermannthegsd.github.io/#website",
+      "url": "https://hermannthegsd.github.io/",
+      "name": "HermannGSDsoftware",
+      "inLanguage": "en",
+      "description": "Discover free Windows utilities and online tools for photo effects, animated GIFs, AI background blur, photo restoration and music production.",
+      "publisher": {
+        "@id": "https://hermannthegsd.github.io/#organization"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://hermannthegsd.github.io/sheprestore-online/#webpage",
+      "url": "https://hermannthegsd.github.io/sheprestore-online/",
+      "name": "Free Online Photo Restoration & Noise Reduction | ShepRestore",
+      "description": "Restore old photos, reduce noise, sharpen details and adjust colours and lighting with ShepRestore. Edit and export images locally in your browser.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://hermannthegsd.github.io/#website"
+      },
+      "publisher": {
+        "@id": "https://hermannthegsd.github.io/#organization"
+      },
+      "mainEntity": {
+        "@id": "https://hermannthegsd.github.io/sheprestore-online/#app"
+      },
+      "breadcrumb": {
+        "@id": "https://hermannthegsd.github.io/sheprestore-online/#breadcrumb"
+      }
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://hermannthegsd.github.io/sheprestore-online/#app",
+      "name": "ShepRestore Studio Online",
+      "url": "https://hermannthegsd.github.io/sheprestore-online/",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Any operating system with a compatible web browser",
+      "browserRequirements": "Modern browser with JavaScript enabled",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": 0,
+        "priceCurrency": "EUR",
+        "url": "https://hermannthegsd.github.io/sheprestore-online/"
+      },
+      "featureList": [
+        "Learned photo restoration and local texture synthesis",
+        "Adaptive noise reduction and edge sharpening",
+        "Exposure, contrast and colour adjustment",
+        "Selective focus blur and local brush adjustments",
+        "PNG, JPEG, WebP and BMP export",
+        "Local image processing"
+      ],
+      "description": "Restore old photos, reduce noise, sharpen details and adjust colours and lighting with ShepRestore. Edit and export images locally in your browser.",
+      "publisher": {
+        "@id": "https://hermannthegsd.github.io/#organization"
+      },
+      "inLanguage": "en",
+      "image": "https://hermannthegsd.github.io/sheprestore-online/assets/logo.png"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://hermannthegsd.github.io/sheprestore-online/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://hermannthegsd.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Web Tools",
+          "item": "https://hermannthegsd.github.io/web-tools/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ShepRestore",
+          "item": "https://hermannthegsd.github.io/sheprestore-online/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body><header><h1><a href="../" aria-label="HermannGSDsoftware home"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/logo.png"><img src="assets/logo.gif" alt="" width="48" height="48"></picture></a><span class="brand-copy">ShepRestore <span>Studio Online</span><small>HermannGSDsoftware</small></span></h1><button id="open" class="primary">Open image</button><input id="file" type="file" hidden="" accept="image/png,image/jpeg,image/webp,image/bmp"><button id="compare">Hold original</button><button id="zoom">100%</button><button id="reset">Reset edits</button><button id="quit">Close image</button><a class="home" href="../web-tools/">Web tools</a></header>
+<main><section id="stage"><div id="empty"><strong>Restore a photograph</strong><p>Open an image to reduce noise, restore details and adjust colours and lighting. Your images stay on your device.</p><p class="hint">Max. 16MP</p></div><div id="stack" hidden=""><canvas id="display"></canvas><canvas id="overlay"></canvas></div></section>
+<aside><fieldset><legend>Restoration</legend><div id="restoreSliders"></div><button id="generate">Import detail image</button><input id="detailFile" type="file" hidden="" accept="image/png,image/jpeg,image/webp,image/bmp"><p class="note">Optional: import an externally enhanced image of the same dimensions. The Windows Real-ESRGAN executable is not included in the web edition. The desktop version is in development and is planned to include additional AI enhancement models.</p><p><select id="gan" aria-label="Detail model"><option value="0">Learned restoration</option><option value="2">Learned + local texture synthesis</option><option value="1" disabled>Imported detail image</option></select></p></fieldset>
 <fieldset><legend>Light and colour</legend><div id="toneSliders"></div></fieldset>
 <fieldset><legend>Focus blur</legend><select id="mode" aria-label="Blur mode"><option value="0">Off</option><option value="1">Background · subject mask</option><option value="2">Focus point · radial</option></select><div id="focusSliders"></div></fieldset>
 <fieldset><legend>Local adjustments</legend><select id="tool" aria-label="Brush tool"><option value="reject">Remove AI texture</option><option value="allow">Restore AI texture</option><option value="original">Restore original pixels</option><option value="edited">Reapply edited pixels</option><option value="fg">Mark sharp subject</option><option value="bg">Mark blurred background</option><option value="focus">Set focus point</option></select><div id="brushSliders"></div><div class="row"><button id="undo">Undo stroke</button><label><input type="checkbox" id="show" checked> Show marks</label></div></fieldset>
