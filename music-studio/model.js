@@ -1,10 +1,13 @@
+import { migrateEQ, eqBands } from "./eq.js";
+import { kickDefaults, kickLimits } from "./kicker.js";
+import { uid } from "./ids.js";
 import { arpDefaults, divisions, directions } from "./arpeggio.js";
 import { extraWaves } from "./synthesis.js";
 import { effects, slot } from "./effects.js";
 export const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
-export const uid = () => crypto.randomUUID();
+export { uid };
 export const waves = ["sawtooth", "sine", "triangle", "square", ...extraWaves];
-export const types = ["Synth", "Sampler", "Kick", "Clap", "Hi-hat"];
+export const types = ["Synth", "Sampler", "GSDkicker", "Clap", "Hi-hat"];
 export const presets = [
   "Prism pluck",
   "Wide saw",
@@ -155,6 +158,8 @@ export function bus(name) {
     slots: [],
   };
 }
+// Scientific pitch notation: middle C is MIDI 60 (C4).
+export const SAMPLE_ROOT = 60;
 export const samplerDefaults = () => ({
   start: 0,
   end: 100,
@@ -164,7 +169,7 @@ export const samplerDefaults = () => ({
   fine: 0,
   level: 1,
 });
-export function track(name = "New synth", type = "Synth", route = 0) {
+export function track(name = "New sampler", type = "Sampler", route = 0) {
   return {
     instrumentId: uid(),
     name,
@@ -173,9 +178,10 @@ export function track(name = "New synth", type = "Synth", route = 0) {
     mute: false,
     solo: false,
     volume: 0.75,
-    root: 60,
+    root: SAMPLE_ROOT,
     asset: null,
     sampler: samplerDefaults(),
+    kicker: kickDefaults(),
     preset: presets[0],
     patch: patch(),
     notes: [],
@@ -185,18 +191,20 @@ export const note = (b, k, d = 0.5, v = 100) => ({ id: uid(), b, k, d, v });
 export function song(demo = false) {
   const p = {
     version: 3,
+    sampleLibrary: [],
+    automation: [],
     masterSlots: [],
     title: demo ? "Midnight circuit" : "Untitled session",
     bpm: 138,
     bars: 8,
     master: 0.8,
     buses: [bus("Melody"), bus("Bass"), bus("Drums"), bus("Aux")],
-    tracks: [track("Prism lead")],
+    tracks: [demo ? track("Prism lead", "Synth") : track()],
   };
   if (!demo) return p;
   p.tracks.push(
     track("Sub current", "Synth", 1),
-    track("Pulse kick", "Kick", 2),
+    track("Pulse kick", "GSDkicker", 2),
     track("Silver hats", "Hi-hat", 2),
     track("Backbeat", "Clap", 2),
   );
@@ -307,6 +315,10 @@ export function validate(p, assets) {
     );
     const ids = new Set();
     for (const s of b.slots) {
+      if(s.type==="EQ") {
+        s.params=migrateEQ(s.params);
+        check(s.params && eqBands.every(b=>[0,1].includes(s.params[b.active])));
+      }
       check(
         str(s.id) &&
           !ids.has(s.id) &&
@@ -317,8 +329,13 @@ export function validate(p, assets) {
       ids.add(s.id);
     }
   }
+  if (p.sampleLibrary === undefined) p.sampleLibrary = [];
+  check(Array.isArray(p.sampleLibrary) && p.sampleLibrary.length <= 512 && new Set(p.sampleLibrary).size === p.sampleLibrary.length && p.sampleLibrary.every(id => str(id) && Object.hasOwn(assets,id)));
   let count = 0;
   for (const t of p.tracks) {
+    if (t.type === "Kick") t.type = "GSDkicker";
+    if (t.kicker === undefined) t.kicker = kickDefaults();
+    check(t.kicker && limits(t.kicker,kickLimits));
     check(
       str(t.name) &&
         types.includes(t.type) &&

@@ -84,19 +84,17 @@ export function synthBank(c, t, n, start, elapsed, oscillator, nodes, output) {
   const base = 440 * 2 ** ((n.k - 69) / 12),
     envelope = own(c.createConstantSource());
   const layers = t.patch.osc.map((o, index) =>
-    Array.from({ length: o.voices }, (_, j) => {
+    Array.from({ length: t.dynamicVoices?.[index] ? 5 : o.voices }, (_, j) => {
       const osc = oscillator("sine", base),
         pan = own(c.createStereoPanner()),
         vol = gain(0);
-      const x = o.voices === 1 ? 0 : (2 * j) / (o.voices - 1) - 1;
       osc.connect(vol).connect(pan).connect(sum);
       vibrato.connect(osc.detune);
       return {
         osc,
         pan,
         vol,
-        x,
-        phase: o.voices === 1 ? 0 : ((index * 13 + j * 23) % 61) / 61,
+        j,
         signature: "",
       };
     }),
@@ -122,8 +120,11 @@ export function synthBank(c, t, n, start, elapsed, oscillator, nodes, output) {
       const o = p.osc[i],
         voices = layers[i],
         freq = base * 2 ** (o.semi / 12);
+      const count=Math.min(o.voices,voices.length);
       for (const v of voices) {
-        const cent = o.fine + o.spread * Math.sign(v.x) * Math.abs(v.x) ** 1.35;
+        if(v.j>=count){set(v.vol.gain,0);continue;}
+        const x=count===1?0:2*v.j/(count-1)-1, phase=count===1?0:((i*13+v.j*23)%61)/61;
+        const cent = o.fine + o.spread * Math.sign(x) * Math.abs(x) ** 1.35;
         const maxH = Math.max(
           1,
           Math.floor(
@@ -132,21 +133,21 @@ export function synthBank(c, t, n, start, elapsed, oscillator, nodes, output) {
           ),
         );
         const harmonics = Math.min(512, 2 ** Math.floor(Math.log2(maxH))),
-          sig = [o.wave, harmonics, Math.round(o.color * 32)].join(":");
+          sig = [o.wave, harmonics, Math.round(o.color * 32),phase].join(":");
         if (sig !== v.signature) {
-          v.osc.setPeriodicWave(table(c, o.wave, harmonics, o.color, v.phase));
+          v.osc.setPeriodicWave(table(c, o.wave, harmonics, o.color, phase));
           v.signature = sig;
         }
         set(v.osc.frequency, freq);
         set(v.osc.detune, cent);
-        set(v.pan.pan, v.x * o.width);
+        set(v.pan.pan, x * o.width);
         const fraction =
           (freq * 2 ** ((cent + Math.abs(p.vibrato)) / 1200)) /
           (c.sampleRate / 2);
         const guard = Math.max(0, Math.min(1, (1 - fraction) / 0.08));
         set(
           v.vol.gain,
-          (guard * o.level) / (weight * Math.sqrt(voices.length)),
+          (guard * o.level) / (weight * Math.sqrt(count)),
         );
       }
     }

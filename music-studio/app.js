@@ -1,3 +1,9 @@
+import { eqEditor } from "./eq-editor.js";
+import { kickDefaults, kickLimits, kickPresets, kickPCM } from "./kicker.js";
+import { factorySamples } from "./factory-samples.js";
+import { targets, newClip, cleanAutomation, validateAutomation, automationEngine, MAX_CLIPS } from "./automation.js";
+import { playlist } from "./playlist.js";
+import { timelineEvents, automationTail } from "./timeline.js";
 import { pattern, pick, directions, divisions } from "./arpeggio.js";
 import { traceWave } from "./synthesis.js";
 import { effects, slot, lengthOfTail } from "./effects.js";
@@ -19,6 +25,7 @@ import {
   oscLimits,
   toneLimits,
   samplerDefaults,
+  SAMPLE_ROOT,
   patch,
   bus,
   track,
@@ -49,6 +56,7 @@ let project = song(true),
   click = false,
   request = 0,
   roll,
+  playlistView,
   db,
   saveTimer;
 const back = [],
@@ -62,6 +70,7 @@ let octave = 4;
 function output() {
   const c = audio();
   if (!engine) engine = graph(c, project, true);
+  else if (!session) engine.update(project);
   return engine;
 }
 const meterData = new Float32Array(512);
@@ -87,7 +96,7 @@ let idleMeter = 0,
 function watchMeters(seconds = 1) {
   meterUntil = Math.max(
     meterUntil,
-    ctx.currentTime + seconds + lengthOfTail(project),
+    ctx.currentTime + seconds + automationTail(project),
   );
   if (session || idleMeter) return;
   const tick = () => {
@@ -118,7 +127,7 @@ const playSignature = (t) =>
     t.patch.osc.map((o) => o.voices).join(","),
   ].join("/");
 function syncAudio(full = false) {
-  engine?.update(project);
+  if (!session) engine?.update(project);
   if (engine && !session) watchMeters(0.08);
   if (full) session?.refresh();
   else session?.updateTail();
@@ -217,6 +226,7 @@ function silenceKeys() {
   for (const id of livePatterns.keys()) clearLive(id);
 }
 function stop(reset = true, hard = false) {
+  stopSamplePreview();
   request++;
   if (session) {
     clearInterval(session.timer);
@@ -249,6 +259,7 @@ function before() {
   forward.length = 0;
 }
 function after() {
+  cleanAutomation(project);
   syncAudio(true);
   redraw();
   autosave();
@@ -271,11 +282,8 @@ function history(src, dst) {
   roll.center();
 }
 function usedAssets() {
-  return Object.fromEntries(
-    project.tracks
-      .filter((t) => t.asset)
-      .map((t) => [t.asset, assets[t.asset]]),
-  );
+  const ids = new Set([...(project.sampleLibrary || []), ...project.tracks.map(t=>t.asset).filter(Boolean)]);
+  return Object.fromEntries([...ids].map(id=>[id,assets[id]]));
 }
 function bundle() {
   return { project, assets: usedAssets() };
@@ -302,6 +310,7 @@ function clock() {
     "." +
     (1 + (six % 4));
   roll?.cursor(beat);
+  playlistView?.position(beat);
 }
 function metronome(c, time, down, out) {
   const o = c.createOscillator(),
@@ -319,172 +328,67 @@ function metronome(c, time, down, out) {
   return o;
 }
 async function play() {
-  if (session) {
-    stop(false);
-    return;
-  }
-  const token = ++request,
-    c = audio();
-  await c.resume();
-  if (token !== request) return;
-  const g = output(),
-    pending = new Map(),
-    clicks = new Set();
-  let sec = 60 / project.bpm,
-    len = project.bars * 4;
-  if (beat >= len) beat = 0;
-  let origin = c.currentTime + 0.025 - beat * sec,
-    sorted = [],
-    lastClick = -1,
-    tail = 0;
-  const position = () => Math.max(0, (c.currentTime - origin) / sec);
-  function cancel() {
-    for (const entry of pending.values()) entry.v?.release(0.009);
-    pending.clear();
-    for (const o of clicks) o.stop();
-    clicks.clear();
-  }
-  function refresh() {
-    const pos = position(),
-      newSec = 60 / project.bpm,
-      newLen = project.bars * 4;
-    if (sec !== newSec || len !== newLen) {
-      const local = Math.min(pos % len, newLen);
-      sec = newSec;
-      len = newLen;
-      origin = c.currentTime - local * sec;
-      cancel();
-      lastClick = Math.floor(local) - 1;
-    }
-    sorted = project.tracks
-      .flatMap((t) =>
-        pattern(t).map((n) => ({
-          t,
-          n,
-          signature: [n.b, n.k, n.d, n.v, playSignature(t)].join("|"),
-        })),
-      )
-      .sort((a, b) => a.n.b - b.n.b);
-    const known = new Map(
-      sorted.map((e) => [e.t.instrumentId + ":" + e.n.id, e.signature]),
-    );
-    for (const [key, e] of pending)
-      if (known.get(e.id) !== e.signature) {
-        e.v?.release(0.01);
-        pending.delete(key);
-      }
-    tail = lengthOfTail(project);
+  if(session){stop(false);return;}
+  const token=++request,c=audio();await c.resume();if(token!==request)return;
+  const g=output(),pending=new Map(),clicks=new Set();
+  let a=automationEngine(project),len=a.length,total=a.duration,tail=automationTail(project),sorted=[],lastClick=-1;
+  if(beat>=len)beat=0;
+  let origin=c.currentTime+.025-a.timeAt(beat);
+  const timeAt=b=>{const cycle=Math.floor(b/len);return cycle*total+a.timeAt(b-cycle*len);};
+  const position=(time=c.currentTime)=>{
+    const s=Math.max(0,time-origin),cycle=Math.floor(s/total);
+    if(!loop&&s>=total)return a.beatAt(s);
+    return cycle*len+a.beatAt(s-cycle*total);
+  };
+  const local=b=>loop?b%len:Math.min(len,b);
+  function cancel(){for(const e of pending.values())e.v?.release(.009);pending.clear();for(const o of clicks)o.stop();clicks.clear();}
+  function refresh(){
+    const oldPos=position(), oldLen=len, oldDuration=total, oldBeat=Math.min(loop?oldPos%oldLen:oldPos,len), oldLocalTime=a.timeAt(oldBeat);
+    a=automationEngine(project);len=a.length;total=a.duration;tail=automationTail(project);
+    // Preserve the playhead on tempo curve / length edits, without duplicating already sounding notes.
+    const timingChanged=oldLen!==len||oldDuration!==total||Math.abs(a.timeAt(Math.min(oldBeat,len))-oldLocalTime)>1e-5;
+    if(timingChanged){origin=c.currentTime-a.timeAt(Math.min(oldBeat,len));cancel();lastClick=Math.floor(oldBeat)-1;}
+    sorted=timelineEvents(project,a).map(e=>({...e,signature:[e.n.b,e.n.k,e.n.d,e.n.v,playSignature(e.t)].join('|')}));
+    const known=new Map(sorted.map(e=>[e.t.instrumentId+':'+e.n.id,e.signature]));
+    for(const [key,e] of pending)if(known.get(e.id)!==e.signature){e.v?.release(.01);pending.delete(key);}
     schedule(true);
   }
-  function schedule(chase = false) {
-    const pos = position(),
-      until = (c.currentTime + 0.1 - origin) / sec;
-    for (const [k, e] of pending)
-      if (e.end + 0.05 < c.currentTime) pending.delete(k);
-    for (
-      let cycle = Math.floor(pos / len);
-      cycle <= Math.floor(until / len);
-      cycle++
-    ) {
-      if (!loop && cycle > 0) break;
-      const lower = pos - cycle * len,
-        upper = until - cycle * len;
-      let lo = 0,
-        hi = sorted.length;
-      if (!chase) {
-        while (lo < hi) {
-          const mid = (lo + hi) >> 1;
-          if (sorted[mid].n.b < lower - 0.035 / sec) lo = mid + 1;
-          else hi = mid;
-        }
-      }
-      for (let i = lo; i < sorted.length; i++) {
-        const { t, n, signature } = sorted[i];
-        if (n.b > upper) break;
-        const when = origin + (cycle * len + n.b) * sec,
-          elapsed = Math.max(0, c.currentTime - when),
-          duration = n.d * sec - elapsed;
-        if (
-          duration <= 0 ||
-          (elapsed > 0.035 &&
-            (!chase || !["Synth", "Sampler"].includes(t.type)))
-        )
-          continue;
-        const id = t.instrumentId + ":" + n.id,
-          key = cycle + ":" + id;
-        if (pending.has(key)) continue;
-        const v = g.play(
-          t,
-          n,
-          Math.max(when, c.currentTime),
-          duration,
-          samples,
-          elapsed,
-        );
-        pending.set(key, {
-          v,
-          id,
-          signature,
-          end: when + n.d * sec + t.patch.release,
-        });
+  function schedule(chase=false){
+    const pos=position(),until=position(c.currentTime+.1);
+    g.update(a.at(local(pos)));
+    for(const [k,e] of pending)if(e.end+.05<c.currentTime)pending.delete(k);
+    for(let cycle=Math.floor(pos/len);cycle<=Math.floor(until/len);cycle++){
+      if(!loop&&cycle>0)break;
+      const lower=pos-cycle*len,upper=until-cycle*len;
+      let lo=0,hi=sorted.length;
+      if(!chase){const min=a.beatAt(Math.max(0,a.timeAt(lower)-.035));while(lo<hi){const m=(lo+hi)>>1;if(sorted[m].n.b<min)lo=m+1;else hi=m;}}
+      for(let i=lo;i<sorted.length;i++){
+        const e=sorted[i],n=e.n;if(n.b>upper)break;
+        const when=origin+timeAt(cycle*len+n.b),elapsed=Math.max(0,c.currentTime-when),duration=timeAt(cycle*len+n.b+n.d)-timeAt(cycle*len+n.b)-elapsed;
+        const t=a.at(n.b).tracks[e.i];
+        if(duration<=0||(elapsed>.035&&(!chase||!['Synth','Sampler','GSDkicker'].includes(t.type))))continue;
+        const id=e.t.instrumentId+':'+n.id,key=cycle+':'+id;if(pending.has(key))continue;
+        const nn=a.noteAt(e.t,n,n.b),v=g.play(t,nn,Math.max(when,c.currentTime),duration,samples,elapsed);
+        pending.set(key,{v,id,signature:e.signature,end:when+duration+elapsed+t.patch.release});
       }
     }
-    for (
-      let i = Math.max(lastClick + 1, Math.ceil(pos - 0.02));
-      i <= Math.floor(until);
-      i++
-    ) {
-      if (!loop && i >= len) break;
-      if (click) {
-        const o = metronome(
-          c,
-          Math.max(c.currentTime, origin + i * sec),
-          i % 4 === 0,
-          g.master,
-        );
-        clicks.add(o);
-        o.addEventListener("ended", () => clicks.delete(o), { once: true });
-      }
-      lastClick = i;
+    for(let i=Math.max(lastClick+1,Math.ceil(pos-.02));i<=Math.floor(until);i++){
+      if(!loop&&i>=len)break;
+      if(click){const o=metronome(c,Math.max(c.currentTime,origin+timeAt(i)),i%4===0,g.master);clicks.add(o);o.addEventListener('ended',()=>clicks.delete(o),{once:true});}
+      lastClick=i;
     }
   }
-  let last = 0;
-  function frame(now = performance.now()) {
-    if (!session) return;
-    if (
-      now - last >=
-      (document.documentElement.classList.contains("economy") ? 80 : 16)
-    ) {
-      last = now;
-      const pos = position();
-      if (!loop && pos >= len + tail / sec) {
-        stop();
-        return;
-      }
-      beat = loop ? pos % len : Math.min(len, pos);
-      clock();
-      drawMeters(g);
+  let last=0;
+  function frame(now=performance.now()){
+    if(!session)return;
+    if(now-last>=(document.documentElement.classList.contains('economy')?80:16)){
+      last=now;const pos=position();if(!loop&&c.currentTime-origin>=total+tail){stop();return;}
+      beat=local(pos);clock();drawMeters(g);
     }
-    session.frame = requestAnimationFrame(frame);
+    session.frame=requestAnimationFrame(frame);
   }
-  session = {
-    cancel,
-    refresh,
-    updateTail() {
-      tail = lengthOfTail(project);
-    },
-    seek(value) {
-      cancel();
-      origin = c.currentTime - value * sec;
-      lastClick = Math.ceil(value) - 1;
-      refresh();
-    },
-  };
-  $("play").textContent = "Ⅱ";
-  $("play").setAttribute("aria-label", "Pause");
-  refresh();
-  session.timer = setInterval(schedule, 25);
-  frame();
+  session={cancel,refresh,updateTail(){a=automationEngine(project);tail=automationTail(project);},seek(value){cancel();origin=c.currentTime-a.timeAt(value);lastClick=Math.ceil(value)-1;refresh();}};
+  $("play").textContent='Ⅱ';$("play").setAttribute('aria-label','Pause');refresh();session.timer=setInterval(schedule,25);frame();
 }
 async function preview(n) {
   try {
@@ -497,7 +401,7 @@ async function preview(n) {
       t,
       n,
       c.currentTime + 0.005,
-      Math.min(0.6, (n.d * 60) / project.bpm),
+      Math.min(t.type === "GSDkicker" ? 2 : 0.6, (n.d * 60) / project.bpm),
       samples,
     );
   } catch (e) {
@@ -597,6 +501,7 @@ function select(id) {
   if (n) $("velocity").value = n.v;
   $("vout").textContent = $("velocity").value;
   $("delete").disabled = $("duplicate").disabled = !n;
+  $("velocity").classList.toggle("automated-control",!!n&&project.automation.some(c=>c.target===`track/${T().instrumentId}/note/${n.id}/velocity`));
 }
 function remove() {
   if (selected())
@@ -631,7 +536,55 @@ function btn(text, fn, title) {
   if (title) b.title = title;
   return b;
 }
-function dropdown(parent, label, opts, value, cb) {
+let automationMenu;
+function closeAutomationMenu() { automationMenu?.remove(); automationMenu = null; }
+function bindAutomation(element, obj, key) {
+  element.addEventListener("contextmenu", e => {
+    const actual = typeof obj === "function" ? obj() : obj;
+    if (!actual) return;
+    const d = targets(project).find(actual,key);
+    if (!d) return;
+    e.preventDefault(); e.stopPropagation(); closeAutomationMenu();
+    const menu = automationMenu = make("div");
+    menu.className = "automation-menu";
+    menu.setAttribute("role","menu");
+    const existing = project.automation.find(c=>c.target===d.id);
+    menu.append(make("small",d.name));
+    const add = btn("Add automation to playlist", () => {
+      closeAutomationMenu();
+      if (!existing && project.automation.length >= MAX_CLIPS) return say("Automation clip limit reached");
+      const c = existing || newClip(d,project.bars);
+      if (!existing) change(()=>project.automation.push(c));
+      showWindow("playlistWin"); playlistView.reveal(c.id);
+      say(existing ? "Automation already exists · opened in Playlist" : "Automation added · click the clip to add points");
+    });
+    const reset = btn("Reset to default", () => {
+      closeAutomationMenu();
+      change(()=>{
+        d.obj[d.key]=d.def;
+        if(d.key==="preset") d.obj.patch=patch(d.def);
+        if(d.key==="start" && "end" in d.obj) d.obj.start=Math.min(d.obj.start,d.obj.end-.1);
+        if(d.key==="end" && "start" in d.obj) d.obj.end=Math.max(d.obj.end,d.obj.start+.1);
+      });
+      say(existing ? "Base value reset · automation remains active" : "Control reset to default");
+    });
+    menu.append(add,reset);
+    document.body.append(menu);
+    menu.style.left=Math.max(0,Math.min(e.clientX,innerWidth-menu.offsetWidth-5))+"px";
+    menu.style.top=Math.max(0,Math.min(e.clientY,innerHeight-menu.offsetHeight-5))+"px";
+  });
+  // Do not generate the full registry per control. Only mark existing targets.
+  if(project.automation?.length && typeof obj !== "function") {
+    const d = automationRegistry?.find(obj,key);
+    if(d && project.automation.some(c=>c.target===d.id)) element.classList.add("automated-control");
+  }
+}
+let automationRegistry;
+document.addEventListener("pointerdown",e=>{if(automationMenu&&!automationMenu.contains(e.target))closeAutomationMenu();},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAutomationMenu();});
+window.addEventListener("resize",closeAutomationMenu);
+window.addEventListener("blur",closeAutomationMenu);
+function dropdown(parent, label, opts, value, cb, obj, key) {
   const l = make("label", label),
     s = make("select");
   s.setAttribute("aria-label", label);
@@ -644,6 +597,7 @@ function dropdown(parent, label, opts, value, cb) {
   s.onchange = () => cb(s.value);
   l.append(s);
   parent.append(l);
+  if(obj) bindAutomation(l,obj,key);
   return s;
 }
 function options(a) {
@@ -683,6 +637,7 @@ function range(parent, label, obj, key, limits, style = "") {
     out.value = value;
     obj[key] = value;
     parent.querySelector(".env-screen")?.repaint?.();
+    if(parent.closest(".kicker-modules")) parent.closest(".kicker-modules").querySelector(".kick-view")?.repaint?.();
     if (key === "color") parent.querySelector(".waveform")?.repaint?.();
     syncAudio(
       [
@@ -710,6 +665,7 @@ function range(parent, label, obj, key, limits, style = "") {
   l.append(i, out);
   if (style === "knob") rotary(l, i, out);
   if (style === "fader") l.classList.add("fader");
+  bindAutomation(l,obj,key);
   parent.append(l);
 }
 function waveform(parent, osc) {
@@ -897,6 +853,87 @@ function trackGrip(grip, row, panel, t) {
       ?.focus();
   };
 }
+// Routes are stored as normalized enum automation values. Appending a bus
+// must not reinterpret existing clips as different channel indices.
+function appendBus(name) {
+  const old=project.buses.length;
+  for(const c of project.automation)if(/^track\/[^/]+\/route$/.test(c.target))
+    for(const q of c.points)q.y=old===1?0:q.y*(old-1)/old;
+  project.buses.push(bus(name));
+  return old;
+}
+function routeToNewBus(t) {
+  if(!project.tracks.includes(t)||project.buses.length>=16)return say("Maximum 16 channels");
+  const target=`track/${t.instrumentId}/route`;
+  const assign=()=>{
+    if(!project.tracks.includes(t)||project.buses.length>=16)return;
+    change(()=>{
+      project.automation=project.automation.filter(c=>c.target!==target);
+      ti=project.tracks.indexOf(t);sel=null;
+      t.route=bi=appendBus(t.name);selectedSlot=null;
+    });
+    showWindow("mixerWin");
+    const strip=$("mixbody").querySelector(`.channel-strip[data-index="${bi}"]`);
+    strip?.scrollIntoView({block:"nearest",inline:"nearest"});
+    say(t.name+" · routed to new mixer channel "+(bi+1));
+  };
+  if(project.automation.some(c=>c.target===target)){
+    const body=dialog("Replace output automation?");
+    body.append(make("p","This track has output routing automation. Creating a dedicated channel removes that routing clip only. Other automation and the previous channel remain unchanged."),btn("Cancel",()=>$("dialog").close()),btn("Create channel",()=>{$("dialog").close();assign();}));
+  }else assign();
+}
+function trackInstrumentMenu(e, t, anchor) {
+  // Mute/solo keep their own automation menus (which stop propagation).
+  if (e.target.closest("input,textarea,select")) return;
+  e.preventDefault();
+  e.stopPropagation();
+  closeAutomationMenu();
+  const menu = automationMenu = make("div");
+  menu.className = "automation-menu instrument-menu";
+  menu.setAttribute("role", "menu");
+  menu.setAttribute("aria-label", "Choose instrument");
+  menu.append(make("small", "Choose instrument · " + t.name));
+  for (const type of types) {
+    const name = type === "Synth" ? "Synth · GSDwave" : type;
+    const button = btn((type === t.type ? "✓  " : "     ") + name, () => {
+      closeAutomationMenu();
+      const i = project.tracks.indexOf(t);
+      if (i < 0) return;
+      const activate = () => { ti = i; bi = t.route; sel = null; };
+      if (t.type !== type) change(() => { activate(); t.type = type; });
+      else { activate(); redraw(); }
+      roll.center();
+      showWindow("instrumentWin", false);
+      say(t.name + " · " + name + (type === "Sampler" && !t.asset ? " · import a sample" : ""));
+    });
+    button.setAttribute("role", "menuitemradio");
+    button.setAttribute("aria-checked", String(type === t.type));
+    menu.append(button);
+  }
+  menu.append(make("hr"),make("small","Mixer routing · "+project.buses[t.route].name));
+  const route=btn("Route to new mixer channel",()=>{closeAutomationMenu();routeToNewBus(t);});
+  route.setAttribute("role","menuitem");route.disabled=project.buses.length>=16;
+  if(route.disabled)route.title="Maximum 16 channels";
+  menu.append(route);
+  document.body.append(menu);
+  const r = anchor.getBoundingClientRect();
+  const keyboard = e.type === "keydown" || (!e.clientX && !e.clientY);
+  menu.style.left = Math.max(0, Math.min(keyboard ? r.left : e.clientX, innerWidth - menu.offsetWidth - 5)) + "px";
+  menu.style.top = Math.max(0, Math.min(keyboard ? r.bottom : e.clientY, innerHeight - menu.offsetHeight - 5)) + "px";
+  const items = [...menu.querySelectorAll("button:not(:disabled)")];
+  items.find(b => b.getAttribute("aria-checked") === "true")?.focus({preventScroll:true});
+  menu.addEventListener("keydown", event => {
+    event.stopPropagation();
+    const i = items.indexOf(document.activeElement);
+    if (event.key === "Escape" || event.key === "Tab") {
+      event.preventDefault(); closeAutomationMenu(); anchor.focus();
+    } else if (["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) {
+      event.preventDefault();
+      const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : (i + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+      items[next].focus();
+    }
+  });
+}
 function showTracks() {
   const panel = $("tracks");
   const scroll = panel.scrollTop;
@@ -904,6 +941,7 @@ function showTracks() {
   project.tracks.forEach((t, i) => {
     const row = make("div");
     row.dataset.trackId = t.instrumentId;
+    sampleDropTarget(row,t.instrumentId);
     row.className = "track" + (i === ti ? " active" : "");
     row.style.setProperty("--tc", colors[i % colors.length]);
     const grip = btn(
@@ -925,10 +963,17 @@ function showTracks() {
       select(null);
       rack();
       roll.center();
+      playlistView?.draw();
     });
     b.ondblclick = () => rename(b, t);
-    b.title = "Double-click to rename";
+    b.title = "Right-click to choose instrument · double-click to rename";
     b.className = "choose";
+    b.setAttribute("aria-haspopup", "menu");
+    row.addEventListener("contextmenu", e => trackInstrumentMenu(e, t, b));
+    b.addEventListener("keydown", e => {
+      if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10"))
+        trackInstrumentMenu(e, t, b);
+    });
     b.append(
       make(
         "small",
@@ -947,6 +992,7 @@ function showTracks() {
       );
       b.className = "toggle";
       b.setAttribute("aria-pressed", t[key]);
+      bindAutomation(b,t,key);
       row.append(b);
     }
     const del = btn("×", () => removeTrack(t.instrumentId), "Remove " + t.name);
@@ -997,7 +1043,7 @@ function instrument(root, t, pinned = false) {
     );
   field(top, "Track", t, "name");
   dropdown(top, "Voice", options(types), t.type, (v) =>
-    change(() => (t.type = v)),
+    change(() => (t.type = v)), t, "type"
   );
   dropdown(
     top,
@@ -1008,14 +1054,14 @@ function instrument(root, t, pinned = false) {
       change(() => {
         t.route = +v;
         bi = +v;
-      }),
+      }), t, "route"
   );
   if (t.type === "Synth")
     dropdown(top, "Preset", options(presets), t.preset, (v) =>
       change(() => {
         t.preset = v;
         t.patch = patch(v);
-      }),
+      }), t, "preset"
     );
   top.append(btn("Remove track", () => removeTrack(t.instrumentId)));
   if (t.type === "Synth")
@@ -1035,10 +1081,10 @@ function instrument(root, t, pinned = false) {
           [5, "5"],
         ],
         o.voices,
-        (v) => change(() => (o.voices = +v)),
+        (v) => change(() => (o.voices = +v)), o, "voices"
       );
       dropdown(opts, "Wave", options(waves), o.wave, (v) =>
-        change(() => (o.wave = v)),
+        change(() => (o.wave = v)), o, "wave"
       );
       for (const [key, label] of [
         ["level", "Level"],
@@ -1056,14 +1102,14 @@ function instrument(root, t, pinned = false) {
       arp = t.patch.arp;
     panel.classList.add("arp-panel");
     dropdown(panel, "Pattern", options(directions), arp.mode, (v) =>
-      change(() => (arp.mode = v)),
+      change(() => (arp.mode = v)), arp, "mode"
     );
     dropdown(
       panel,
       "Rate",
       divisions.map(([label, value]) => [value, label]),
       arp.step,
-      (v) => change(() => (arp.step = +v)),
+      (v) => change(() => (arp.step = +v)), arp, "step"
     );
     dropdown(
       panel,
@@ -1074,10 +1120,11 @@ function instrument(root, t, pinned = false) {
         [3, "3"],
       ],
       arp.octaves,
-      (v) => change(() => (arp.octaves = +v)),
+      (v) => change(() => (arp.octaves = +v)), arp, "octaves"
     );
     range(panel, "Gate", arp, "gate", [0.1, 1, 0.01], "knob");
   }
+  if (t.type === "GSDkicker") kickerControls(mods,t);
   if (t.type === "Sampler") sampleControls(mods, t);
   if (t.type === "Sampler" || t.type === "Synth") {
     const m = moduleBox(mods, "Global ADSR");
@@ -1127,7 +1174,7 @@ function instrument(root, t, pinned = false) {
         "Filter mode",
         options(["LP12", "LP24", "HP12", "BP12"]),
         t.patch.filterMode,
-        (v) => change(() => (t.patch.filterMode = v)),
+        (v) => change(() => (t.patch.filterMode = v)), t.patch, "filterMode"
       );
       for (const [key, label] of [
         ["drive", "Drive"],
@@ -1175,6 +1222,7 @@ function plateArt(plate, t) {
   }
 }
 function rack() {
+  automationRegistry = project.automation?.length ? targets(project) : null;
   $("faceplate").hidden = T().type !== "Synth";
   plateArt($("faceplate"), T());
   instrument($("rackbody"), T());
@@ -1237,8 +1285,7 @@ function mixer() {
     btn("＋ Channel", () => {
       if (project.buses.length >= 16) return say("Maximum 16 channels");
       change(() => {
-        bi = project.buses.length;
-        project.buses.push(bus("Bus " + (bi + 1)));
+        bi = appendBus("Bus " + (project.buses.length + 1));
       });
     }),
     btn("Effect controls", () => showWindow("effectsWin")),
@@ -1281,6 +1328,7 @@ function mixer() {
       ]) {
         const e = btn(l, () => change(() => (b[k] = !b[k])), k + " " + b.name);
         e.setAttribute("aria-pressed", b[k]);
+        bindAutomation(e,b,k);
         buttons.append(e);
       }
       strip.append(buttons);
@@ -1318,13 +1366,8 @@ function mixer() {
     const tools = make("div");
     tools.className = "racktop";
     fx.append(tools);
-    dropdown(
-      tools,
-      "Channel",
-      [[-1, "Master"], ...project.buses.map((b, i) => [i, b.name])],
-      bi,
-      (v) => choose(+v),
-    );
+    // Display the mixer selection, without allowing the editor to change it.
+    tools.append(make("strong", title + " · Effects"));
     const add = () => {
       if (list.length >= 12) return say("Maximum 12 inserts per channel");
       const body = dialog("Add effect · " + title),
@@ -1346,11 +1389,10 @@ function mixer() {
       body.append(menu);
     };
     side.append(btn("＋ Add effect", add));
-    tools.append(btn("＋ Add effect", add));
     if (!list.length) {
       const msg = "No inserts";
       side.append(make("p", msg));
-      fx.append(make("p", msg));
+      fx.append(make("p", "No inserts. Add effects from the selected mixer channel."));
       return;
     }
     if (!list.some((s) => s.id === selectedSlot)) selectedSlot = list[0].id;
@@ -1364,6 +1406,7 @@ function mixer() {
         "Bypass " + s.type,
       );
       power.setAttribute("aria-pressed", s.on);
+      bindAutomation(power,s,"on");
       const name = btn(String(idx + 1).padStart(2, "0") + "  " + s.type, () => {
         selectedSlot = s.id;
         inserts();
@@ -1385,7 +1428,12 @@ function mixer() {
         inserts();
       },
     );
-    for (const [key, r] of Object.entries(effects[s.type]))
+    if(s.type==="EQ")eqEditor(body,s,{
+      before, change, finish:after, bind:bindAutomation, say,
+      sampleRate:()=>ctx?.sampleRate||44100,
+      live:()=>{syncAudio();$("undo").disabled=false;$("redo").disabled=true;autosave();}
+    });
+    else for (const [key, r] of Object.entries(effects[s.type]))
       range(body, key, s.params, key, r);
     const controls = make("div");
     controls.className = "racktop";
@@ -1394,6 +1442,7 @@ function mixer() {
       change(() => (s.on = !s.on)),
     );
     enabled.setAttribute("aria-pressed", s.on);
+    bindAutomation(enabled,s,"on");
     controls.append(enabled);
     for (const [step, title] of [
       [-1, "Move up"],
@@ -1479,6 +1528,7 @@ function sampleControls(parent, t) {
     btn("Reset sample edits", () =>
       change(() => {
         t.sampler = samplerDefaults();
+        t.root = SAMPLE_ROOT;
       }),
     ),
   );
@@ -1489,6 +1539,7 @@ function sampleControls(parent, t) {
   ]) {
     const toggle = btn(label, () => change(() => (sm[key] = !sm[key])));
     toggle.setAttribute("aria-pressed", sm[key]);
+    bindAutomation(toggle,sm,key);
     bar.append(toggle);
   }
   for (const [k, label, limits] of [
@@ -1553,9 +1604,98 @@ function wavePeaks(b) {
   waveCache.set(b, peaks);
   return peaks;
 }
+function kickerControls(parent,t) {
+  parent.classList.add("kicker-modules");
+  const k=t.kicker, hero=moduleBox(parent,"GSDkicker · Bass drum synthesizer");
+  hero.classList.add("kick-hero");
+  const canvas=make("canvas");canvas.width=960;canvas.height=148;canvas.className="kick-view";canvas.setAttribute("aria-label","Synthesized kick waveform");
+  let pending=false;
+  canvas.repaint=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;if(!canvas.isConnected)return;
+    const c=canvas.getContext("2d"),w=canvas.width,h=canvas.height,pcm=kickPCM(k,48,110,24000);
+    c.fillStyle="#101719";c.fillRect(0,0,w,h);c.strokeStyle="#304043";c.beginPath();for(let x=0;x<w;x+=w/8){c.moveTo(x,0);c.lineTo(x,h);}c.moveTo(0,h/2);c.lineTo(w,h/2);c.stroke();
+    c.strokeStyle="#b1ff77";c.beginPath();for(let x=0;x<w;x++){let min=0,max=0;for(let i=Math.floor(x*pcm.length/w);i<Math.ceil((x+1)*pcm.length/w);i++){min=Math.min(min,pcm[i]||0);max=Math.max(max,pcm[i]||0);}c.moveTo(x,h/2-max*k.level*h*.47);c.lineTo(x,h/2-min*k.level*h*.47);}c.stroke();
+    c.fillStyle="#c5e8e1";c.font="12px monospace";c.fillText(`${Math.round(k.length*1000)} ms  /  ${k.frequency} Hz  /  C3  /  4× OS`,12,17);
+  });};
+  hero.append(canvas);canvas.repaint();
+  const bar=make("div");bar.className="row";hero.append(bar);
+  const preset=make("select");preset.setAttribute("aria-label","GSDkicker sound preset");preset.append(new Option("Choose a sound preset…",""));for(const name of Object.keys(kickPresets))preset.append(new Option(name,name));
+  preset.onchange=()=>{if(Object.hasOwn(kickPresets,preset.value))change(()=>Object.assign(k,kickDefaults(),kickPresets[preset.value]));};
+  bar.append(preset,btn("Audition kick",async()=>{try{const c=audio();await c.resume();const current=project.tracks.find(x=>x.instrumentId===t.instrumentId);if(current?.type!=="GSDkicker")return;output().play(current,note(0,48,1,110),c.currentTime+.005,current.kicker.length,samples);watchMeters(current.kicker.length);}catch(e){say(e.message);}}),btn("Reset GSDkicker",()=>change(()=>Object.assign(k,kickDefaults()))));
+  hero.append(make("p","C3 = base tuning · note length limits the kick duration · shorter notes fade smoothly. Pitch and tone automation apply on each hit; Level follows playback."));
+  for(const [name,fields] of [["Pitch / duration",[["length","Length (s)"],["frequency","Base pitch (Hz)"],["sweep","Pitch sweep (st)"],["pitchDecay","Pitch decay (s)"],["pitchCurve","Pitch curve"]]],["Body / impact",[["punch","Punch"],["punchDecay","Punch decay (s)"],["tail","Tail shape"],["harmonics","Harmonics"],["drive","Drive"]]],["Transient / dynamics",[["click","Click"],["clickDecay","Click decay (s)"],["clickTone","Click tone (Hz)"],["velocity","Velocity response"],["level","Level"]]]]){
+    const m=moduleBox(parent,name);for(const [key,label] of fields)range(m,label,k,key,kickLimits[key],"knob");
+  }
+}
+const sampleMime="application/x-shepwaves-sample";
+const factoryMap=new Map(factorySamples.map(s=>[s.id,s]));
+let samplePreview=null, previewToken=0;
+function stopSamplePreview(){previewToken++;if(samplePreview){try{samplePreview.stop();}catch{}samplePreview=null;}}
+function libraryItems(){
+  const ids=new Set([...(project.sampleLibrary||[]),...project.tracks.map(t=>t.asset).filter(Boolean)]);
+  return [...factorySamples].sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name,undefined,{numeric:true})).concat([...ids].filter(id=>!factoryMap.has(id)&&assets[id]).map(id=>({id,name:assets[id].name,category:"Project samples"})));
+}
+function libraryItem(id){return factoryMap.get(id)||libraryItems().find(s=>s.id===id);}
+async function readLibrarySample(id){
+  if(assets[id]&&samples.has(id))return {asset:assets[id],buffer:samples.get(id)};
+  const entry=factoryMap.get(id);if(!entry)throw Error("Sample is no longer available");
+  const response=await fetch(new URL(entry.path,document.baseURI));if(!response.ok)throw Error("Cannot load "+entry.name+" (HTTP "+response.status+")");
+  const raw=await response.arrayBuffer();const buffer=await audio().decodeAudioData(raw.slice(0));return {asset:{name:entry.name,data:to64(raw)},buffer};
+}
+async function auditionSample(id){
+  stopSamplePreview();const token=previewToken;
+  try{const c=audio();await c.resume();const {buffer}=await readLibrarySample(id);if(token!==previewToken)return;
+    const source=c.createBufferSource(),g=c.createGain();source.buffer=buffer;g.gain.value=.45;source.connect(g).connect(c.destination);samplePreview=source;source.onended=()=>{source.disconnect();g.disconnect();if(samplePreview===source)samplePreview=null;};source.start();say("Preview · "+libraryItem(id)?.name);
+  }catch(e){if(token===previewToken)say("Sample preview failed · "+e.message);}
+}
+function drawSampleLibrary(){
+  const list=$("sampleList"),q=$("sampleSearch").value.trim().toLowerCase();list.replaceChildren();let category;
+  const entries=libraryItems().filter(s=>(s.name+" "+s.category).toLowerCase().includes(q));
+  for(const item of entries){if(item.category!==category){category=item.category;const heading=make("h3",category);list.append(heading);}
+    const row=make("div");row.className="library-sample";row.dataset.sampleId=item.id;row.draggable=true;row.title="Drag to a track or use Assign";
+    row.ondragstart=e=>{e.dataTransfer.setData(sampleMime,item.id);e.dataTransfer.effectAllowed="copy";};
+    const name=make("span",item.name);name.className="sample-name";
+    row.append(name,btn("▶",()=>auditionSample(item.id),"Preview "+item.name),btn("Assign",()=>requestSampleAssignment(item.id,T().instrumentId),"Assign to selected track"));list.append(row);
+  }
+  if(!entries.length)list.append(make("p","No matching samples"));
+  $("sampleCount").textContent=entries.length+" samples";
+}
+function sampleDropTarget(row,id){
+  const accepts=e=>Array.from(e.dataTransfer?.types||[]).includes(sampleMime);
+  row.addEventListener("dragover",e=>{if(!accepts(e))return;e.preventDefault();e.dataTransfer.dropEffect="copy";row.classList.add("sample-drop");});
+  row.addEventListener("dragleave",e=>{if(!row.contains(e.relatedTarget))row.classList.remove("sample-drop");});
+  row.addEventListener("drop",e=>{row.classList.remove("sample-drop");if(!accepts(e))return;e.preventDefault();e.stopPropagation();requestSampleAssignment(e.dataTransfer.getData(sampleMime),id);});
+}
+function requestSampleAssignment(id,trackId){
+  const item=libraryItem(id),t=project.tracks.find(t=>t.instrumentId===trackId);if(!item||!t)return;
+  if(t.type!=="Sampler"||(t.asset&&t.asset!==id)){
+    const body=dialog("Replace track instrument?");body.append(make("p",`Replace ${t.name} (${t.type}) with ${item.name}? The track notes and mixer routing will be kept. Existing instrument settings and automation are retained.`),btn("Cancel",()=>$("dialog").close()),btn("Replace",()=>{$("dialog").close();assignLibrarySample(id,trackId);}));
+  }else assignLibrarySample(id,trackId);
+}
+async function assignLibrarySample(id,trackId){
+  const original=project;busy("Loading sample…");stopSamplePreview();
+  try{const {asset,buffer}=await readLibrarySample(id);if(project!==original)throw Error("Session changed");const t=project.tracks.find(t=>t.instrumentId===trackId);if(!t)throw Error("Track no longer exists");
+    const current=usedAssets();if(!current[id]&&Object.values(current).reduce((s,a)=>s+a.data.length,0)+asset.data.length>90*1024*1024)throw Error("Session sample budget exceeded");
+    change(()=>{assets[id]=asset;samples.set(id,buffer);t.type="Sampler";t.asset=id;t.sampler=samplerDefaults();t.root=SAMPLE_ROOT;ti=project.tracks.indexOf(t);bi=t.route;sel=null;});
+    showWindow("instrumentWin",false);roll.center();say("Assigned "+asset.name+" · C4 original pitch"+(project.automation.some(c=>c.target===`track/${trackId}/type`)?" · Voice automation may override Sampler":""));
+  }catch(e){say("Sample assignment failed · "+e.message);}finally{available();}
+}
+$("sampleSearch").oninput=drawSampleLibrary;
+$("libraryImport").onclick=()=>$("libraryFiles").click();
+$("stopSamplePreview").onclick=stopSamplePreview;
+$("browseSamples").onclick=()=>showWindow("samplesWin");
+$("libraryFiles").onchange=async e=>{
+  const files=[...e.target.files];e.target.value="";if(!files.length)return;busy("Importing samples…");let budget=Object.values(usedAssets()).reduce((s,a)=>s+a.data.length,0),added=[],failed=[];
+  try{for(const f of files){try{if(project.sampleLibrary.length+added.length>=512)throw Error("Library limit reached");if(f.size>16*1024*1024)throw Error("File exceeds 16 MiB");const raw=await f.arrayBuffer(),data=to64(raw);if(budget+data.length>90*1024*1024)throw Error("Session sample budget exceeded");const decoded=await audio().decodeAudioData(raw.slice(0));const id=uid();assets[id]={name:f.name.slice(0,120),data};samples.set(id,decoded);added.push(id);budget+=data.length;}catch(err){failed.push(f.name+": "+err.message);}}
+    if(added.length)change(()=>project.sampleLibrary.push(...added));say(`Imported ${added.length} sample(s)`+(failed.length?` · ${failed.length} failed: ${failed[0]}`:""));
+  }finally{available();}
+};
+
 function redraw() {
+  closeAutomationMenu();
+  automationRegistry = project.automation?.length ? targets(project) : null;
   $("title").value = project.title;
   $("bpm").value = project.bpm;
+  $("bpm").classList.toggle("automated-control",project.automation.some(c=>c.target==="tempo"));
   $("bars").value = project.bars;
   $("part").textContent = T().name;
   $("undo").disabled = !back.length;
@@ -1563,7 +1703,9 @@ function redraw() {
   select(sel);
   showTracks();
   rack();
+  drawSampleLibrary();
   roll?.draw();
+  playlistView?.draw();
   clock();
 }
 function dialog(title) {
@@ -1607,24 +1749,24 @@ function to64(buf) {
 }
 async function load(data) {
   validate(data.project, data.assets);
+  // Repair legacy track IDs before validating automation references.
+  const legacyIds = new Set();
+  for (const t of data.project.tracks) {
+    if (typeof t.instrumentId !== "string" || !t.instrumentId || legacyIds.has(t.instrumentId)) {
+      if (data.project.automation?.length) throw Error("Invalid instrument identity");
+      t.instrumentId = uid();
+    }
+    legacyIds.add(t.instrumentId);
+  }
+  validateAutomation(data.project);
   const decoded = new Map();
   for (const [id, a] of Object.entries(data.assets)) {
     decoded.set(id, await audio().decodeAudioData(from64(a.data)));
   }
+  stopSamplePreview();
   stop(true, true);
   for (const id of pins.keys()) closePin(id);
   project = data.project;
-  // Older saves predate persistent instrument identities.
-  const seen = new Set();
-  for (const t of project.tracks) {
-    if (
-      typeof t.instrumentId !== "string" ||
-      !t.instrumentId ||
-      seen.has(t.instrumentId)
-    )
-      t.instrumentId = uid();
-    seen.add(t.instrumentId);
-  }
   assets = data.assets;
   samples = decoded;
   ti = 0;
@@ -1790,7 +1932,11 @@ $("audioFile").onchange = async (e) => {
       }
       assets[id] = { name: f.name.slice(0, 120), data };
       samples.set(id, decoded);
+      if(project.sampleLibrary.length < 512) project.sampleLibrary.push(id);
       T().asset = id;
+      // A newly loaded sample starts at original pitch; retain other edits.
+      T().root = SAMPLE_ROOT;
+      T().sampler.fine = samplerDefaults().fine;
       bi = T().route;
       showWindow("instrumentWin", false);
     });
@@ -1821,26 +1967,15 @@ $("new").onclick = () => {
 };
 $("add").onclick = () => {
   if (project.tracks.length >= 32) return say("Maximum 32 tracks");
-  const b = dialog("Add instrument");
-  const row = make("div");
-  row.className = "row";
-  b.append(row);
-  for (const type of types)
-    row.append(
-      btn(type, () => {
-        change(() => {
-          project.tracks.push(
-            track(type + " " + (project.tracks.length + 1), type),
-          );
-          ti = project.tracks.length - 1;
-          bi = 0;
-          sel = null;
-          showWindow("instrumentWin", false);
-        });
-        roll.center();
-        $("dialog").close();
-      }),
-    );
+  change(() => {
+    project.tracks.push(track("Sampler " + (project.tracks.length + 1)));
+    ti = project.tracks.length - 1;
+    bi = 0;
+    sel = null;
+  });
+  showWindow("instrumentWin", false);
+  roll.center();
+  say("Sampler track added · right-click the track to choose an instrument");
 };
 $("play").onclick = () =>
   play().catch((e) => {
@@ -1889,6 +2024,7 @@ function setVelocity(e) {
   }
   n.v = +e.target.value;
   syncAudio(true);
+  playlistView?.draw();
   roll.draw();
   autosave();
   $("undo").disabled = false;
@@ -2114,12 +2250,18 @@ $("help").onclick = () => {
     "Play the selected track using Z S X D C V G B H N J M or the upper Q row. Release the key to release the note. Set the base octave in Tracks.",
     "Space plays or pauses. Click the bar ruler to set the start. Loop repeats the song. Click enables the metronome during playback. Edits are audible during playback.",
     "Ctrl+D duplicates a note. Ctrl+Z undoes. Ctrl+Y or Ctrl+Shift+Z redoes. Ctrl+S downloads the project and samples.",
+    "Playlist: right-click a sound control, choose Add automation to playlist. Click the curve to add points, drag points, curve lines or hollow handles, right-click an interior point to remove it. Automation is stored with the project and rendered to audio. Reset to default changes the base value without removing automation. Before a clip its base value applies; after it, the last point holds. ADSR, sample region, reverse and instrument changes are evaluated at note onset; continuous controls follow the playhead.",
     "GSDwave: Voices stacks oscillators, Spread detunes the stack in cents, Stereo sets its width, and Colour shapes its harmonics. Enable an arpeggiator pattern for tempo-synced chord playback.",
+    "Parametric EQ: add up to 12 bell points by right-clicking the graph, drag to change frequency and gain, and scroll up/down over a point to narrow/widen Q. Use the numerical fields for exact settings or right-click them to automate. Delete point removes its automation; Undo restores it. The graph shows the base settings, not the live automation values. Older EQs keep their three original filters.",
     "Reverb: Decay is in seconds, Predelay in milliseconds. Delay: Beats sets echo spacing, Feedback sets repetition. Stop releases the source while the effect tails decay.",
     "Import MIDI loads notes into the selected track. Choose all MIDI note tracks or one source, then replace or add notes. The project tempo is unchanged; MIDI controllers and instrument changes are not imported.",
+    "Click a workspace button to show or hide its window. The green dot marks a visible window. Drag any edge or corner of Piano roll, Playlist or Mixer to resize. Window sizes, positions and visibility are saved locally; Reset layout restores defaults.",
+    "Add (+) creates an empty Sampler track. Right-click a track name to choose Synth (GSDwave), Sampler, GSDkicker, Clap or Hi-hat. Choose Route to new mixer channel in the same menu to create a dedicated output named after the track. Changing instrument keeps notes, routing, samples and automation. A Voice automation clip can override the selected type during playback.",
     "Drag the grip at the left of a track to reorder it (or focus the grip and use Up/Down). Click × to remove a track. Undo restores changes.",
-    "Import sample adds a sampler track, or replaces the selected sampler’s sound. C4 (MIDI 60) is its default root. Stretch the note to hear more of the sample.",
-    "Choose Output in Instrument to route tracks to a shared Mixer channel. Turn an effect amount to zero to bypass it. Delay time follows the tempo.",
+    "Import sample adds a sampler track, or replaces the selected sampler’s sound. The amber C4 row (middle C, MIDI 60) is the default root for all newly assigned samples; with default tuning it plays at original pitch. Other notes transpose it. Root MIDI and Tune remain editable. Existing project tuning and automation are preserved. Stretch the note to hear more of the sample.",
+    "GSDkicker: choose a kick preset and tune its pitch, sweep, punch, tail, drive, click and velocity response. Length is capped by the Piano roll note. C3 is its base pitch. All 15 numerical controls support automation.",
+    "Samples: open the library, preview sounds, import multiple files, drag sounds to Tracks or Playlist, or use Assign. Your imported samples and assigned default sounds are included in saved projects.",
+    "Choose Output in Instrument to route tracks to a shared Mixer channel. Use the insert power button or Enabled/Bypassed to bypass an effect. Delay time follows the tempo.",
     "The latest session is saved in this browser when local storage is available. Download a project to keep a portable backup.",
   ])
     b.append(make("p", s));
@@ -2226,6 +2368,19 @@ dropdown(
   (v) => (octave = +v),
 );
 setupWindows();
+playlistView = playlist($("playlistWin"), {
+  project:()=>project, selected:()=>T().instrumentId, beat:()=>beat, colors, before, after, change, say, move:moveTrack,
+  seek:b=>{session?.seek(b);beat=b;clock();},
+  sampleDrop:sampleDropTarget,
+  select:(id,open)=>{
+    const i=project.tracks.findIndex(t=>t.instrumentId===id);if(i<0)return;
+    if(i!==ti){ti=i;bi=T().route;sel=null;$("part").textContent=T().name;select(null);showTracks();rack();roll.center();roll.draw();}
+    for(const lane of document.querySelectorAll(".playlist-track"))lane.classList.toggle("chosen",lane.dataset.trackId===id);
+    if(open)showWindow("pianoWin");
+  }
+});
+bindAutomation($("bpm").parentElement,()=>project,"bpm");
+bindAutomation($("velocity").parentElement,selected,"v");
 try {
   document.documentElement.classList.toggle(
     "economy",
