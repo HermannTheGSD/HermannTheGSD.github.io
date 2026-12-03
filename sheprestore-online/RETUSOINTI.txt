@@ -1,0 +1,36 @@
+ShepRestore Online – kohteiden poisto
+
+Käyttö
+1. Avaa kuva ja valitse Retouch objects.
+2. Maalaa kohteet Paint-tilassa tai valitse Click an object ja napsauta kohteen sisälle.
+   Find people & objects näyttää tunnistusehdotuksia. Napsauta ehdotusta lisätäksesi
+   kohteen valintaan. Osoittimen vieminen ehdotuksen päälle näyttää sen sijainnin.
+3. Tarkista vaaleanpunainen peite. Lisää myös irralliset osat, heijastukset ja varjot,
+   jotka haluat poistaa. Erase pienentää valintaa. Valintoja voi tehdä useita.
+4. Remove selected objects käsittelee koko valinnan. Mallin ensimmäinen lataus on
+   noin 208 Mt. Valokuvan käsittely tapahtuu selaimessa laitteellasi.
+5. Hold original näyttää alkuperäisen kuvan. Undo removal palauttaa viimeisintä
+   poistoa edeltävän kuvan ja sen valinnan. Reset edits palauttaa alkuperäisen kuvan.
+   Save image vie lopputuloksen valitussa muodossa.
+
+Tarkkuussäädöt
+100 % helpottaa turkin, kenkien ja kapeiden reunojen merkitsemistä. Diameter säätää
+siveltimen halkaisijaa alkuperäisen kuvan pikseleinä. Edge expansion kasvattaa
+täyttöaluetta valinnan ulkopuolelle. Jos vanhan kohteen väriä jää reunaan, suurenna
+laajennusta tai täydennä valintaa. Erase-työkalulla voit suojata viereistä kohdetta.
+Close-context käyttää lähempää ympäristöä, Wide laajempaa. Jos kaide tai lattian
+sauma katkeaa, kokeile Undo removal ja uutta kontekstia. Match fine texture täydentää
+suurten täyttöjen hienoa pintarakennetta kuvan ehjistä osista. Täysin peittyneen
+esineen, kuvion tai rakenteen todellista muotoa ei aina pysty päättelemään.
+
+Julkaiseminen GitHub Pagesiin
+Pura ZIP. Kopioi sen sheprestore-online-kansio sivuston juureen ja julkaise
+tavalliseen tapaan GitHub Desktopilla. Säilytä assets-kansion rakenne ja kaikki
+13 lama.part-tiedostoa. Yksittäiset osat ovat enintään 16 MiB. Älä käytä Git LFS
+-osoitintiedostoja mallien tilalla. Kokeile paikallisesti komennolla
+python -m http.server 8000
+purettua sheprestore-online-kansiota ympäröivässä kansiossa ja avaa
+http://localhost:8000/sheprestore-online/
+Käytä HTTP- tai HTTPS-palvelinta. Suoraan levyltä avattu HTML ei voi ladata
+selainmoottoreita normaalisti. Mallit, WebAssembly-ajoympäristöt ja lisenssit
+ovat mukana. Ensimmäinen avaus lataa retusointimallin vasta poistotoiminnossa.

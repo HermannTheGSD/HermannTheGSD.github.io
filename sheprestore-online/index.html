@@ -178,14 +178,30 @@ header h1{display:flex;align-items:center;gap:12px;min-width:0;line-height:1.2;f
 
 
 
-</head>
+<style>
+#retouchDialog{box-sizing:border-box;width:min(1240px,96vw);height:92vh;height:92dvh;max-height:96vh;max-width:98vw;background:#17151e;color:#f6f1ff;border:1px solid #736086;border-radius:10px;padding:12px}
+#retouchDialog[open]{display:flex;flex-direction:column;gap:8px}#retouchDialog::backdrop{background:#08050bd9}
+.rtHead,.rtFoot,.rtTools,#rtObjects{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rtHead,.rtFoot{justify-content:space-between}.rtTools label{display:flex;gap:5px;align-items:center;font-size:.86rem}
+.rtTools input[type=range]{width:75px}.rtTools input[type=number]{width:48px}#rtObjects:empty{display:none}#rtObjects{max-height:15vh;overflow:auto}
+#rtStage{flex:1;min-height:80px;overflow:auto;background:#0b0a0e}#rtStack{position:relative;margin:0 auto}#rtStack canvas{width:100%;height:100%;display:block}
+#rtMask{position:absolute;inset:0;touch-action:none;opacity:.46;cursor:crosshair}#rtInfo{flex:1;min-width:120px;font-size:.88rem}
+</style></head>
 <body><header><h1><a href="../" aria-label="HermannGSDsoftware home"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/logo.png"><img src="assets/logo.gif" alt="" width="48" height="48"></picture></a><span class="brand-copy">ShepRestore <span>Studio Online</span><small>HermannGSDsoftware</small></span></h1><button id="open" class="primary">Open image</button><input id="file" type="file" hidden="" accept="image/png,image/jpeg,image/webp,image/bmp"><button id="compare">Hold original</button><button id="zoom">100%</button><button id="reset">Reset edits</button><button id="quit">Close image</button><a class="home" href="../web-tools/">Web tools</a></header>
 <main><section id="stage"><div id="empty"><strong>Restore a photograph</strong><p>Open an image to reduce noise, restore details and adjust colours and lighting. Your images stay on your device.</p><p class="hint">Max. 16MP</p></div><div id="stack" hidden=""><canvas id="display"></canvas><canvas id="overlay"></canvas></div></section>
-<aside><fieldset><legend>Restoration</legend><div id="restoreSliders"></div><button id="generate">Import detail image</button><input id="detailFile" type="file" hidden="" accept="image/png,image/jpeg,image/webp,image/bmp"><p class="note">Optional: import an externally enhanced image of the same dimensions. The Windows Real-ESRGAN executable is not included in the web edition. The desktop version is in development and is planned to include additional AI enhancement models.</p><p><select id="gan" aria-label="Detail model"><option value="0">Learned restoration</option><option value="2">Learned + local texture synthesis</option><option value="1" disabled>Imported detail image</option></select></p></fieldset>
+<aside><fieldset><legend>AI object removal</legend><div class="row"><button id="retouch" class="primary">Retouch objects…</button><button id="undoFill">Undo removal</button></div></fieldset><fieldset><legend>Restoration</legend><div id="restoreSliders"></div><button id="generate">Import detail image</button><input id="detailFile" type="file" hidden="" accept="image/png,image/jpeg,image/webp,image/bmp"><p class="note">Optional: import an externally enhanced image of the same dimensions. The Windows Real-ESRGAN executable is not included in the web edition. The desktop version is in development and is planned to include additional AI enhancement models.</p><p><select id="gan" aria-label="Detail model"><option value="0">Learned restoration</option><option value="2">Learned + local texture synthesis</option><option value="1" disabled>Imported detail image</option></select></p></fieldset>
 <fieldset><legend>Light and colour</legend><div id="toneSliders"></div></fieldset>
 <fieldset><legend>Focus blur</legend><select id="mode" aria-label="Blur mode"><option value="0">Off</option><option value="1">Background · subject mask</option><option value="2">Focus point · radial</option></select><div id="focusSliders"></div></fieldset>
 <fieldset><legend>Local adjustments</legend><select id="tool" aria-label="Brush tool"><option value="reject">Remove AI texture</option><option value="allow">Restore AI texture</option><option value="original">Restore original pixels</option><option value="edited">Reapply edited pixels</option><option value="fg">Mark sharp subject</option><option value="bg">Mark blurred background</option><option value="focus">Set focus point</option></select><div id="brushSliders"></div><div class="row"><button id="undo">Undo stroke</button><label><input type="checkbox" id="show" checked> Show marks</label></div></fieldset>
 <fieldset><legend>Export</legend><div class="row"><select id="format" aria-label="File format"><option>PNG</option><option>JPEG</option><option>WebP</option><option>BMP</option></select><button id="save" class="primary">Save image</button></div><div id="exportSliders"></div></fieldset></aside></main>
+<dialog id="retouchDialog" aria-labelledby="retouchTitle">
+<div class="rtHead"><strong id="retouchTitle">Object removal</strong><button id="rtClose">Back to editor</button></div>
+<div class="rtTools"><label>Selection <select id="rtMode"><option value="paint">Paint</option><option value="erase">Erase</option><option value="smart">Click an object</option></select></label>
+<label>Diameter <input type="range" id="rtSize" min="2" max="400" value="44"> <output id="rtSizeVal">44 px</output></label>
+<label>Edge expansion <input type="number" id="rtMargin" min="0" max="24" value="4"> px</label>
+<label>Context <select id="rtContext"><option value="1.25">Close</option><option value="1.5" selected>Balanced</option><option value="2">Wide</option></select></label><label><input id="rtTexture" type="checkbox" checked>Match fine texture</label><button id="rtDetect">Find people &amp; objects</button><button id="rtUndo">Undo selection</button><button id="rtClear">Clear selection</button><button id="rtZoom">100%</button></div>
+<div id="rtObjects" aria-label="Detected objects"></div>
+<div id="rtStage"><div id="rtStack"><canvas id="rtPhoto"></canvas><canvas id="rtMask" aria-label="Object selection canvas"></canvas></div></div>
+<div class="rtFoot"><span id="rtInfo" role="status"></span><button id="rtCancel" hidden>Cancel processing</button><button class="primary" id="rtApply">Remove selected objects</button></div></dialog>
 <footer><span id="status" role="status">Loading image engine…</span><span id="err" role="alert"></span></footer>
 <script>
 'use strict';
@@ -210,7 +226,7 @@ let worker=null,requestId=0;const pending=new Map();
 function failWorker(message){engineReady=false;for(const p of pending.values())p.reject(Error(message));pending.clear();if(worker)worker.terminate();worker=null;available();$('err').textContent=message;}
 function startWorker(){worker=new Worker('assets/worker.js');worker.onmessage=({data:{id,result,error}})=>{const p=pending.get(id);if(!p)return;pending.delete(id);error?p.reject(Error(error)):p.resolve(result)};worker.onerror=e=>failWorker(e.message||'Image worker failed. Reload the page.');worker.onmessageerror=()=>failWorker('Image worker communication failed. Reload the page.');}
 function ask(op,params={},body=null){return new Promise((resolve,reject)=>{if(!worker){reject(Error('Image engine is unavailable. Reload the page.'));return}const id=++requestId;pending.set(id,{resolve,reject});try{worker.postMessage({id,op,params,body},body instanceof Uint8Array?[body.buffer]:[])}catch(e){pending.delete(id);reject(e)}})}
-function available(){for(const id of ['compare','zoom','reset','generate','save','undo'])$(id).disabled=busy||!frame|| (id==='undo'&&!frame.strokes.length);
+function available(){$('retouch').disabled=busy||!engineReady||!frame;$('undoFill').disabled=busy||!frame?.lastBase||!engineReady;for(const id of ['compare','zoom','reset','generate','save','undo'])$(id).disabled=busy||!frame|| (id==='undo'&&!frame.strokes.length);
  for(const e of document.querySelectorAll('aside input,aside select,header button')){if(!['compare','reset','zoom'].includes(e.id))e.disabled=busy||!engineReady||(!frame&&e.id!=='open')}
  for(const id of ['compare','zoom','reset','generate','save','undo','quit'])if(!engineReady)$(id).disabled=true; $('gan').disabled=busy||!frame||!engineReady;$('gan').options[2].disabled=!frame||!frame.hasGan;document.body.classList.toggle('busy',busy)}
 async function run(label,fn){if(busy||!engineReady)return;if(stroke){stroke=null;replay()}if(comparing){comparing=false;drawView()}busy=true;available();$('err').textContent='';$('status').textContent=label+'…';
@@ -260,7 +276,7 @@ async function render(){if(!frame)return;const {w,h,mask,seeds}=frame;
  if(raw.length!==w*h*3)throw Error('Incomplete render.');
  const pixels=new ImageData(w,h);for(let i=0,j=0;i<raw.length;i+=3){pixels.data[j++]=raw[i];pixels.data[j++]=raw[i+1];pixels.data[j++]=raw[i+2];pixels.data[j++]=255}
  if(frame.protection){
-  const protect=ctx(frame.protection).getImageData(0,0,w,h).data,orig=ctx(frame.src).getImageData(0,0,w,h).data;
+  const protect=ctx(frame.protection).getImageData(0,0,w,h).data,orig=ctx(frame.base||frame.src).getImageData(0,0,w,h).data;
   for(let i=0;i<protect.length;i+=4){const a=protect[i+3]/255;if(a)for(let k=0;k<3;k++)pixels.data[i+k]+=a*(orig[i+k]-pixels.data[i+k])}
  }
  if(!frame.result)frame.result=canvas(w,h);ctx(frame.result).putImageData(pixels,0,0);drawView()
@@ -275,11 +291,11 @@ $('undo').onclick=()=>{frame.strokes.pop();if(!frame.strokes.some(s=>s.kind==='f
 $('show').onchange=drawView;$('mode').onchange=()=>{if($('mode').value==='1'&&!frame.strokes.some(s=>s.kind==='fg')){$('mode').value='0';$('tool').value='fg';$('status').textContent='Paint the subject to keep it sharp.';return}run('Rendering',render)};
 $('gan').onchange=()=>run('Rendering',render);$('zoom').onclick=()=>{actual=!actual;fit()};
 $('compare').onpointerdown=e=>{$('compare').setPointerCapture(e.pointerId);comparing=true;drawView()};$('compare').onpointerup=$('compare').onpointercancel=$('compare').onlostpointercapture=()=>{comparing=false;drawView()};$('compare').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();comparing=true;drawView()}};$('compare').onkeyup=$('compare').onblur=()=>{comparing=false;drawView()};
-$('reset').onclick=()=>{defaults();frame.strokes=[];replay();run('Rendering',render)};
+$('reset').onclick=()=>run('Resetting edits',async()=>{if(frame.base){await switchBase(frame.src,frame.originalImported);frame.imported=frame.originalImported}frame.base=null;frame.lastBase=null;frame.selection=[];frame.strokes=[];defaults();replay();await render()});
 $('open').onclick=()=>$('file').click();$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)run('Analysing photograph',()=>openFile(f))};
 const blob=(c,type,quality)=>new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('Encoder failed.')),type,quality));
 async function importDetail(file){
- const im=await createImageBitmap(file);try{if(im.width!==frame.w||im.height!==frame.h)throw Error('Detail image must match the source dimensions exactly.');const c=canvas(frame.w,frame.h,true);ctx(c).fillStyle='white';ctx(c).fillRect(0,0,c.width,c.height);ctx(c).drawImage(im,0,0);await ask('import',{},rgb(c));frame.hasGan=true;$('gan').value='1';await render()}finally{im.close()}
+ const im=await createImageBitmap(file);try{if(im.width!==frame.w||im.height!==frame.h)throw Error('Detail image must match the source dimensions exactly.');const c=canvas(frame.w,frame.h,true);ctx(c).fillStyle='white';ctx(c).fillRect(0,0,c.width,c.height);ctx(c).drawImage(im,0,0);await ask('import',{},rgb(c));frame.imported=c;frame.originalImported=c;frame.hasGan=true;$('gan').value='1';await render()}finally{im.close()}
 }
 $('generate').onclick=()=>$('detailFile').click();$('detailFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)run('Importing detail',()=>importDetail(f))};
 function bmp(c){const w=c.width,h=c.height,stride=(w*3+3)&~3,b=new Uint8Array(54+stride*h),v=new DataView(b.buffer),pixels=rgb(c);
@@ -291,7 +307,7 @@ $('save').onclick=()=>run('Exporting',async()=>{await render();const fmt=$('form
  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=opener+'-restored.'+(fmt==='jpeg'?'jpg':fmt);a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)});
 function clearImage(){frame=null;stroke=null;comparing=false;actual=false;opener='';for(const id of ['display','overlay']){$(id).width=1;$(id).height=1}$('stack').hidden=true;$('empty').hidden=false;defaults();available()}
 async function initialize(){engineReady=false;available();$('status').textContent='Loading image engine…';try{if(typeof Worker!=='function'||typeof WebAssembly!=='object'||typeof createImageBitmap!=='function')throw Error('This browser does not support the required image-processing APIs. Try a current desktop browser.');startWorker();await ask('init');engineReady=true;$('status').textContent='Ready · local processing'}catch(e){failWorker(e.message);$('status').textContent='Engine unavailable'}finally{available()}}
-$('quit').onclick=()=>{clearImage();if(worker)worker.terminate();worker=null;initialize()};
+$('quit').onclick=()=>{releaseAI();clearImage();if(worker)worker.terminate();worker=null;initialize()};
 initialize();
-</script><noscript><p>Enable JavaScript to use ShepRestore, a free online photo restoration, noise reduction and sharpening tool. <a href="/web-tools/">Browse other web tools</a>.</p></noscript>
+</script><script src="assets/retouch.js"></script><noscript><p>Enable JavaScript to use ShepRestore, a free online photo restoration, noise reduction and sharpening tool. <a href="/web-tools/">Browse other web tools</a>.</p></noscript>
 </body></html>
