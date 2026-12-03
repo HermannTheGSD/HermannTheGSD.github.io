@@ -17,14 +17,14 @@
 <link href="/css/site.css" rel="stylesheet"/>
 <link href="/css/projects.css" rel="stylesheet"/>
 <link href="https://hermannthegsd.github.io/web-tools/" rel="canonical"/>
-<meta content="Use FX Studio Online for photo effects and GIFs, Focusblur-online for AI background blur and depth maps, and ShepWaves online for music production in your browser." name="description"/>
+<meta content="Use FX Studio Online for photo effects and GIFs, Focusblur-online for AI background blur and depth maps, ShepWaves online for music production, and ShepRestore for photo restoration in your browser." name="description"/>
 <meta content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" name="robots"/>
 <meta content="HermannGSDsoftware" name="author"/>
 <meta content="website" property="og:type"/>
 <meta content="HermannGSDsoftware" property="og:site_name"/>
 <meta content="en_US" property="og:locale"/>
 <meta content="Free Online Photo &amp; Music Tools | HermannGSDsoftware" property="og:title"/>
-<meta content="Use FX Studio Online for photo effects and GIFs, Focusblur-online for AI background blur and depth maps, and ShepWaves online for music production in your browser." property="og:description"/>
+<meta content="Use FX Studio Online for photo effects and GIFs, Focusblur-online for AI background blur and depth maps, ShepWaves online for music production, and ShepRestore for photo restoration in your browser." property="og:description"/>
 <meta content="https://hermannthegsd.github.io/web-tools/" property="og:url"/>
 <meta content="https://hermannthegsd.github.io/assets/FX_Studio_for_photos.png" property="og:image"/>
 <meta content="300" property="og:image:width"/>
@@ -32,7 +32,7 @@
 <meta content="FX Studio for Images project artwork" property="og:image:alt"/>
 <meta content="summary" name="twitter:card"/>
 <meta content="Free Online Photo &amp; Music Tools | HermannGSDsoftware" name="twitter:title"/>
-<meta content="Use FX Studio Online for photo effects and GIFs, Focusblur-online for AI background blur and depth maps, and ShepWaves online for music production in your browser." name="twitter:description"/>
+<meta content="Use FX Studio Online for photo effects and GIFs, Focusblur-online for AI background blur and depth maps, ShepWaves online for music production, and ShepRestore for photo restoration in your browser." name="twitter:description"/>
 <meta content="https://hermannthegsd.github.io/assets/FX_Studio_for_photos.png" name="twitter:image"/>
 <meta content="FX Studio for Images project artwork" name="twitter:image:alt"/>
 <script type="application/ld+json">
@@ -44,7 +44,7 @@
       "@id": "https://hermannthegsd.github.io/web-tools/#webpage",
       "url": "https://hermannthegsd.github.io/web-tools/",
       "name": "Free Online Photo & Music Tools | HermannGSDsoftware",
-      "description": "Use FX Studio Online for photo effects and GIFs, Focusblur-online for AI background blur and depth maps, and ShepWaves online for music production in your browser.",
+      "description": "Use FX Studio Online for photo effects and GIFs, Focusblur-online for AI background blur and depth maps, ShepWaves online for music production, and ShepRestore for photo restoration in your browser.",
       "inLanguage": "en",
       "isPartOf": {
         "@id": "https://hermannthegsd.github.io/#website"
@@ -69,6 +69,12 @@
             "position": 3,
             "name": "ShepWaves online",
             "url": "https://hermannthegsd.github.io/music-studio/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "ShepRestore",
+            "url": "https://hermannthegsd.github.io/sheprestore-online/"
           }
         ]
       }
@@ -82,11 +88,11 @@
 .site-content .web-tool-card:hover .web-tool-cta { text-decoration: underline; }
 .site-content .web-tool-card:focus-visible { outline-offset: -3px; }
 .site-content .web-tool-card .web-tool-cta { color: #fff800; font-family: var(--body-font); font-size: 20px; }
-/* ShepWaves card: match the existing project-specific card styles. */
-#shepwaves-card { align-items: center; background-color: #1d1d1d; border-radius: 0px 10px 10px 10px; display: flex; flex-basis: 45%; flex-direction: column; flex-grow: 1; justify-content: center; min-height: 126px; padding: 10px; }
-#shepwaves-card-icon { width: 100px; height: auto; }
-#shepwaves-card-title { font-family: var(--heading-font); font-size: 17px; letter-spacing: 0px; }
-#shepwaves-card-description { color: #bebebe; font-family: var(--body-font); font-size: 13px; font-weight: 300; }
+/* ShepWaves and ShepRestore cards: match the existing project-specific card styles. */
+#shepwaves-card, #sheprestore-card { align-items: center; background-color: #1d1d1d; border-radius: 0px 10px 10px 10px; display: flex; flex-basis: 45%; flex-direction: column; flex-grow: 1; justify-content: center; min-height: 126px; padding: 10px; }
+#shepwaves-card-icon, #sheprestore-card-icon { width: 100px; height: auto; }
+#shepwaves-card-title, #sheprestore-card-title { font-family: var(--heading-font); font-size: 17px; letter-spacing: 0px; }
+#shepwaves-card-description, #sheprestore-card-description { color: #bebebe; font-family: var(--body-font); font-size: 13px; font-weight: 300; }
 @media (max-width: 768px) {
   .site-content #ihw6ovd .web-tool-card { flex-basis: 100%; }
 }
@@ -128,6 +134,15 @@
             <img alt="" decoding="async" height="1024" id="shepwaves-card-icon" src="/assets/shepwave_icon.webp" width="1024"/>
             <h3 class="silex-default-text_projects hgsd-semantic-heading" id="shepwaves-card-title">ShepWaves online</h3>
             <div class="silex-default-text_projects" id="shepwaves-card-description">Create music, compose melodies and mix tracks directly in your browser.</div>
+            <span class="silex-default-text web-tool-cta">Open online tool</span>
+          </a>
+          <a class="silex-default-container Projects_card web-tool-card" id="sheprestore-card" href="/sheprestore-online/">
+            <picture>
+              <source media="(prefers-reduced-motion: reduce)" srcset="/sheprestore-online/assets/logo.png"/>
+              <img alt="" decoding="async" height="100" id="sheprestore-card-icon" src="/sheprestore-online/assets/logo.gif" width="100"/>
+            </picture>
+            <h3 class="silex-default-text_projects hgsd-semantic-heading" id="sheprestore-card-title">ShepRestore</h3>
+            <div class="silex-default-text_projects" id="sheprestore-card-description">Restore photos, reduce noise and enhance details, colours and lighting directly in your browser.</div>
             <span class="silex-default-text web-tool-cta">Open online tool</span>
           </a>
         </div>
