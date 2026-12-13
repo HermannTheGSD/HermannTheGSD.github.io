@@ -1,0 +1,82 @@
+SHEPWAVES — GSDKICKER AND SAMPLE LIBRARY TEST REPORT
+
+PASS: JavaScript syntax checks for every top-level JS module (Node).
+PASS: local module reference and sample manifest paths.
+PASS: all 27 original WAV files byte-identical to HermannGSDsamples.zip.
+PASS: all 27 WAV files decoded by Chromium Web Audio.
+PASS: native mouse drag from library to track; replace confirmation and cancel.
+PASS: sample assignment, empty sampler assignment via Playlist, Undo/Redo.
+PASS: custom library import, corrupt file rejection, search, project save/reopen.
+PASS: GSDkicker UI, sound preset selection, audition button, automation clip creation.
+PASS: 15 DSP cases (5 presets x 44.1/48/96 kHz), finite bounded PCM,
+      short/long gate lengths, velocity response, extreme parameter cases.
+PASS: legacy Kick project migration, automation snapshot isolation,
+      offline rendering and zero-level automation.
+PASS: prior playlist automation editing, reorder/remove, undo, sampler,
+      mixer/effect automation, project serialization, live play/stop and offline render.
+
+Test environment: headless Chromium, in-memory HTML/ES modules and local
+sample bytes delivered through a test fetch adapter. No JavaScript page
+errors in completed test runs. Actual production GitHub Pages deployment,
+Firefox/Safari compatibility, listening evaluation, and full MP3 encoder
+end-to-end export were not tested in this update.
+
+SHEPWAVES ONLINE — MIDDLE C AND DOCK UPDATE
+PASS: all top-level JavaScript module syntax checks.
+PASS: brand, browser title, and footer updated.
+PASS: all 8 dock buttons toggle twice, synchronize aria-pressed with title-bar
+      hide buttons, restore persisted visibility, and reset default layout.
+PASS: pinned instruments toggle without destruction; X removes pin.
+PASS: canvas pixel tests verify the amber C4 key and lane, adjacent keys
+      unchanged, actual note drawing saves MIDI 60, zoom and reopen preserve
+      highlight. Selecting an empty track with Piano roll hidden centers C4
+      when reopened.
+PASS: direct sample import resets root/fine but preserves gain; undo/redo;
+      library assignment, sample reset, custom tuning preserved on project load.
+PASS: real Web Audio buffer source rates at MIDI 48, 60 and 72 are 0.5, 1, 2;
+      root automation default is MIDI 60.
+PASS: repeat prior GSDkicker, all 27 WAV decode, drag/drop, preset, DSP and
+      playlist/automation/mixer/effects/project regression suites.
+Tests used headless Chromium and an in-memory module/asset adapter with
+simulated localStorage; network navigation was blocked by the environment.
+No page errors in completed runs. Production deployment, Firefox/Safari and
+full MP3 export not tested. No existing project tuning forcibly migrated.
+
+SHEPWAVES ONLINE — MIXER-ONLY EFFECT ACCESS
+PASS: every top-level JavaScript module syntax checked with Node.
+PASS: seven dock launchers; no Effects launcher; remaining toggles,
+      persistence, reset layout and pinned windows.
+PASS: effect insertion from mixer Master and bus channel is isolated to
+      the chosen channel (verified by serialized project comparisons).
+PASS: editor opens from mixer Effect controls and existing insert buttons;
+      close and reopen work without a dock launcher; channel name updates.
+PASS: no Channel selector or Add effect button in the editor; Insert
+      selector remains functional; effect removal and Undo.
+PASS: regression tests for automation curves, mixer/effect automation,
+      track reorder/removal, project save/reopen, real offline audio render,
+      C4 note drawing, sample import/assignment and sample playback rates.
+No page errors in completed Chromium runs. Tests used an in-memory module
+adapter and simulated localStorage where needed. Production GitHub Pages,
+Firefox/Safari, and full MP3 export were not tested in this update.
+
+SHEPWAVES ONLINE — PARAMETRIC EQ / DEDICATED MIXER ROUTING
+PASS: Node syntax checks on every top-level JavaScript file.
+PASS: Chromium native right-click inserts a point; left mouse dragging
+      changes frequency and gain; wheel changes Q; Undo/Redo restores each.
+PASS: EQ automation menus, point deletion removes only its target clips,
+      Undo restores the band and clips, project save/reload retains them.
+PASS: track context menu retains all five instrument choices; new mixer
+      bus is named after the clicked track and selected; track notes and
+      previous buses are unchanged; Undo/Redo; routing automation replacement
+      confirmation and cancellation; 16-bus / 12-new-band limit guards.
+PASS: measured steady-state response of the actual Web Audio processor
+      at 100, 1000, 2000, 4000, 12000 Hz at 44.1, 48, 96 kHz (15 cases).
+      Max measured deviation from visual native response < 0.001 dB.
+PASS: legacy EQ migration and old mid-gain automation target validation;
+      automated EQ full-song offline rendering produced finite nonzero PCM.
+PASS: previous mixer-only effect access and playlist/automation regression
+      suites (track reorder/removal, sampler, mixer, reverb, serialization,
+      play/stop, offline rendering). No browser page errors in completed runs.
+Tests used headless Chromium and an in-memory ES-module adapter; production
+GitHub Pages, Firefox/Safari, audio listening, full WAV/MP3 file encoding,
+and live playback performance on the user's hardware were not tested.

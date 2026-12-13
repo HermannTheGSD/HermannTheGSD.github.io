@@ -1,0 +1,13 @@
+LaMa: Resolution-robust Large Mask Inpainting with Fourier Convolutions
+Roman Suvorov et al. Original project https://github.com/advimman/lama
+ONNX export: Carve Photos, https://huggingface.co/Carve/LaMa-ONNX
+lama_fp32.onnx revision c3c0c9e468934d62e79c329e35d82dd09ff8c444, Apache License 2.0.
+The model is split into binary parts for static hosting. Its weights are unchanged.
+MediaPipe Tasks Vision 0.10.22-rc.20250304, Google LLC, Apache License 2.0.
+EfficientDet Lite2 float16 and Magic Touch float32, MediaPipe models, Google.
+https://ai.google.dev/edge/mediapipe/solutions/vision
+ONNX Runtime Web 1.20.1, Microsoft Corporation, MIT.
+
+Model downloads used in this build:
+https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite2/float16/1/efficientdet_lite2.tflite
+https://storage.googleapis.com/mediapipe-models/interactive_segmenter/magic_touch/float32/1/magic_touch.tflite

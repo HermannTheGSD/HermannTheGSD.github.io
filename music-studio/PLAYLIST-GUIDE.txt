@@ -1,0 +1,138 @@
+SHEPWAVES — PLAYLIST & AUTOMATION
+
+Playlist is a dockable workspace panel. Its track lanes follow the session
+track list automatically, including MIDI imports, note edits, renames,
+track reorder, removal and undo/redo. Double-click a track lane to open its
+piano roll. Drag the grip on the left of a lane to reorder the whole track.
+The timeline shows the actual notes in each bar; it is not a separate set
+of reusable FL Studio-style patterns. Edit notes in the existing Piano roll.
+Click the ruler or track timeline to seek. Zoom adjusts the timeline scale.
+
+AUTOMATION
+1. Right-click a sound control, then choose Add automation to playlist.
+2. A clip initially spans the project, with two points set to the current
+   parameter value. One automation clip is supported per parameter.
+3. Click inside the clip to add a point. Drag points to adjust time and value.
+   Drag a line segment or the hollow handle vertically to change its bend.
+   Double-click a hollow handle to restore a straight segment.
+4. Right-click an interior point to remove it. Endpoints remain at the clip
+   edges; their values are editable. Use the clip's header to move it and
+   its top-right handle to resize it. Hold Shift to bypass quarter-beat snap.
+5. Delete a clip with its lane's X or Delete selected automation. Undo and
+   redo work for clip and point edits. Reset to default changes the underlying
+   control value without deleting an existing automation clip.
+
+Continuous sound controls (including oscillator levels, tuning, unison,
+filter, LFO, track and mixer levels, panning and effect parameters) follow
+playback. ADSR and sampler source selection/trim/reverse/loop apply when a
+note is triggered; they do not restart already-playing audio. Categorical
+controls such as waveform or filter mode use discrete values. The tempo
+curve also changes transport timing and export. Arpeggiator parameters are
+read at each generated step. Controls retain their saved base settings;
+automation is evaluated separately, and the final clip value holds after its
+end. Before the clip starts, the underlying base value applies.
+
+Automation is included in project files, undo/redo, playback, WAV and MP3
+rendering. Older project files without automation open with an empty
+playlist automation list. Removing a target track, note or effect removes
+its associated automation; undo restores both. Project length changes
+trim clips to the new end. Maximum 512 clips, 1024 points per clip.
+Transport metronome, keyboard octave, snap and zoom are preview/editor
+controls and are not song automation targets.
+
+Use the existing web hosting method (HTTP(S), not opening index.html directly
+as a file). Replace the entire music-studio directory so the new JavaScript
+and CSS modules are present. Back up your previous directory and projects.
+
+RESIZABLE WINDOWS & TRACK INSTRUMENTS
+Piano roll, Playlist and Mixer can be resized from all four edges and
+all four corners. Drag the title bar to move a window as before. The
+bottom-right grip indicates resizing. Editor content adjusts to fit the
+new size; scrollbars remain available. Minimum sizes keep the editors
+usable, and resized windows stay within the horizontal workspace.
+Window sizes and positions are stored in the browser's local layout.
+Use Reset layout in the dock to restore the original dimensions.
+
+The + button in Tracks now immediately adds an empty Sampler track.
+Right-click a track name or row to choose an instrument: Synth (GSDwave),
+Sampler, GSDkicker, Clap or Hi-hat. The currently selected type is marked.
+Shift+F10 also opens the menu when the track name button is focused.
+The selected instrument opens in the Instrument window. Switching does
+not replace the track: its name, notes, mixer routing, sample and existing
+automation stay intact. Mute and Solo still have their own automation
+context menus. Use Import sample to load audio into an empty sampler.
+A Voice automation clip overrides the base instrument type at playback
+positions where it is active. Undo/redo includes instrument changes.
+Existing saved projects keep their instrument types, except Kick migrates
+to GSDkicker with its default sound (the old kick sound changes). Empty sessions and
+replacement tracks after deleting the final track default to Sampler.
+
+GSDKICKER — BASS DRUM SYNTHESIZER
+Choose GSDkicker from the track instrument menu. Its own panel includes
+a synthesized waveform display and five starting sounds. C3 (MIDI 48)
+plays the base pitch, and other notes transpose it. Length sets the natural
+duration, between 25 ms and 2 s. The actual hit lasts at most the length
+of the Piano roll note in seconds at the current tempo. Extend the note to
+allow the full tail; short notes end with a smooth fade. Audition kick
+plays the full natural duration. Higher note velocity changes impact and
+amplitude according to Velocity response. The oscillator, transient and
+drive are synthesized with 4x oversampling and an anti-alias low-pass
+decimator. The 15 numerical controls can each be automated. Level is
+updated during a hit; all other GSDkicker controls are read at note onset.
+
+SAMPLE LIBRARY
+Open Samples from the dock or Sample library from the Tracks window.
+27 original supplied WAV files are grouped by their original folders.
+Search by name or folder, preview with the play button, and stop preview
+with Stop preview. Import samples accepts multiple audio files. Drag a
+row to a track in Tracks or Playlist, or select a track and click Assign.
+A confirmation appears for non-sampler instruments or occupied samplers.
+The operation keeps notes, routing, track volume and automation, resets
+sampler trim/loop/reverse/gain and root to their defaults, and is undoable.
+Existing Voice automation may still override the instrument type during
+playback. The sample plays at its original pitch at C4. Library previews
+are independent of the mixer. The default samples remain on the host;
+loaded user samples and assigned defaults are embedded in saved projects.
+Unused imported samples are also included. Custom samples belong to the
+current project, not a global collection across different projects.
+Per-file limit: 16 MiB; encoded session sample budget: 90 MiB; maximum 512
+custom library entries. Actual supported audio formats depend on the browser.
+Do not remove the samples/ folder when deploying to the website.
+
+SHEPWAVES ONLINE — WORKSPACE TOGGLES AND MIDDLE C
+Click a dock button to toggle its window. Green dots indicate visible
+windows. The window title bar minus also hides a window. Pinned instruments
+can be hidden via their dock button or removed with their title-bar X.
+The Piano roll highlights the entire C4 (MIDI 60) lane in amber. All new
+sample assignments, including direct imports, use C4 as the root and zero
+fine tuning. Root MIDI and Tune can still be edited or automated; saved
+projects retain their existing tuning. Reset sample edits also resets root.
+
+MIXER EFFECT ACCESS
+Select a mixer channel (including Master), then use Add effect in its
+Inserts section. Click an insert or Effect controls to open the editor.
+The editor follows the selected channel and displays its name; it has no
+channel selector or Add effect button, and no separate dock launcher.
+
+PARAMETRIC EQ AND TRACK ROUTING
+- Add EQ from the selected Mixer channel's Insert menu and open its editor.
+- Right-click an empty graph location to add a bell point (up to 12).
+- Drag a point horizontally for frequency (20 Hz to 20 kHz), vertically
+  for gain (-18 to +18 dB). Wheel up narrows the bell, down widens it
+  (Q 0.1 to 24). The green line is the combined native filter response;
+  the colored lines show individual filters. The graph shows base values,
+  not the playhead's current automated values. The response is displayed
+  within the +/-24 dB plotting area.
+- Select a band by clicking its point or band button. Use Frequency,
+  Gain and Q fields for precise changes and their right-click menus for
+  automation or reset. Delete point removes that band's automation;
+  Undo restores both the point and its clips. Old EQ projects preserve
+  their original low/mid/high filters and existing automation IDs.
+  Legacy shelf slopes are fixed; new points are bell filters.
+- Right-click a Tracks row and choose Route to new mixer channel to
+  append a bus named after that track, assign its output and open Mixer.
+  Existing channel effects remain on their original channel. The track's
+  own notes and instrument settings are unchanged. Existing Output
+  automation for that track requires confirmation before replacement;
+  other tracks' routing automations retain their existing channel indices.
+  The existing 16-channel (plus Master) limit still applies.
