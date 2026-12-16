@@ -6,7 +6,8 @@
   if (!image) return;
   const projects = [
     { image: '/assets/FXStudioAnimation.gif', url: '/fx-studio-for-images/', name: 'FX Studio for Images' },
-    { image: '/assets/AppIco.png', url: '/littleshepcleaner/', name: 'LittleShepCleaner' }
+    { image: '/assets/AppIco.png', url: '/littleshepcleaner/', name: 'LittleShepCleaner' },
+    { image: '/assets/thumbs/GSDplayer_logo.webp', url: '/gsdplayer/', name: 'GSDplayer' }
   ];
   const formatter = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Europe/Helsinki', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23'

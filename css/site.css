@@ -109,3 +109,11 @@ html.lightbox-open { overflow: hidden; }
   text-align: center;
   overflow-wrap: anywhere;
 }
+
+/* Equal display areas for the two GSDplayer window sizes. */
+.gallery-player > button { width: min(420px, calc((100% - 12px) / 2)); }
+.gallery-player > button > img { aspect-ratio: 4 / 3; }
+@media (max-width: 768px) {
+  #ihw6ovd > .Projects_card { flex-basis: 100%; }
+  .gallery-player > button { width: min(100%, 420px); }
+}
