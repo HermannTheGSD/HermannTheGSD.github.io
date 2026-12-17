@@ -70,3 +70,42 @@
   .hgsd-restore-brand { flex-basis: 100%; }
   .hgsd-restore-brand .hgsd-history { margin-left: 48px; }
 }
+
+/* Keep the original in-flow space and vertical alignment, but center the
+   actual sprite controls against the entire header, not the brand. */
+.hgsd-site-header,
+header:has(> .brand .hgsd-history),
+header:has(> .hgsd-restore-brand) {
+  position: relative;
+}
+.hgsd-history-slot {
+  --hgsd-arrow-size: 48px;
+  display: block;
+  flex: none;
+  width: calc(2 * var(--hgsd-arrow-size) + 2px);
+  height: var(--hgsd-arrow-size);
+  max-width: 100%;
+}
+.brand .hgsd-history-slot,
+.hgsd-restore-brand .hgsd-history-slot {
+  --hgsd-arrow-size: 44px;
+}
+.hgsd-history-slot > .hgsd-history {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  z-index: 1;
+}
+/* Keep the other header controls in the upper part of their flex line so
+   they cannot cover the centered history buttons. */
+.hgsd-site-header > .hgsd-site-links {
+  align-self: flex-start;
+  min-height: 46px;
+}
+header:has(> .brand .hgsd-history) > .files {
+  align-self: flex-start;
+}
+header:has(> .hgsd-restore-brand) > :is(button, .home) {
+  align-self: flex-start;
+}
