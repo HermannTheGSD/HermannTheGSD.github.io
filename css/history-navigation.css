@@ -1,0 +1,72 @@
+/* Shared browser-history controls. Original 768 x 512 sprite, 3 columns x 2 rows.
+   Each button displays one 256 x 256 cell; no separate hover image requests. */
+.hgsd-brand-navigation {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: 100%;
+}
+.hgsd-history {
+  --hgsd-arrow-size: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+  flex: none;
+}
+.hgsd-history .hgsd-history-button {
+  appearance: none;
+  box-sizing: border-box;
+  display: block;
+  flex: 0 0 var(--hgsd-arrow-size);
+  width: var(--hgsd-arrow-size);
+  height: var(--hgsd-arrow-size);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent url("../assets/arrows-sprite.webp") no-repeat;
+  background-size: 300% 200%;
+  background-position: 0 var(--hgsd-arrow-row);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.hgsd-history .hgsd-history-back { --hgsd-arrow-row: 0%; }
+.hgsd-history .hgsd-history-forward { --hgsd-arrow-row: 100%; }
+@media (hover: hover) {
+  .hgsd-history .hgsd-history-button:hover {
+    background-position: 50% var(--hgsd-arrow-row);
+  }
+}
+.hgsd-history .hgsd-history-button:focus-visible {
+  outline: 2px solid #d59bff;
+  outline-offset: -2px;
+  background-position: 50% var(--hgsd-arrow-row);
+}
+.hgsd-history .hgsd-history-button:active {
+  background-position: 100% var(--hgsd-arrow-row);
+}
+.hgsd-history .hgsd-history-button:disabled {
+  opacity: .4;
+  cursor: default;
+  background-position: 0 var(--hgsd-arrow-row);
+}
+.brand .hgsd-history, .hgsd-restore-brand .hgsd-history {
+  --hgsd-arrow-size: 44px;
+}
+.hgsd-restore-brand { flex: 1 1 270px; min-width: 0; }
+.hgsd-restore-brand .hgsd-history { margin-left: 60px; }
+@media (max-width: 600px) {
+  .hgsd-restore-brand { flex-basis: 100%; }
+  .hgsd-restore-brand .hgsd-history { margin-left: 48px; }
+}

@@ -2,7 +2,7 @@
 :root {
   --frame-width: 80%;
   --frame-max: 1500px;
-  --frame-border: 10px;
+  --frame-border: 5px;
   --frame-green: #00b92a;
   --brand-green: #1bff00;
   --frame-padding: 12px;
@@ -51,7 +51,7 @@ html.lightbox-open { overflow: hidden; }
 .online-workspace iframe { display: block; width: 100%; height: 90vh; height: 90dvh; min-height: 560px; border: 0; background: #110b18; border-radius: 12px; }
 .online-fallback { display: block; width: fit-content; margin: 8px auto 16px; color: var(--frame-green); font-size: 14px; }
 @media (max-width: 768px) {
-  :root { --frame-width: calc(100% - 16px); --frame-border: 6px; --frame-padding: 8px; }
+  :root { --frame-width: calc(100% - 16px); --frame-border: 3px; --frame-padding: 8px; }
 
 
   .site-content .Projects_card { flex-basis: 100%; }
