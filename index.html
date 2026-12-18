@@ -127,6 +127,7 @@ main.site-frame > .site-content > #i463sm-2-2,
   background: #080b08;
   border: 1px solid #284328;
   user-select: none;
+  cursor: crosshair;
 }
 #hgsd-home-game::after {
   content: "";
@@ -196,7 +197,7 @@ main.site-frame > .site-content > #i463sm-2-2,
 <div class="site-content">
 <h1 class="hgsd-page-title" id="iovvb5-2-2">Welcome to HermannGSDsoftware</h1>
 <div class="silex-default-text_projects" id="ikroti-2-2" style="color: rgb(255, 248, 0);">Free software, games and creative experiments. Explore my <a href="/projects/">Windows software projects</a> and <a href="/projects/">free online tools</a> for photo editing, animated GIFs, photo restoration, music production and PC cleanup.</div>
-<div class="silex-default-container" id="i463sm-2-2"><h2 class="silex-default-text_projects hgsd-semantic-heading" id="iv9xmt-2-2"><b id="i0ug8u-2-2">.:: WHAT YOU WILL FIND HERE</b></h2><div class="silex-default-container Cards_container" id="iz9maq-2-2"><div class="silex-default-container" id="ihw6ovd-2"><div id="hgsd-home-game" data-facing="right" role="group" aria-label="Mini-game: use the left and right arrow keys to move the character."><div class="hgsd-game-actor" aria-hidden="true"><div class="hgsd-game-sprite"></div></div></div></div></div></div>
+<div class="silex-default-container" id="i463sm-2-2"><h2 class="silex-default-text_projects hgsd-semantic-heading" id="iv9xmt-2-2"><b id="i0ug8u-2-2">.:: WHAT YOU WILL FIND HERE</b></h2><div class="silex-default-container Cards_container" id="iz9maq-2-2"><div class="silex-default-container" id="ihw6ovd-2"><div id="hgsd-home-game" data-facing="right" role="group" aria-label="Mini-game: click to walk to a position. Click above the character to jump at that position."><div class="hgsd-game-actor" aria-hidden="true"><div class="hgsd-game-sprite"></div></div></div></div></div></div>
 <a class="silex-default-container" href="/littleshepcleaner/" id="daily-project-image"><div class="silex-default-text" id="irxhfi">Check out some of my projects! Like this one:</div><img alt="LittleShepCleaner" decoding="async" id="daily-project-images" width="200" height="200" src="/assets/AppIco.png"></a>
 <div class="silex-default-container" id="iilus2">
 <a class="silex-default-text" href="/blog/" id="if1bl5">Check what's going on!</a><a class="support-link" href="https://ko-fi.com/hermannthegermanshepherd">Support me</a></div>
@@ -215,31 +216,27 @@ main.site-frame > .site-content > #i463sm-2-2,
   const sprite = stage.querySelector('.hgsd-game-sprite');
   if (!actor || !sprite) return;
 
-  const held = new Set();
+  // World units are CSS pixels; movement is independent of frame rate.
+  const speed = 40;
   const frameDuration = 110;
   const frameCount = 6;
-  let x = 0;
-  let maxX = 0;
-  let speed = 60;
-  let initialized = false;
-  let frame = 0;
-  let elapsed = 0;
-  let lastTime = null;
-  let raf = null;
-  let paintedX = null;
-  let paintedFrame = null;
+  const jumpHeight = 64;
+  const jumpDuration = 650;
+  let x = 0, targetX = 0, maxX = 0;
+  let initialized = false, pendingJump = false;
+  let jumpTime = null, lift = 0;
+  let frame = 0, elapsed = 0;
+  let lastTime = null, raf = null;
+  let paintedX = null, paintedLift = null, paintedFrame = null;
 
-  function direction() {
-    return Number(held.has('ArrowRight')) - Number(held.has('ArrowLeft'));
-  }
-  function clampPosition() {
-    x = Math.max(0, Math.min(maxX, x));
-  }
+  const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
   function render() {
     const px = Math.min(maxX, Math.round(x));
-    if (px !== paintedX) {
-      actor.style.transform = `translateX(${px}px)`;
+    const py = Math.round(lift);
+    if (px !== paintedX || py !== paintedLift) {
+      actor.style.transform = `translate(${px}px, ${-py}px)`;
       paintedX = px;
+      paintedLift = py;
     }
     if (frame !== paintedFrame) {
       sprite.style.backgroundPosition = `${frame * 100 / (frameCount - 1)}% 0%`;
@@ -248,14 +245,13 @@ main.site-frame > .site-content > #i463sm-2-2,
   }
   function resize() {
     const width = stage.clientWidth;
-    const actorWidth = actor.offsetWidth;
-    maxX = Math.max(0, width - actorWidth);
-    speed = Math.max(60, actorWidth * 1.6);
+    maxX = Math.max(0, width - actor.offsetWidth);
     if (!initialized && width > 0) {
-      x = maxX / 2;
+      x = targetX = maxX / 2;
       initialized = true;
     }
-    clampPosition();
+    x = clamp(x, 0, maxX);
+    targetX = clamp(targetX, 0, maxX);
     render();
   }
   function idle() {
@@ -266,53 +262,69 @@ main.site-frame > .site-content > #i463sm-2-2,
     frame = 0;
     render();
   }
+  function start() {
+    if (raf === null && !document.hidden) raf = requestAnimationFrame(tick);
+  }
   function tick(now) {
     raf = null;
-    const move = direction();
-    if (!move || document.hidden) { idle(); return; }
-    // Limit a delayed frame so resuming the tab never causes a large jump.
-    const dt = lastTime === null ? 0 : Math.min(50, Math.max(0, now - lastTime));
+    if (document.hidden) { reset(); return; }
+    // Limit catch-up after a delayed frame to avoid large visual jumps.
+    const dt = lastTime === null ? 0 : clamp(now - lastTime, 0, 100);
     lastTime = now;
-    stage.dataset.facing = move < 0 ? 'left' : 'right';
-    const before = x;
-    x += move * speed * dt / 1000;
-    clampPosition();
-    if (x !== before) {
-      elapsed += dt;
-      frame = Math.floor(elapsed / frameDuration) % frameCount;
-      // Keep the animation timer bounded during long play sessions.
-      elapsed %= frameDuration * frameCount;
-    } else if (dt > 0) {
-      elapsed = 0;
+    if (jumpTime !== null) {
+      jumpTime = Math.min(jumpDuration, jumpTime + dt);
+      const progress = jumpTime / jumpDuration;
+      const height = Math.min(jumpHeight, Math.max(0, stage.clientHeight - 12 - actor.offsetHeight));
+      lift = height * 4 * progress * (1 - progress);
       frame = 0;
+      if (jumpTime >= jumpDuration) {
+        jumpTime = null;
+        lift = 0;
+      }
+    } else {
+      const distance = targetX - x;
+      const step = speed * dt / 1000;
+      if (Math.abs(distance) > 0.001) {
+        stage.dataset.facing = distance < 0 ? 'left' : 'right';
+        x += Math.sign(distance) * Math.min(step, Math.abs(distance));
+        elapsed = (elapsed + dt) % (frameDuration * frameCount);
+        frame = Math.floor(elapsed / frameDuration);
+      }
+      if (Math.abs(targetX - x) <= 0.001) {
+        x = targetX;
+        frame = 0;
+        elapsed = 0;
+        if (pendingJump) {
+          pendingJump = false;
+          jumpTime = 0;
+        }
+      }
     }
     render();
-    raf = requestAnimationFrame(tick);
+    if (jumpTime !== null || pendingJump || Math.abs(targetX - x) > 0.001) start();
+    else idle();
   }
-  function syncMotion() {
-    const move = direction();
-    if (!move || document.hidden) { idle(); return; }
-    stage.dataset.facing = move < 0 ? 'left' : 'right';
-    if (raf === null) raf = requestAnimationFrame(tick);
-  }
-  function editing(target) {
-    return target instanceof Element && (target.isContentEditable ||
-      !!target.closest('input, textarea, select, [role="textbox"], [role="slider"], [role="combobox"], [role="spinbutton"]'));
-  }
-  function onKeyDown(event) {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey ||
-        event.metaKey || event.shiftKey || editing(event.target) || document.hidden) return;
-    event.preventDefault();
-    held.add(event.key);
-    syncMotion();
-  }
-  function onKeyUp(event) {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    if (held.delete(event.key)) syncMotion();
+  function onClick(event) {
+    if (event.button !== 0 || document.hidden) return;
+    resize();
+    const rect = stage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    // Convert viewport coordinates to local stage pixels, including CSS scaling.
+    const localX = (event.clientX - rect.left) * stage.offsetWidth / rect.width - stage.clientLeft;
+    const localY = (event.clientY - rect.top) * stage.offsetHeight / rect.height - stage.clientTop;
+    targetX = clamp(localX - actor.offsetWidth / 2, 0, maxX);
+    // Compare with the standing character's head, not its mid-jump position.
+    const groundOffset = parseFloat(getComputedStyle(actor).bottom) || 0;
+    const standingTop = stage.clientHeight - groundOffset - actor.offsetHeight;
+    pendingJump = localY < standingTop;
+    // A new click replaces the destination. An ongoing jump lands first.
+    start();
   }
   function reset() {
-    held.clear();
+    targetX = x;
+    pendingJump = false;
+    jumpTime = null;
+    lift = 0;
     idle();
   }
   resize();
@@ -321,14 +333,12 @@ main.site-frame > .site-content > #i463sm-2-2,
     observer.observe(stage);
     observer.observe(actor);
   }
+  stage.addEventListener('click', onClick);
   window.addEventListener('resize', resize, { passive: true });
-  window.addEventListener('keydown', onKeyDown);
-  window.addEventListener('keyup', onKeyUp);
   window.addEventListener('blur', reset);
   window.addEventListener('pagehide', reset);
   window.addEventListener('pageshow', resize);
-  document.addEventListener('visibilitychange', reset);
-  document.addEventListener('focusin', event => { if (editing(event.target)) reset(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
 })();
 </script>
 </body></html>
