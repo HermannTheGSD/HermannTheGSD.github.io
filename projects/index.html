@@ -120,6 +120,7 @@
 <link href="https://fonts.googleapis.com" rel="preconnect">
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&amp;family=Press+Start+2P&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet">
 <link href="/css/site.css" rel="stylesheet">
 <link href="/css/projects.css" rel="stylesheet">
 
@@ -336,6 +337,114 @@
     #ihw6ovd .hgsd-project-card-links > a { font-size: 17px; }
     #ihw6ovd .hgsd-project-card-description { column-width: 160px; }
   }
+
+  /* The action column is separated from the text by 100px on wide cards. */
+  #ihw6ovd { container-type: inline-size; container-name: project-list; }
+  #ihw6ovd > .Projects_card.hgsd-has-online-tool {
+    --hgsd-card-height: 190px;
+  }
+  #ihw6ovd > .hgsd-has-online-tool > .hgsd-project-card-content {
+    grid-template-columns: minmax(0, 1fr) 168px;
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 100px;
+    row-gap: 4px;
+  }
+  #ihw6ovd > .hgsd-has-online-tool .hgsd-project-card-content > h3 {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  #ihw6ovd > .hgsd-has-online-tool .hgsd-project-card-description {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  #ihw6ovd > .hgsd-has-online-tool .hgsd-project-card-links {
+    display: flex;
+    grid-column: 2;
+    grid-row: 1 / 3;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    align-self: start;
+    gap: 10px;
+    margin-top: 8px;
+    width: 168px;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 0 4px 4px 0;
+  }
+  /* Keep the previously requested 40% reduction; both labels use one size. */
+  #ihw6ovd .hgsd-project-card-links > a.cta-button {
+    display: inline-flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: 40px;
+    min-height: 40px;
+    max-height: 40px;
+    margin: 0;
+    padding: 9px 24px;
+    font-family: "Space Mono", "Courier New", monospace;
+    font-size: 10.8px;
+    font-weight: 700;
+    font-style: normal;
+    line-height: 0.8;
+    color: #111111;
+    background: #ffd400;
+    border: 1.2px solid #111111;
+    border-radius: 0px;
+    box-shadow: 2.4px 2.4px 0px #008000;
+    text-align: center;
+    text-decoration: none;
+    white-space: normal;
+    overflow-wrap: normal;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  #ihw6ovd .hgsd-project-card-links > a.cta-button > span {
+    display: block;
+    white-space: nowrap;
+  }
+  #ihw6ovd .hgsd-project-card-links > a.cta-button:hover {
+    background: #ffd400;
+    color: #000000;
+  }
+  #ihw6ovd .hgsd-project-card-links > a.cta-button:focus-visible {
+    outline: 3px solid #ffd400;
+    outline-offset: 3px;
+  }
+  @container project-list (max-width: 680px) {
+    #ihw6ovd > .hgsd-has-online-tool > .hgsd-project-card-content {
+      column-gap: 24px;
+    }
+  }
+  @container project-list (max-width: 540px) {
+    #ihw6ovd > .Projects_card.hgsd-has-online-tool {
+      --hgsd-card-height: 260px;
+    }
+    #ihw6ovd > .hgsd-has-online-tool > .hgsd-project-card-content {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      column-gap: 0;
+      row-gap: 8px;
+    }
+    #ihw6ovd > .hgsd-has-online-tool .hgsd-project-card-links {
+      grid-column: 1;
+      grid-row: 3;
+      justify-self: end;
+      align-self: end;
+      min-height: 94px;
+      margin-top: 0;
+    }
+    #ihw6ovd .hgsd-project-card-links > a.cta-button {
+      padding-inline: 5px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -356,21 +465,21 @@
 <h1 class="hgsd-page-title" id="iovvb5-2">Projects and stuff.</h1>
 <div class="silex-default-text_projects" id="ikroti-2">Free software, games and creative experiments. Download Windows utilities or explore my <a href="/web-tools/">free online photo and music tools</a>.</div>
 <div class="silex-default-container" id="i463sm-2"><h2 class="silex-default-text_projects hgsd-semantic-heading" id="iv9xmt-2"><b id="i0ug8u-2">.:: WHAT YOU WILL FIND HERE</b></h2><div class="silex-default-container Cards_container" id="iz9maq-2"><div class="silex-default-container" id="ihw6ovd">
-<div class="silex-default-container Projects_card" id="imag2et">
+<div class="silex-default-container Projects_card hgsd-has-online-tool" id="imag2et">
 <img alt="FX Studio for Images" decoding="async" height="300" id="ilbbbl-4" src="/assets/thumbs/FXStudioAnimation.webp" width="300"/>
-<div class="hgsd-project-card-content"><h3 class="silex-default-text_projects hgsd-semantic-heading" id="iysehzg">FX Studio for Images</h3><div class="hgsd-project-card-description" tabindex="0" role="group" aria-label="Project description"><div class="silex-default-text_projects" id="i54yg8h"><div id="ij28ch">Add effects, make animated GIFs and more!</div></div></div><div class="hgsd-project-card-links"><a aria-label="Open FX Studio for Images online photo effects and GIF editor" class="silex-default-text" href="/fx-studio-online/" id="ius6ni">Open online tool</a><a aria-label="FX Studio for Images Windows download page" class="silex-default-text" href="/fx-studio-for-images/" id="iihurf">Read more</a></div></div>
+<div class="hgsd-project-card-content"><h3 class="silex-default-text_projects hgsd-semantic-heading" id="iysehzg">FX Studio for Images</h3><div class="hgsd-project-card-description" tabindex="0" role="group" aria-label="Project description"><div class="silex-default-text_projects" id="i54yg8h"><div id="ij28ch">Add effects, make animated GIFs and more!</div></div></div><div class="hgsd-project-card-links"><a class="cta-button" href="/fx-studio-online/" aria-label="Open FX Studio online tool"><span>Open online-tool</span><span aria-hidden="true">►</span></a><a aria-label="FX Studio for Images Windows download page" class="cta-button" href="/fx-studio-for-images/" id="iihurf"><span>Read more</span><span aria-hidden="true">▼</span></a></div></div>
 </div>
 <div class="silex-default-container Projects_card" id="gsdplayer-card">
-<img alt="GSDplayer logo" decoding="async" height="972" id="gsdplayer-logo" loading="lazy" src="/assets/thumbs/GSDplayer_logo.webp" width="938"/>
+<img alt="GSDplayer logo" decoding="async" height="972" id="gsdplayer-logo" loading="lazy" src="/assets/thumbs/GSDplayer_logo.webp" width="938">
 <div class="hgsd-project-card-content"><h3 class="silex-default-text_projects hgsd-semantic-heading" id="gsdplayer-title">GSDplayer</h3><div class="hgsd-project-card-description" tabindex="0" role="group" aria-label="Project description"><div class="silex-default-text_projects" id="gsdplayer-description">Media player for Windows. Play video and audio files, open mediafiles in fast view-mode in Windows explorer.</div></div><div class="hgsd-project-card-links"><a aria-label="GSDplayer Windows download page" class="silex-default-text" href="/gsdplayer/" id="gsdplayer-download">Read more</a></div></div>
 </div>
 <div class="silex-default-container Projects_card" id="imag2et-3">
-<img alt="LittleShepCleaner" decoding="async" height="200" id="ilbbbl-4-3" src="/assets/AppIco.png" width="200"/>
-<div class="hgsd-project-card-content"><h3 class="silex-default-text_projects hgsd-semantic-heading" id="iysehzg-4">LittleShepCleaner</h3><div class="hgsd-project-card-description" tabindex="0" role="group" aria-label="Project description"><div class="silex-default-text_projects" id="i54yg8h-4">Metadata and temporary file-cleaner for Windows. Scan, find, quarantine and delete.</div></div><div class="hgsd-project-card-links"><a aria-label="LittleShepCleaner Windows download page" class="silex-default-text" href="/littleshepcleaner/" id="i4e5xz">Windows download (x64)</a></div></div>
+<img alt="LittleShepCleaner" decoding="async" height="200" id="ilbbbl-4-3" src="/assets/AppIco.png" width="200">
+<div class="hgsd-project-card-content"><h3 class="silex-default-text_projects hgsd-semantic-heading" id="iysehzg-4">LittleShepCleaner</h3><div class="hgsd-project-card-description" tabindex="0" role="group" aria-label="Project description"><div class="silex-default-text_projects" id="i54yg8h-4">Metadata and temporary file-cleaner for Windows. Scan, find, quarantine and delete.</div></div><div class="hgsd-project-card-links"><a aria-label="LittleShepCleaner Windows download page" class="silex-default-text" href="/littleshepcleaner/" id="i4e5xz">Read more</a></div></div>
 </div>
-<div class="silex-default-container Projects_card" id="ifgwea-2">
-<img alt="FocusBlur depthmapper" decoding="async" height="300" id="ilbbbl-4-3-2" src="/assets/thumbs/FocusBlur_animation.webp" width="300"/>
-<div class="hgsd-project-card-content"><h3 class="silex-default-text_projects hgsd-semantic-heading" id="ih8u9k-2">FocusBlur depthmapper</h3><div class="hgsd-project-card-description" tabindex="0" role="group" aria-label="Project description"><div class="silex-default-text_projects" id="iixvdu-2">Add natural-looking background blur to your photos</div><div class="silex-default-text_projects" id="focusblur-desktop-status" style="font-size: 14px; line-height: 1.4;">Desktop version is in development.</div></div><div class="hgsd-project-card-links"><a aria-label="Open FocusBlur online AI background blur and depth map generator" class="silex-default-text" href="/focusblur-online/" id="focusblur-web-version">Open online tool</a></div></div>
+<div class="silex-default-container Projects_card hgsd-has-online-tool" id="ifgwea-2">
+<img alt="FocusBlur depthmapper" decoding="async" height="300" id="ilbbbl-4-3-2" src="/assets/thumbs/FocusBlur_animation.webp" width="300">
+<div class="hgsd-project-card-content"><h3 class="silex-default-text_projects hgsd-semantic-heading" id="ih8u9k-2">FocusBlur depthmapper</h3><div class="hgsd-project-card-description" tabindex="0" role="group" aria-label="Project description"><div class="silex-default-text_projects" id="iixvdu-2">Add natural-looking background blur to your photos</div><div class="silex-default-text_projects" id="focusblur-desktop-status" style="font-size: 14px; line-height: 1.4;">Desktop version is in development.</div></div><div class="hgsd-project-card-links"><a class="cta-button" href="/focusblur-online/" aria-label="Open FocusBlur online tool"><span>Open online-tool</span><span aria-hidden="true">►</span></a></div></div>
 </div>
 <div class="silex-default-container Projects_card" id="ixv0eh-2">
 <img alt="Photo Retouch" decoding="async" height="300" id="ilbbbl-3-2" loading="lazy" src="/assets/thumbs/PhotoRetouch_animation.webp" width="300"/>
