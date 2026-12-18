@@ -18,7 +18,7 @@ body.hgsd-sidebar-page {
 body.hgsd-sidebar-page > :is(.hgsd-site-header,header:first-child) {
   grid-column: 1 / -1;
   grid-row: 1;
-  min-height: 126px;
+  min-height: 66px;
   min-width: 0;
   margin: 0;
   box-sizing: border-box;
@@ -29,7 +29,8 @@ body.hgsd-sidebar-page > .hgsd-site-sidebar {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  align-self: start;
+  align-self: stretch;
+  justify-content: flex-start;
   gap: 12px;
   width: 100%;
   min-width: 0;
@@ -86,7 +87,27 @@ body.hgsd-sidebar-page > :is(.hgsd-fx-guide,.hgsd-focus-guide,#dock,footer) {
   box-sizing: border-box;
   margin-inline: 0;
 }
-body.hgsd-sidebar-framed > .hgsd-site-sidebar { grid-row: 2; }
+/* Equal outer edges on framed pages: same grid row and same bottom margin. */
+body.hgsd-sidebar-framed > .hgsd-site-sidebar {
+  grid-row: 2;
+  margin-bottom: 20px;
+}
+body.hgsd-sidebar-framed > main.site-frame {
+  align-self: stretch;
+  height: auto;
+  margin-bottom: 20px;
+}
+body.hgsd-sidebar-page > .hgsd-site-sidebar > .hgsd-history {
+  --hgsd-arrow-size: 48px;
+  position: static;
+  display: flex;
+  align-self: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  margin: 0 0 4px;
+  transform: none;
+}
+
 body.hgsd-sidebar-framed > main.site-frame {
   grid-row: 2;
   width: 100%;
@@ -127,6 +148,7 @@ body.hgsd-sidebar-restore > footer { grid-row: 3; }
     grid-row: 2;
     width: min(100%, var(--hgsd-menu-width));
     justify-self: start;
+    align-self: start;
     margin-bottom: 14px;
     border-width: 3px;
   }
