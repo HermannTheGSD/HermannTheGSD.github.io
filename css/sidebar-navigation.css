@@ -178,3 +178,66 @@ body.hgsd-sidebar-restore > footer { grid-row: 3; }
 @media (prefers-reduced-motion: reduce) {
   .hgsd-site-sidebar > .hgsd-sidebar-link { transition: none; }
 }
+
+/* Visitor system panel. Scoped to the shared sidebar, not the online tools. */
+body.hgsd-sidebar-page > .hgsd-site-sidebar > .hgsd-visitor-info {
+  flex: 0 0 auto;
+  min-width: 0;
+  width: 100%;
+  margin: 28px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid #28552c;
+  text-align: left;
+  color: #fff;
+  background: transparent;
+  font: 400 13px/1.35 "Pixelify Sans", "Courier New", monospace;
+  overflow-wrap: anywhere;
+}
+.hgsd-site-sidebar .hgsd-visitor-info .hgsd-visitor-heading {
+  position: static;
+  margin: 0 0 10px;
+  padding: 0;
+  color: #fff;
+  font: 700 14px/1.35 "Pixelify Sans", "Courier New", monospace;
+  text-align: left;
+  letter-spacing: normal;
+}
+.hgsd-site-sidebar .hgsd-visitor-values {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 1px;
+  padding: 0;
+  margin: 0;
+  color: #fff;
+  font: inherit;
+}
+.hgsd-site-sidebar .hgsd-visitor-values > :is(dt,dd) {
+  min-width: 0; margin: 0; padding: 0; color: #fff; font: inherit;
+}
+.hgsd-site-sidebar .hgsd-visitor-values > dt { font-weight: 400; }
+.hgsd-site-sidebar .hgsd-visitor-values > dd { margin: 0 0 5px; font-weight: 700; }
+.hgsd-site-sidebar .hgsd-visitor-info .hgsd-visitor-warning {
+  color: #ff5050; font: 700 13px/1.35 "Pixelify Sans", "Courier New", monospace;
+  margin: 8px 0; padding: 0;
+}
+.hgsd-site-sidebar .hgsd-visitor-info [hidden] { display: none !important; }
+.hgsd-site-sidebar .hgsd-visitor-info :is(.hgsd-visitor-note,.hgsd-visitor-status) {
+  color: #fff; font: 400 12px/1.35 "Pixelify Sans", "Courier New", monospace;
+  margin: 7px 0 0; padding: 0;
+}
+.hgsd-site-sidebar .hgsd-visitor-info .hgsd-visitor-status:empty { display: none; }
+.hgsd-site-sidebar .hgsd-visitor-info a { color: #fff; text-decoration: underline; font: inherit; }
+.hgsd-site-sidebar .hgsd-visitor-info .hgsd-visitor-lookup {
+  display: block; position: static; width: 100%; max-width: 100%; min-width: 0;
+  height: auto; min-height: 28px; margin: 9px 0 0; padding: 5px 4px;
+  background: #000; color: #fff; border: 1px solid #00b92a; border-radius: 0;
+  box-shadow: none; text-align: center; white-space: normal;
+  font: 400 13px/1.3 "Pixelify Sans", "Courier New", monospace; cursor: pointer;
+}
+.hgsd-site-sidebar .hgsd-visitor-info .hgsd-visitor-lookup:hover { background: #143015; }
+.hgsd-site-sidebar .hgsd-visitor-info .hgsd-visitor-lookup:focus-visible { outline: 2px solid #1fb812; outline-offset: 2px; }
+.hgsd-site-sidebar .hgsd-visitor-info .hgsd-visitor-lookup:disabled { cursor: wait; opacity: .7; }
+/* Make the fixed-height restoration workspace scroll only its sidebar if needed. */
+@media (min-width: 1101px) and (min-height: 561px) {
+  body.hgsd-sidebar-restore > .hgsd-site-sidebar { min-height: 0; overflow-y: auto; }
+}

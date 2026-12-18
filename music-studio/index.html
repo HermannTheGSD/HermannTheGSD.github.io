@@ -142,6 +142,8 @@
 
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/sidebar-navigation.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&amp;display=swap">
+<script defer src="/js/visitor-info.js"></script>
 </head>
   <body class="hgsd-sidebar-page hgsd-sidebar-music">
     <header>
@@ -169,6 +171,23 @@
 <a href="/legal-disclaimer/" class="hgsd-sidebar-link">LEGAL ►</a>
 <a href="/about/" class="hgsd-sidebar-link">ABOUT ►</a>
 <a href="/contact/" class="hgsd-sidebar-link">CONTACT ►</a>
+<section class="hgsd-visitor-info" aria-label="Connection and device information">
+  <h2 class="hgsd-visitor-heading">:: SYSTEM INFO</h2>
+  <dl class="hgsd-visitor-values">
+    <dt>IP address</dt><dd data-hgsd-info="ip">Not loaded</dd>
+    <dt>Country</dt><dd data-hgsd-info="country">Not loaded</dd>
+    <dt>Continent</dt><dd data-hgsd-info="continent">Not loaded</dd>
+    <dt>CPU threads (browser)</dt><dd data-hgsd-info="cpu">Unknown</dd>
+    <dt>Memory (approx.)</dt><dd data-hgsd-info="ram">Unknown</dd>
+    <dt>Estimated performance</dt><dd data-hgsd-info="power">Unknown</dd>
+  </dl>
+  <p class="hgsd-visitor-warning" data-hgsd-info="warning" role="status" hidden></p>
+  <p class="hgsd-visitor-note">Estimate only; GPU, actual load and available memory are not measured.</p>
+  <button type="button" class="hgsd-visitor-lookup" data-hgsd-info="lookup">Show IP &amp; location</button>
+  <p class="hgsd-visitor-status" data-hgsd-info="status" role="status"></p>
+  <p class="hgsd-visitor-note">IP lookup uses <a href="https://www.geojs.io/privacy/" target="_blank" rel="noopener noreferrer">GeoJS</a>, which receives your public IP. <a href="/legal-disclaimer/#visitor-info-privacy">Privacy details</a>.</p>
+  <noscript>Enable JavaScript to display system information.</noscript>
+</section>
 </nav>
     <nav id="dock" aria-label="Workspace windows"></nav>
     <main id="desktop">

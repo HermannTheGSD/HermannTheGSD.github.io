@@ -216,6 +216,8 @@ header h1{display:flex;align-items:center;gap:12px;min-width:0;line-height:1.2;f
 
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/sidebar-navigation.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&amp;display=swap">
+<script defer src="/js/visitor-info.js"></script>
 </head>
 <body class="hgsd-sidebar-page hgsd-sidebar-restore"><header><div class="hgsd-restore-brand"><h1><a href="../" aria-label="HermannGSDsoftware home"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/logo.png"><img src="assets/logo.gif" alt="" width="48" height="48"></picture></a><span class="brand-copy">ShepRestore <span>Studio Online</span><small>HermannGSDsoftware</small></span></h1></div><button id="open" class="primary">Open image</button><input id="file" type="file" hidden="" accept="image/png,image/jpeg,image/webp,image/bmp"><button id="compare">Hold original</button><button id="zoom">100%</button><button id="reset">Reset edits</button><button id="quit">Close image</button><a class="home" href="/projects/">Projects</a></header>
 <nav class="hgsd-site-sidebar" aria-label="Website navigation">
@@ -225,6 +227,23 @@ header h1{display:flex;align-items:center;gap:12px;min-width:0;line-height:1.2;f
 <a href="/legal-disclaimer/" class="hgsd-sidebar-link">LEGAL ►</a>
 <a href="/about/" class="hgsd-sidebar-link">ABOUT ►</a>
 <a href="/contact/" class="hgsd-sidebar-link">CONTACT ►</a>
+<section class="hgsd-visitor-info" aria-label="Connection and device information">
+  <h2 class="hgsd-visitor-heading">:: SYSTEM INFO</h2>
+  <dl class="hgsd-visitor-values">
+    <dt>IP address</dt><dd data-hgsd-info="ip">Not loaded</dd>
+    <dt>Country</dt><dd data-hgsd-info="country">Not loaded</dd>
+    <dt>Continent</dt><dd data-hgsd-info="continent">Not loaded</dd>
+    <dt>CPU threads (browser)</dt><dd data-hgsd-info="cpu">Unknown</dd>
+    <dt>Memory (approx.)</dt><dd data-hgsd-info="ram">Unknown</dd>
+    <dt>Estimated performance</dt><dd data-hgsd-info="power">Unknown</dd>
+  </dl>
+  <p class="hgsd-visitor-warning" data-hgsd-info="warning" role="status" hidden></p>
+  <p class="hgsd-visitor-note">Estimate only; GPU, actual load and available memory are not measured.</p>
+  <button type="button" class="hgsd-visitor-lookup" data-hgsd-info="lookup">Show IP &amp; location</button>
+  <p class="hgsd-visitor-status" data-hgsd-info="status" role="status"></p>
+  <p class="hgsd-visitor-note">IP lookup uses <a href="https://www.geojs.io/privacy/" target="_blank" rel="noopener noreferrer">GeoJS</a>, which receives your public IP. <a href="/legal-disclaimer/#visitor-info-privacy">Privacy details</a>.</p>
+  <noscript>Enable JavaScript to display system information.</noscript>
+</section>
 </nav>
 <main><section id="stage"><div id="empty"><h2>Free online photo restoration</h2><p>Restore old or noisy photos, remove unwanted objects with AI-assisted retouching, sharpen details and adjust colours and lighting. Your images stay on your device.</p><p class="hint">Free to use · Max. 16 MP</p><details class="editor-guide"><summary>Features and how to restore a photo</summary><h3>Restore and enhance images</h3><p>Reduce image noise and recover fine detail with learned restoration, local texture synthesis and edge sharpening. Adjust exposure, shadows, highlights, contrast, warmth and saturation.</p><h3>Remove objects and retouch photos</h3><p>Paint over unwanted people or objects, or use smart selection in the retouching tool. Refine the selection, remove the selected areas and undo the removal if needed.</p><h3>Blur backgrounds and edit selectively</h3><p>Mark the subject to keep it sharp or choose a radial focus point. Use local brushes to protect original pixels or control restored texture.</p><h3>How to use ShepRestore</h3><ol><li>Open a PNG, JPEG, WebP or BMP image.</li><li>Adjust restoration, noise reduction and sharpening. Retouch objects or adjust light and colour as needed.</li><li>Compare the result with your original image.</li><li>Save the edited photo as PNG, JPEG, WebP or BMP, depending on browser support.</li></ol><p>ShepRestore runs in a modern browser with JavaScript, Web Workers and WebAssembly. The maximum image size is 16 megapixels and 16,384 pixels per side. Explore more <a href="/projects/">free online creative tools</a> from <a href="../">HermannGSDsoftware</a>.</p></details></div><div id="stack" hidden=""><canvas id="display"></canvas><canvas id="overlay"></canvas></div></section>
 <aside><fieldset><legend>AI object removal</legend><div class="row"><button id="retouch" class="primary">Retouch objects…</button><button id="undoFill">Undo removal</button></div></fieldset><fieldset><legend>Restoration</legend><div id="restoreSliders"></div><button id="generate">Import detail image</button><input id="detailFile" type="file" hidden="" accept="image/png,image/jpeg,image/webp,image/bmp"><p class="note">Optional: import an externally enhanced image of the same dimensions. The Windows Real-ESRGAN executable is not included in the web edition. The desktop version is in development and is planned to include additional AI enhancement models.</p><p><select id="gan" aria-label="Detail model"><option value="0">Learned restoration</option><option value="2">Learned + local texture synthesis</option><option value="1" disabled>Imported detail image</option></select></p></fieldset>
