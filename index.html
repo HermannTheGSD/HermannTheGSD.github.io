@@ -129,18 +129,40 @@ main.site-frame > .site-content > #i463sm-2-2,
   user-select: none;
   cursor: crosshair;
 }
-#hgsd-home-game::after {
-  content: "";
+#hgsd-home-game .hgsd-game-map {
   position: absolute;
-  inset: auto 0 11px;
-  height: 1px;
-  background: #315a31;
+  inset: 0;
   pointer-events: none;
+  z-index: 0;
 }
+#hgsd-home-game .hgsd-game-platform {
+  position: absolute;
+  box-sizing: border-box;
+  height: 9px;
+  border-top: 2px solid #429b38;
+  border-bottom: 2px solid #38882c;
+  background: #193b17 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='5' viewBox='0 0 12 5'%3E%3Cpath d='M0 5L3 0L6 5L9 0L12 5M0 0H12M0 5H12' stroke='%23509d3b' stroke-width='1' fill='none'/%3E%3C/svg%3E") repeat-x center;
+  image-rendering: pixelated;
+}
+#hgsd-home-game .hgsd-game-ground {
+  height: 4px;
+  border: 0;
+  background: #eab42b;
+  box-shadow: inset 0 1px #ffda60, inset 0 -1px #a76e13;
+}
+#hgsd-home-game .hgsd-game-ladder {
+  position: absolute;
+  box-sizing: border-box;
+  border-left: 3px solid #a34f20;
+  border-right: 3px solid #a34f20;
+  background: repeating-linear-gradient(to bottom, transparent 0 7px, #b96127 7px 10px);
+  box-shadow: inset 1px 0 #703617, inset -1px 0 #703617;
+}
+
 #hgsd-home-game .hgsd-game-actor {
   position: absolute;
   z-index: 1;
-  bottom: 12px;
+  top: 0;
   left: 0;
   width: min(var(--hgsd-player-width), 100%);
   aspect-ratio: 3 / 4;
@@ -197,7 +219,7 @@ main.site-frame > .site-content > #i463sm-2-2,
 <div class="site-content">
 <h1 class="hgsd-page-title" id="iovvb5-2-2">Welcome to HermannGSDsoftware</h1>
 <div class="silex-default-text_projects" id="ikroti-2-2" style="color: rgb(255, 248, 0);">Free software, games and creative experiments. Explore my <a href="/projects/">Windows software projects</a> and <a href="/projects/">free online tools</a> for photo editing, animated GIFs, photo restoration, music production and PC cleanup.</div>
-<div class="silex-default-container" id="i463sm-2-2"><h2 class="silex-default-text_projects hgsd-semantic-heading" id="iv9xmt-2-2"><b id="i0ug8u-2-2">.:: WHAT YOU WILL FIND HERE</b></h2><div class="silex-default-container Cards_container" id="iz9maq-2-2"><div class="silex-default-container" id="ihw6ovd-2"><div id="hgsd-home-game" data-facing="right" role="group" aria-label="Mini-game: click to walk to a position. Click above the character to jump at that position."><div class="hgsd-game-actor" aria-hidden="true"><div class="hgsd-game-sprite"></div></div></div></div></div></div>
+<div class="silex-default-container" id="i463sm-2-2"><h2 class="silex-default-text_projects hgsd-semantic-heading" id="iv9xmt-2-2"><b id="i0ug8u-2-2">.:: WHAT YOU WILL FIND HERE</b></h2><div class="silex-default-container Cards_container" id="iz9maq-2-2"><div class="silex-default-container" id="ihw6ovd-2"><div id="hgsd-home-game" data-facing="right" role="group" aria-label="Mini-game: click to walk, jump or climb ladders."><div class="hgsd-game-map" aria-hidden="true"></div><div class="hgsd-game-actor" aria-hidden="true"><div class="hgsd-game-sprite"></div></div></div></div></div></div>
 <a class="silex-default-container" href="/littleshepcleaner/" id="daily-project-image"><div class="silex-default-text" id="irxhfi">Check out some of my projects! Like this one:</div><img alt="LittleShepCleaner" decoding="async" id="daily-project-images" width="200" height="200" src="/assets/AppIco.png"></a>
 <div class="silex-default-container" id="iilus2">
 <a class="silex-default-text" href="/blog/" id="if1bl5">Check what's going on!</a><a class="support-link" href="https://ko-fi.com/hermannthegermanshepherd">Support me</a></div>
@@ -214,131 +236,225 @@ main.site-frame > .site-content > #i463sm-2-2,
   if (!stage) return;
   const actor = stage.querySelector('.hgsd-game-actor');
   const sprite = stage.querySelector('.hgsd-game-sprite');
-  if (!actor || !sprite) return;
+  const scenery = stage.querySelector('.hgsd-game-map');
+  if (!actor || !sprite || !scenery) return;
 
-  // World units are CSS pixels; movement is independent of frame rate.
-  const speed = 40;
-  const frameDuration = 110;
-  const frameCount = 6;
-  const jumpHeight = 64;
-  const jumpDuration = 650;
-  let x = 0, targetX = 0, maxX = 0;
-  let initialized = false, pendingJump = false;
-  let jumpTime = null, lift = 0;
-  let frame = 0, elapsed = 0;
-  let lastTime = null, raf = null;
-  let paintedX = null, paintedLift = null, paintedFrame = null;
-
-  const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
+  // Map coordinates are fractions of the playfield, based on the reference image.
+  // y is the walking surface; x is the left edge, end is the right edge.
+  const MAP = {
+    platforms: [
+      {id:'ground', x:0, end:1, y:373/381, ground:true},
+      {id:'lower', x:513/915, end:710/915, y:288/381},
+      {id:'upperLeft', x:438/915, end:620/915, y:134/381},
+      {id:'middle', x:620/915, end:802/915, y:190/381},
+      {id:'upperRight', x:685/915, end:866/915, y:134/381}
+    ],
+    ladders: [
+      {id:'lowerLadder', x:703/915, top:'lower', bottom:'ground'},
+      {id:'upperLadder', x:531/915, top:'upperLeft', bottom:'lower'}
+    ]
+  };
+  const SPEED = 40, CLIMB_SPEED = 30, JUMP_HEIGHT = 64, JUMP_SECONDS = .65;
+  const GRAVITY = 8 * JUMP_HEIGHT / (JUMP_SECONDS * JUMP_SECONDS);
+  const JUMP_V = -GRAVITY * JUMP_SECONDS / 2;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const EPS = .001;
+  let W=0, H=0, aw=0, ah=0, x=0, y=0, vy=0, support=null;
+  let platforms=[], ladders=[], byId=new Map(), actions=[], active=null, mode='idle';
+  let pending=null, raf=null, last=null, accumulator=0, animation=0, frame=-1;
+  let facing='right';
+  const minX=()=>Math.min(aw/2,W/2), maxX=()=>Math.max(minX(),W-aw/2);
+  const safeX=v=>clamp(v,minX(),maxX());
+  const on=(p,xx)=>xx>=p.x-EPS && xx<=p.end+EPS;
+  const ground=()=>byId.get('ground');
+  function surfaceBelow(xx, yy, ignore=null) {
+    return platforms.filter(p=>p.id!==ignore && on(p,xx) && p.y>=yy-EPS)
+      .sort((a,b)=>a.y-b.y)[0] || null;
+  }
   function render() {
-    const px = Math.min(maxX, Math.round(x));
-    const py = Math.round(lift);
-    if (px !== paintedX || py !== paintedLift) {
-      actor.style.transform = `translate(${px}px, ${-py}px)`;
-      paintedX = px;
-      paintedLift = py;
+    actor.style.transform=`translate(${Math.round(x-aw/2)}px, ${Math.round(y-ah)}px)`;
+    stage.dataset.facing=facing;
+    stage.dataset.motion=mode;
+    const nextFrame=(mode==='walk'||mode==='climb')?Math.floor(animation/.11)%6:0;
+    if(nextFrame!==frame){frame=nextFrame;sprite.style.backgroundPosition=`${frame*20}% 0%`;}
+  }
+  function drawMap() {
+    scenery.replaceChildren();
+    for (const p of platforms) {
+      const el=document.createElement('div');
+      el.className='hgsd-game-platform'+(p.ground?' hgsd-game-ground':'');
+      el.dataset.surface=p.id;
+      Object.assign(el.style,{left:`${p.x}px`,top:`${p.y}px`,width:`${p.end-p.x}px`});
+      scenery.append(el);
     }
-    if (frame !== paintedFrame) {
-      sprite.style.backgroundPosition = `${frame * 100 / (frameCount - 1)}% 0%`;
-      paintedFrame = frame;
+    for (const l of ladders) {
+      const el=document.createElement('div');el.className='hgsd-game-ladder';el.dataset.ladder=l.id;
+      const top=Math.max(0,l.top.y-9);
+      Object.assign(el.style,{left:`${l.x-l.width/2}px`,top:`${top}px`,width:`${l.width}px`,height:`${l.bottom.y-top}px`});
+      scenery.append(el);
     }
   }
   function resize() {
-    const width = stage.clientWidth;
-    maxX = Math.max(0, width - actor.offsetWidth);
-    if (!initialized && width > 0) {
-      x = targetX = maxX / 2;
-      initialized = true;
+    const nw=stage.clientWidth, nh=stage.clientHeight, naw=actor.offsetWidth, nah=actor.offsetHeight;
+    if (!nw||!nh||!naw||!nah) return;
+    if(nw===W&&nh===H&&naw===aw&&nah===ah)return;
+    const oldW=W,oldH=H,oldSupport=support,oldMode=mode,oldActive=active;
+    const fx=oldW?x/oldW:.18, fy=oldH?y/oldH:1;
+    W=nw;H=nh;aw=naw;ah=nah;
+    platforms=MAP.platforms.map(p=>({...p,x:p.x*W,end:p.end*W,y:p.y*H}));
+    byId=new Map(platforms.map(p=>[p.id,p]));
+    ladders=MAP.ladders.map(l=>({...l,x:l.x*W,width:Math.min(14,Math.max(8,W*.018)),top:byId.get(l.top),bottom:byId.get(l.bottom)}));
+    x=safeX(fx*W);
+    let p=oldSupport?byId.get(oldSupport.id):null;
+    if(oldMode==='climb'&&oldActive){
+      const l=ladders.find(q=>q.id===oldActive.ladder.id);
+      if(l){p=Math.abs(fy*H-l.top.y)<Math.abs(fy*H-l.bottom.y)?l.top:l.bottom;x=safeX(l.x);}
     }
-    x = clamp(x, 0, maxX);
-    targetX = clamp(targetX, 0, maxX);
-    render();
+    if(!p||!on(p,x))p=surfaceBelow(x,fy*H)||ground();
+    support=p;y=p.y;vy=0;mode='idle';actions=[];active=null;pending=null;animation=0;accumulator=0;last=null;
+    drawMap();render();
   }
-  function idle() {
-    if (raf !== null) cancelAnimationFrame(raf);
-    raf = null;
-    lastTime = null;
-    elapsed = 0;
-    frame = 0;
-    render();
-  }
-  function start() {
-    if (raf === null && !document.hidden) raf = requestAnimationFrame(tick);
-  }
-  function tick(now) {
-    raf = null;
-    if (document.hidden) { reset(); return; }
-    // Limit catch-up after a delayed frame to avoid large visual jumps.
-    const dt = lastTime === null ? 0 : clamp(now - lastTime, 0, 100);
-    lastTime = now;
-    if (jumpTime !== null) {
-      jumpTime = Math.min(jumpDuration, jumpTime + dt);
-      const progress = jumpTime / jumpDuration;
-      const height = Math.min(jumpHeight, Math.max(0, stage.clientHeight - 12 - actor.offsetHeight));
-      lift = height * 4 * progress * (1 - progress);
-      frame = 0;
-      if (jumpTime >= jumpDuration) {
-        jumpTime = null;
-        lift = 0;
-      }
-    } else {
-      const distance = targetX - x;
-      const step = speed * dt / 1000;
-      if (Math.abs(distance) > 0.001) {
-        stage.dataset.facing = distance < 0 ? 'left' : 'right';
-        x += Math.sign(distance) * Math.min(step, Math.abs(distance));
-        elapsed = (elapsed + dt) % (frameDuration * frameCount);
-        frame = Math.floor(elapsed / frameDuration);
-      }
-      if (Math.abs(targetX - x) <= 0.001) {
-        x = targetX;
-        frame = 0;
-        elapsed = 0;
-        if (pendingJump) {
-          pendingJump = false;
-          jumpTime = 0;
-        }
+  // The graph uses the actual ladder connections and the real vertical jump limit.
+  // A drop is only legal if the next surface really lies underneath the edge.
+  function edges(p) {
+    const out=[];
+    for(const l of ladders){
+      if(l.top===p||l.bottom===p){
+        const to=l.top===p?l.bottom:l.top;
+        if(on(p,l.x)&&on(to,l.x)&&safeX(l.x)===l.x)out.push({kind:'climb',from:p,to,x:l.x,ladder:l});
       }
     }
-    render();
-    if (jumpTime !== null || pendingJump || Math.abs(targetX - x) > 0.001) start();
-    else idle();
+    for(const to of platforms){
+      const rise=p.y-to.y;
+      if(rise<=EPS||rise>JUMP_HEIGHT-.1)continue;
+      const lo=Math.max(p.x,to.x,minX()),hi=Math.min(p.end,to.end,maxX());
+      if(hi-lo<.1)continue;
+      // Try overlap center and points near both edges; prefer clear landing.
+      for(const xx of [(lo+hi)/2,lo+(hi-lo)*.1,hi-(hi-lo)*.1]){
+        const landing=surfaceBelow(xx,p.y-JUMP_HEIGHT,p.id);
+        if(landing===to){out.push({kind:'jump',from:p,to,x:xx});break;}
+      }
+    }
+    for(const xx of [p.x-1,p.end+1]){
+      if(xx<minX()||xx>maxX())continue;
+      const to=surfaceBelow(xx,p.y+EPS,p.id);
+      if(to&&to.y>p.y+EPS)out.push({kind:'drop',from:p,to,x:xx});
+    }
+    return out;
   }
-  function onClick(event) {
-    if (event.button !== 0 || document.hidden) return;
-    resize();
-    const rect = stage.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    // Convert viewport coordinates to local stage pixels, including CSS scaling.
-    const localX = (event.clientX - rect.left) * stage.offsetWidth / rect.width - stage.clientLeft;
-    const localY = (event.clientY - rect.top) * stage.offsetHeight / rect.height - stage.clientTop;
-    targetX = clamp(localX - actor.offsetWidth / 2, 0, maxX);
-    // Compare with the standing character's head, not its mid-jump position.
-    const groundOffset = parseFloat(getComputedStyle(actor).bottom) || 0;
-    const standingTop = stage.clientHeight - groundOffset - actor.offsetHeight;
-    pendingJump = localY < standingTop;
-    // A new click replaces the destination. An ongoing jump lands first.
+  function route(from,to){
+    if(from===to)return [];
+    const queue=[{p:from,path:[]}],seen=new Set([from.id]);
+    while(queue.length){const n=queue.shift();for(const e of edges(n.p)){
+      if(seen.has(e.to.id))continue;
+      const path=[...n.path,e];if(e.to===to)return path;
+      seen.add(e.to.id);queue.push({p:e.to,path});
+    }}
+    return null;
+  }
+  function walk(xx){return {kind:'walk',x:safeX(xx)};}
+  function expand(path){return path.flatMap(e=> e.kind==='drop'?[walk(e.x)]:[walk(e.x),e]);}
+  function plan(click){
+    if(!support)return;
+    const {x:cx,y:cy}=click;
+    const l=ladders.find(q=>Math.abs(cx-q.x)<=q.width/2+4 && cy>=q.top.y-14 && cy<=q.bottom.y+4);
+    actions=[];active=null;mode='idle';animation=0;
+    if(l){
+      // Clicking an attached ladder always climbs to its opposite endpoint.
+      // From another surface, approach the appropriate endpoint before climbing.
+      const from=support===l.top?l.top:support===l.bottom?l.bottom:(y>=l.bottom.y-EPS?l.bottom:y<=l.top.y+EPS?l.top:cy<y?l.bottom:l.top);
+      const to=from===l.top?l.bottom:l.top;
+      const path=route(support,from);
+      if(path!==null&&on(from,l.x)&&on(to,l.x)&&safeX(l.x)===l.x){
+        actions=[...expand(path),walk(l.x),{kind:'climb',from,to,x:l.x,ladder:l}];
+      }
+    }else{
+      // A click on a platform or in the character-height band directly above it
+      // is a request to reach that platform. Otherwise keep the old click-to-jump.
+      const clicked=platforms.filter(p=>on(p,cx)&&cy>=p.y-ah-8&&cy<=p.y+5)
+        .sort((a,b)=>Math.abs(a.y-cy)-Math.abs(b.y-cy))[0];
+      const target=clicked||(on(support,cx)?support:ground());
+      const path=route(support,target);
+      if(path!==null){
+        actions=[...expand(path),walk(clamp(cx,Math.max(minX(),target.x),Math.min(maxX(),target.end)))];
+        if(!clicked&&cy<target.y-ah)actions.push({kind:'jump',x:safeX(cx)});
+      }else if(on(support,cx)){
+        actions=[walk(cx)];if(cy<y-ah)actions.push({kind:'jump',x:safeX(cx)});
+      }
+    }
     start();
   }
-  function reset() {
-    targetX = x;
-    pendingJump = false;
-    jumpTime = null;
-    lift = 0;
-    idle();
+  function nextAction(){
+    if(!actions.length){active=null;mode='idle';animation=0;return;}
+    active=actions.shift();animation=0;
+    if(active.kind==='walk'){mode='walk';return;}
+    if(active.kind==='climb'&&support===active.from){
+      mode='climb';x=active.x;support=null;vy=0;return;
+    }
+    if(active.kind==='jump'&&support){mode='air';support=null;vy=JUMP_V;return;}
+    // Never teleport if a queued transition becomes invalid.
+    actions=[];active=null;mode='idle';
   }
+  function landed(p){
+    const expected=active&&active.to;
+    support=p;y=p.y;vy=0;active=null;mode='idle';animation=0;
+    if(expected&&expected!==p)actions=[];
+    if(pending){const c=pending;pending=null;plan(c);}
+  }
+  function step(dt){
+    if(mode==='idle')nextAction();
+    if(mode==='walk'){
+      const dx=active.x-x;
+      if(Math.abs(dx)>EPS){facing=dx<0?'left':'right';x+=Math.sign(dx)*Math.min(Math.abs(dx),SPEED*dt);animation+=dt;}
+      if(support&&!on(support,x)){
+        // Step off the edge; no horizontal velocity is inherited while airborne.
+        support=null;vy=0;active=null;mode='air';
+      }else if(Math.abs(active.x-x)<=EPS){x=active.x;active=null;mode='idle';}
+    }else if(mode==='climb'){
+      const dest=active.to.y,dy=dest-y;
+      y+=Math.sign(dy)*Math.min(Math.abs(dy),CLIMB_SPEED*dt);animation+=dt;
+      if(Math.abs(dest-y)<=EPS)landed(active.to);
+    }else if(mode==='air'){
+      const prev=y;
+      y+=vy*dt+GRAVITY*dt*dt/2;vy+=GRAVITY*dt;
+      if(y<ah){y=ah;vy=Math.max(0,vy);}
+      if(vy>=0){
+        const hit=platforms.filter(p=>on(p,x)&&prev<=p.y+EPS&&y>=p.y-EPS).sort((a,b)=>a.y-b.y)[0];
+        if(hit)landed(hit);else if(y>=ground().y)landed(ground());
+      }
+    }
+  }
+  function start(){if(raf===null&&!document.hidden)raf=requestAnimationFrame(tick);}
+  function tick(now){
+    raf=null;if(document.hidden){last=null;return;}
+    const dt=last===null?0:Math.min(.1,Math.max(0,(now-last)/1000));last=now;accumulator+=dt;
+    while(accumulator>=1/120){step(1/120);accumulator-=1/120;}
+    render();
+    if(mode!=='idle'||actions.length)start();else{last=null;accumulator=0;animation=0;render();}
+  }
+  function onClick(event){
+    if(event.button!==0||document.hidden)return;
+    resize();if(!W||!H)return;
+    const r=stage.getBoundingClientRect();if(!r.width||!r.height)return;
+    const click={x:clamp((event.clientX-r.left)*stage.offsetWidth/r.width-stage.clientLeft,0,W),y:clamp((event.clientY-r.top)*stage.offsetHeight/r.height-stage.clientTop,0,H)};
+    if(mode==='climb'){
+      const l=active.ladder;
+      if(Math.abs(click.x-l.x)<=l.width/2+4&&click.y>=l.top.y-14&&click.y<=l.bottom.y+4){
+        const to=click.y<y-ah/2?l.top:l.bottom;
+        active={kind:'climb',from:to===l.top?l.bottom:l.top,to,x:l.x,ladder:l};actions=[];pending=null;
+      }else{pending=click;actions=[];}
+    }else if(mode==='air'){pending=click;actions=[];}
+    else plan(click);
+    start();
+  }
+  function pause(){if(raf!==null)cancelAnimationFrame(raf);raf=null;last=null;accumulator=0;}
+  function resume(){if(mode!=='idle'||actions.length)start();}
   resize();
-  if (typeof ResizeObserver === 'function') {
-    const observer = new ResizeObserver(resize);
-    observer.observe(stage);
-    observer.observe(actor);
-  }
-  stage.addEventListener('click', onClick);
-  window.addEventListener('resize', resize, { passive: true });
-  window.addEventListener('blur', reset);
-  window.addEventListener('pagehide', reset);
-  window.addEventListener('pageshow', resize);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
+  if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(resize);observer.observe(stage);observer.observe(actor);}
+  stage.addEventListener('click',onClick);
+  window.addEventListener('resize',resize,{passive:true});
+  window.addEventListener('pagehide',pause);window.addEventListener('pageshow',()=>{resize();resume();});
+  document.addEventListener('visibilitychange',()=>document.hidden?pause():resume());
 })();
 </script>
 </body></html>
