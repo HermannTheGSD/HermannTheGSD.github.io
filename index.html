@@ -166,6 +166,34 @@ main.site-frame > .site-content > #i463sm-2-2,
 .hgsd-breakout-hit { visibility: hidden !important; }
 ::highlight(hgsd-breakout-erased) { color: transparent; text-shadow: none; background-color: transparent; }
 .hgsd-breakout-page-char { display: inline !important; font: inherit; color: inherit; }
+/* The scoreboard overlays only the old game space; it never resizes the page. */
+#hgsd-breakout-leaderboard[hidden] { display: none !important; }
+#hgsd-breakout-leaderboard {
+  position: absolute; z-index: 4; left: 3%; right: 3%; top: 0;
+  height: 350px; box-sizing: border-box; padding: 9px 12px;
+  display: flex; flex-direction: column; gap: 5px; overflow: auto;
+  background: #080d08f7; border: 1px solid #54ac40; color: #a4ff83;
+  font: 14px/1.2 'Pixelify Sans', monospace; pointer-events: auto;
+}
+#hgsd-breakout-leaderboard h3 { margin: 0; color: #c17ceb; font: bold 19px/1.2 'Pixelify Sans', monospace; text-align: center; }
+#hgsd-breakout-leaderboard p { margin: 0; font: inherit; color: inherit; }
+#hgsd-breakout-leaderboard form { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 0; }
+#hgsd-breakout-leaderboard label { flex-basis: 100%; }
+#hgsd-breakout-leaderboard input { flex: 1; min-width: 90px; width: 0; box-sizing: border-box; color: #fff; background: #101b0d; border: 1px solid #4d9d38; padding: 5px; font: inherit; }
+#hgsd-breakout-leaderboard button { color: #a4ff83; background: #101b0d; border: 1px solid #4d9d38; padding: 4px 7px; cursor: pointer; font: inherit; }
+#hgsd-breakout-leaderboard button:disabled { opacity: .5; cursor: default; }
+#hgsd-breakout-leaderboard :is(button,input):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#hgsd-breakout-leaderboard .hgsd-rank-list { overflow: auto; min-height: 45px; flex: 1 1 90px; border-top: 1px solid #284328; }
+#hgsd-breakout-leaderboard table { width: 100%; border-collapse: collapse; table-layout: fixed; font: inherit; color: #a4ff83; }
+#hgsd-breakout-leaderboard th, #hgsd-breakout-leaderboard td { padding: 3px 4px; text-align: left; overflow-wrap: anywhere; }
+#hgsd-breakout-leaderboard th:first-child { width: 36px; }
+#hgsd-breakout-leaderboard th:last-child { width: 55px; }
+#hgsd-breakout-leaderboard td:last-child, #hgsd-breakout-leaderboard th:last-child { text-align: right; }
+#hgsd-breakout-leaderboard tbody tr { color: #a4ff83; border-top: 1px solid #20341d; }
+#hgsd-breakout-leaderboard tbody tr.hgsd-rank-first { color: #fff800; font-weight: bold; }
+#hgsd-breakout-leaderboard .hgsd-rank-note { font-size: 11px; color: #c3c3c3; }
+#hgsd-breakout-leaderboard .hgsd-rank-heading { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+@media (max-width: 480px) { #hgsd-breakout-leaderboard { left: 0; right: 0; padding: 6px; font-size: 12px; } }
 </style>
 </head>
 <body class="hgsd-sidebar-page hgsd-sidebar-framed">
@@ -233,6 +261,104 @@ main.site-frame > .site-content > #i463sm-2-2,
   const status = layer.querySelector('#hgsd-breakout-status');
   const again = layer.querySelector('#hgsd-breakout-again');
   const stop = layer.querySelector('#hgsd-breakout-stop');
+  // Set this to the HTTPS URL printed by `npx wrangler deploy` (no trailing slash).
+  const LEADERBOARD_API = 'https://hgsd-breakout-scores.hermanngsdsoftware.workers.dev';
+  const apiConfigured = /^https:\/\/[^/]+(?:\/[^?#]*)?$/i.test(LEADERBOARD_API);
+  const rank = document.createElement('section');
+  rank.id = 'hgsd-breakout-leaderboard'; rank.hidden = true;
+  rank.setAttribute('aria-labelledby','hgsd-rank-title');
+  rank.innerHTML = `<div class="hgsd-rank-heading"><h3 id="hgsd-rank-title">WORLD HIGH SCORES</h3><button type="button" id="hgsd-rank-refresh">Refresh</button></div>
+    <form id="hgsd-rank-form"><label for="hgsd-rank-name">Enter your nickname</label><input id="hgsd-rank-name" name="nickname" type="text" maxlength="48" required autocomplete="off" placeholder="Nickname" /><button id="hgsd-rank-submit" type="submit" disabled>Submit</button></form>
+    <p class="hgsd-rank-note">Your nickname and score will be public. Do not enter personal information.</p>
+    <p id="hgsd-rank-final"></p><p id="hgsd-rank-message" role="status"></p><p id="hgsd-rank-load" role="status"></p>
+    <div class="hgsd-rank-list" tabindex="0" aria-label="Worldwide scores"><table aria-label="Worldwide scores"><thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Score</th></tr></thead><tbody id="hgsd-rank-rows"></tbody></table></div><div class="hgsd-rank-heading"><button type="button" id="hgsd-rank-prev" disabled>Previous</button><button type="button" id="hgsd-rank-next" disabled>Next</button></div>`;
+  layer.append(rank);
+  const rankForm = rank.querySelector('form'), rankName = rank.querySelector('input');
+  const rankSubmit = rank.querySelector('#hgsd-rank-submit'), rankMessage = rank.querySelector('#hgsd-rank-message');
+  const rankLoad = rank.querySelector('#hgsd-rank-load'), rankRows = rank.querySelector('tbody');
+  const rankRefresh = rank.querySelector('#hgsd-rank-refresh');
+  const rankFinal=rank.querySelector('#hgsd-rank-final'), rankPrev=rank.querySelector('#hgsd-rank-prev'), rankNext=rank.querySelector('#hgsd-rank-next');
+  let round = null, loadSequence = 0, rankPage = 0, rankHasMore = false;
+  async function rankRequest(path, body) {
+    if (!apiConfigured) throw new Error('Online scores are not configured yet.');
+    const controller = new AbortController();
+    const timeout = setTimeout(()=>controller.abort(), 12000);
+    try {
+      const opts = {cache:'no-store', credentials:'omit', signal:controller.signal};
+      if (body !== undefined) Object.assign(opts,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const res = await fetch(LEADERBOARD_API.replace(/\/$/,'')+path,opts);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Score service unavailable.');
+      return data;
+    } catch (e) {
+      if (e.name === 'AbortError' || e instanceof TypeError) throw new Error('Connection failed. Please try again.');
+      throw e;
+    } finally { clearTimeout(timeout); }
+  }
+  function updateSubmit() {
+    rankSubmit.disabled = !round || !round.token || round.saving || round.saved || state !== 'finished' || !round.eligible;
+    rankName.disabled = !!(round?.saving || round?.saved);
+  }
+  function newRankRound() {
+    const current = {token:null, error:null, eligible:false, score:0, saving:false, saved:false};
+    round = current; rankName.value = ''; rankMessage.textContent = ''; updateSubmit();
+    if (!apiConfigured) { current.error='Online scores are not configured yet.'; return; }
+    rankRequest('/round',{}).then(data=>{
+      if (typeof data.token !== 'string' || !data.token) throw new Error('Invalid score session.');
+      current.token=data.token;
+      if (round===current && state==='finished') { rankMessage.textContent=''; updateSubmit(); }
+    }).catch(e=>{
+      current.error=e.message;
+      if(round===current && state==='finished') { rankMessage.textContent=current.error+' Start a new game to submit a score.'; updateSubmit(); }
+    });
+  }
+  async function loadRanks(page = rankPage) {
+    const seq = ++loadSequence;
+    rankPrev.disabled = rankNext.disabled = true;
+    rankLoad.textContent = 'Loading worldwide scores…'; rankRefresh.disabled = true;
+    try {
+      const data = await rankRequest('/scores?page='+page);
+      if(seq !== loadSequence || rank.hidden) return;
+      if(!Array.isArray(data.scores)) throw new Error('Invalid leaderboard response.');
+      const rows = document.createDocumentFragment();
+      data.scores.slice(0,50).forEach((item,i)=>{
+        const tr = document.createElement('tr');
+        const position=page*50+i+1;
+        if(position===1)tr.classList.add('hgsd-rank-first');
+        for (const value of [position, item.nickname, item.score]) {
+          const td=document.createElement('td'); td.textContent=String(value); tr.append(td);
+        }
+        rows.append(tr);
+      });
+      rankRows.replaceChildren(rows);
+      rankPage=page; rankHasMore=data.hasMore===true;
+      rankLoad.textContent = data.scores.length ? `Worldwide rankings · Page ${page+1}` : 'No scores yet. Be the first!';
+    } catch(e) { if(seq===loadSequence && !rank.hidden) rankLoad.textContent=e.message; }
+    finally { if(seq===loadSequence) {rankRefresh.disabled=false;rankPrev.disabled=rankPage===0;rankNext.disabled=!rankHasMore;} }
+  }
+  function showRanks(message) {
+    rank.hidden=false; rankRows.replaceChildren(); rank.scrollTop=0; rankPage=0; rankHasMore=false;
+    rankFinal.textContent=`${message} · Your score: ${score}`;
+    if(round) {round.score=score; round.eligible=message==='Game over'||message==='You win!';}
+    rankMessage.textContent=round?.error ? round.error : round?.token ? '' : 'Connecting to the score service…';
+    updateSubmit(); loadRanks();
+  }
+  rankRefresh.addEventListener('click',()=>loadRanks());
+  rankPrev.addEventListener('click',()=>loadRanks(Math.max(0,rankPage-1)));
+  rankNext.addEventListener('click',()=>loadRanks(rankPage+1));
+  rankForm.addEventListener('submit',async e=>{
+    e.preventDefault(); const current=round;
+    if(!current || rankSubmit.disabled) return;
+    const nickname=rankName.value.trim().normalize('NFC');
+    if(!nickname || Array.from(nickname).length>24 || /[\p{Cc}\p{Cf}]/u.test(nickname)) { rankMessage.textContent='Use a nickname of 1–24 visible characters.'; return; }
+    current.saving=true; updateSubmit(); rankMessage.textContent='Submitting…';
+    try {
+      await rankRequest('/scores',{token:current.token,nickname,score:current.score});
+      current.saved=true;
+      if(round===current && state==='finished') {rankMessage.textContent='Score saved publicly!'; loadRanks(0);}
+    } catch(e) {if(round===current && state==='finished') rankMessage.textContent=e.message;}
+    finally {current.saving=false; if(round===current) updateSubmit();}
+  });
   const R = 7, PH = 12, STEP = 1 / 120, EPS = 1e-7;
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   let W = 0, H = 0, floor = 0, py = 0, pw = 100, px = 0;
@@ -307,6 +433,7 @@ main.site-frame > .site-content > #i463sm-2-2,
     if (W < 2*R+2 || H < 80) return false;
     spaceTop = s.top-top;
     field.style.top = `${spaceTop+16}px`;
+    rank.style.top = `${spaceTop+5}px`;
     pw = Math.min(W-4, clamp(W*.19, 62, 132));
     // Bottom of the old space and paddle position remain the same.
     py = H-40;
@@ -354,6 +481,7 @@ main.site-frame > .site-content > #i463sm-2-2,
   function setState(next) {
     hud.style.bottom = '';
     state = next; layer.dataset.state = next;
+    if(next !== 'finished') { rank.hidden=true; ++loadSequence; }
     ball.hidden = next === 'finished';
     ball.tabIndex = next === 'ready' ? 0 : -1;
     hud.hidden = next === 'ready'; again.hidden = next === 'playing';
@@ -362,9 +490,9 @@ main.site-frame > .site-content > #i463sm-2-2,
   function report(message = '') { status.textContent = `${message ? message+' · ' : ''}Score: ${score}`; }
   function cancelLoop() { if (raf) cancelAnimationFrame(raf); raf=0; last=null; lag=0; }
   function finish(message) {
-    cancelLoop(); setState('finished'); restore(); report(message); measure();
+    cancelLoop(); setState('finished'); restore(); report(message); measure(); showRanks(message);
   }
-  function reset() { cancelLoop(); setState('ready'); restore(); score=0; measure(); }
+  function reset() { round=null; cancelLoop(); setState('ready'); restore(); score=0; measure(); }
   function start() {
     if (state === 'playing' || document.hidden || !measure()) return;
     restore(); score=0; report();
@@ -376,7 +504,7 @@ main.site-frame > .site-content > #i463sm-2-2,
     speed=clamp(Math.max(W*.42,H*.34), 285, 570);
     const angle=(Math.random()<.5?-1:1)*.34;
     vx=Math.sin(angle)*speed; vy=-Math.cos(angle)*speed;
-    render(); queue();
+    newRankRound(); render(); queue();
   }
   // Swept circle vs rectangle: test the four faces and the four rounded corners.
   // Return first approaching contact in seconds; no tunnelling through small letters.
