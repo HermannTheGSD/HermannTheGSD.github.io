@@ -85,7 +85,7 @@
 <link rel="stylesheet" href="/css/sidebar-navigation.css">
 <script defer="" src="/js/visitor-info.js"></script>
 
-<!-- Homepage breakout: the existing content is the target field. -->
+<!-- Homepage breakout: confined to the original 400px space. -->
 <style id="hgsd-breakout-style">
 /* Preserve the space occupied by the former platform game, without its frame. */
 main.site-frame > .site-content > #i463sm-2-2,
@@ -102,9 +102,8 @@ main.site-frame > .site-content > #i463sm-2-2,
   display: block; box-sizing: border-box; width: 100%; height: 400px;
   min-height: 400px; max-height: 400px; flex-shrink: 0;
   margin: 0; padding: 0; border: 0; background: transparent;
+  position: relative; overflow: hidden; isolation: isolate;
 }
-#hgsd-breakout-footer { display: block; height: 54px; flex: 0 0 54px; pointer-events: none; }
-.hgsd-breakout-host { position: relative; }
 #hgsd-breakout-layer {
   position: absolute; inset: 0; z-index: 20; pointer-events: none;
   overflow: hidden; box-sizing: border-box; margin: 0; padding: 0;
@@ -127,6 +126,7 @@ main.site-frame > .site-content > #i463sm-2-2,
 }
 #hgsd-breakout-ball:focus-visible, #hgsd-breakout-hud button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 #hgsd-breakout-layer[data-state="playing"] #hgsd-breakout-ball { pointer-events: none; cursor: inherit; }
+#hgsd-breakout-ball[hidden], #hgsd-breakout-hud button[hidden] { display: none !important; }
 #hgsd-breakout-hud {
   position: absolute; left: 0; right: 0; bottom: 4px; display: flex; flex-wrap: wrap;
   justify-content: center; align-items: center; gap: 5px 12px; padding: 0 5px;
@@ -138,7 +138,31 @@ main.site-frame > .site-content > #i463sm-2-2,
   margin: 0; padding: 3px 7px; cursor: pointer; pointer-events: auto;
 }
 #hgsd-breakout-hud button:hover { color: white; border-color: #b6ff9a; }
-.hgsd-breakout-text, .hgsd-breakout-letter { display: inline !important; font: inherit; color: inherit; white-space: inherit; }
+#hgsd-breakout-targets {
+  position: absolute; top: 16px; left: 5%; right: 5%; display: grid;
+  gap: 7px; pointer-events: none; z-index: 1;
+}
+#hgsd-breakout-targets:empty { display: none; }
+.hgsd-breakout-letters { display: flex; justify-content: center; flex-wrap: wrap; gap: 2px; }
+.hgsd-breakout-letter {
+  display: inline-block; font: bold clamp(14px, 2.5vw, 22px) 'Pixelify Sans', monospace;
+  line-height: 1.15; color: #a4ff83; padding: 2px; text-align: center;
+}
+.hgsd-breakout-bricks { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; }
+.hgsd-breakout-brick {
+  display: block; height: 17px; box-sizing: border-box; border: 1px solid #6be64b;
+  background: linear-gradient(#73c55c 0 22%, #34782b 22% 78%, #173b13 78%);
+}
+.hgsd-breakout-brick:nth-child(16n + 9), .hgsd-breakout-brick:nth-child(16n + 10),
+.hgsd-breakout-brick:nth-child(16n + 11), .hgsd-breakout-brick:nth-child(16n + 12),
+.hgsd-breakout-brick:nth-child(16n + 13), .hgsd-breakout-brick:nth-child(16n + 14),
+.hgsd-breakout-brick:nth-child(16n + 15), .hgsd-breakout-brick:nth-child(16n + 16) {
+  border-color: #b477ef; background: linear-gradient(#c17ceb 0 22%, #723b9a 22% 78%, #36204f 78%);
+}
+@media (max-width: 480px) {
+  #hgsd-breakout-hud { gap: 3px 6px; font-size: 12px; }
+  #hgsd-breakout-hud button { padding: 2px 4px; }
+}
 .hgsd-breakout-hit { visibility: hidden !important; }
 </style>
 </head>
@@ -177,11 +201,10 @@ main.site-frame > .site-content > #i463sm-2-2,
 <div class="site-content">
 <h1 class="hgsd-page-title" id="iovvb5-2-2">Welcome to HermannGSDsoftware</h1>
 <div class="silex-default-text_projects" id="ikroti-2-2" style="color: rgb(255, 248, 0);">Free software, games and creative experiments. Explore my <a href="/projects/">Windows software projects</a> and <a href="/projects/">free online tools</a> for photo editing, animated GIFs, photo restoration, music production and PC cleanup.</div>
-<div class="silex-default-container" id="i463sm-2-2"><h2 class="silex-default-text_projects hgsd-semantic-heading" id="iv9xmt-2-2"><b id="i0ug8u-2-2">.:: WHAT YOU WILL FIND HERE</b></h2><div class="silex-default-container Cards_container" id="iz9maq-2-2"><div class="silex-default-container" id="ihw6ovd-2"><div id="hgsd-breakout-space" aria-hidden="true"></div></div></div></div>
+<div class="silex-default-container" id="i463sm-2-2"><h2 class="silex-default-text_projects hgsd-semantic-heading" id="iv9xmt-2-2"><b id="i0ug8u-2-2">.:: WHAT YOU WILL FIND HERE</b></h2><div class="silex-default-container Cards_container" id="iz9maq-2-2"><div class="silex-default-container" id="ihw6ovd-2"><div id="hgsd-breakout-space" role="region" aria-label="Breakout mini-game"></div></div></div></div>
 <a class="silex-default-container" href="/littleshepcleaner/" id="daily-project-image"><div class="silex-default-text" id="irxhfi">Check out some of my projects! Like this one:</div><img alt="LittleShepCleaner" decoding="async" id="daily-project-images" width="200" height="200" src="/assets/AppIco.png"></a>
 <div class="silex-default-container" id="iilus2">
 <a class="silex-default-text" href="/blog/" id="if1bl5">Check what's going on!</a><a class="support-link" href="https://ko-fi.com/hermannthegermanshepherd">Support me</a></div>
-<div id="hgsd-breakout-footer" aria-hidden="true"></div>
 </div>
 </main>
 
@@ -192,14 +215,12 @@ main.site-frame > .site-content > #i463sm-2-2,
 (() => {
   'use strict';
   const space = document.getElementById('hgsd-breakout-space');
-  const frame = space?.closest('main.site-frame');
-  const content = frame?.querySelector('.site-content');
-  if (!space || !frame || !content) return;
-  if (getComputedStyle(frame).position === 'static') frame.classList.add('hgsd-breakout-host');
+  if (!space) return;
   const layer = document.createElement('div');
   layer.id = 'hgsd-breakout-layer'; layer.dataset.state = 'ready';
-  layer.innerHTML = '<div id="hgsd-breakout-paddle" aria-hidden="true"></div><button id="hgsd-breakout-ball" type="button" title="Click to play" aria-label="Start homepage breakout"></button><div id="hgsd-breakout-hud" hidden><span role="status" id="hgsd-breakout-status"></span><button type="button" id="hgsd-breakout-again">Play again</button><button type="button" id="hgsd-breakout-stop">Restore page (Esc)</button></div>';
-  frame.append(layer);
+  layer.innerHTML = '<div id="hgsd-breakout-targets" aria-hidden="true"></div><div id="hgsd-breakout-paddle" aria-hidden="true"></div><button id="hgsd-breakout-ball" type="button" title="Click to play" aria-label="Start breakout"></button><div id="hgsd-breakout-hud" hidden><span role="status" id="hgsd-breakout-status"></span><button type="button" id="hgsd-breakout-again">Play again</button><button type="button" id="hgsd-breakout-stop">Exit (Esc)</button></div>';
+  space.append(layer);
+  const field = layer.querySelector('#hgsd-breakout-targets');
   const paddle = layer.querySelector('#hgsd-breakout-paddle');
   const ball = layer.querySelector('#hgsd-breakout-ball');
   const hud = layer.querySelector('#hgsd-breakout-hud');
@@ -208,19 +229,10 @@ main.site-frame > .site-content > #i463sm-2-2,
   const stop = layer.querySelector('#hgsd-breakout-stop');
   const R = 7, PH = 12, STEP = 1 / 120, EPS = 1e-7;
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
-  let W = 0, H = 0, floor = 0, idleY = 0, py = 0, pw = 100, px = 0;
+  let W = 0, H = 0, floor = 0, py = 0, pw = 100, px = 0;
   let x = 0, y = 0, vx = 0, vy = 0, speed = 0, score = 0;
   let state = 'ready', raf = 0, last = null, lag = 0, dirty = true;
-  let targets = [], rects = [], wrappers = [], hitElements = new Set();
-  let registered = new WeakSet();
-  const classless = new WeakSet();
-  const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined, {granularity: 'grapheme'}) : null;
-  const chars = s => segmenter ? Array.from(segmenter.segment(s), part => part.segment) : Array.from(s);
-  function localRect(r) {
-    const o = layer.getBoundingClientRect();
-    const sx = W / (o.width || W || 1), sy = H / (o.height || H || 1);
-    return {l:(r.left-o.left)*sx, t:(r.top-o.top)*sy, r:(r.right-o.left)*sx, b:(r.bottom-o.top)*sy};
-  }
+  let targets = [], rects = [], hitElements = new Set();
   function render() {
     paddle.style.width = `${pw}px`;
     paddle.style.transform = `translate(${px-pw/2}px,${py}px)`;
@@ -230,63 +242,37 @@ main.site-frame > .site-content > #i463sm-2-2,
     const oldW = W, oldH = H;
     W = layer.clientWidth; H = layer.clientHeight;
     if (W < 2*R+2 || H < 80) return false;
-    const a = localRect(space.getBoundingClientRect());
-    const footer = content.querySelector('#hgsd-breakout-footer');
-    const f = footer ? localRect(footer.getBoundingClientRect()) : null;
     pw = Math.min(W-4, clamp(W*.19, 62, 132));
-    // During play the paddle sits below ALL page targets, including the project image.
-    floor = clamp(f ? f.t+26 : H-28, 45, H-26);
-    // Keep the score/buttons below the loss line, even with site padding.
-    floor = Math.min(floor, H-26);
-    idleY = clamp(a.b-40, a.t+24, H-PH-2);
+    // Same geometry in every state; only the original blank space is playable.
+    py = H-40;
+    // The bottom of the paddle is the loss boundary, not the bottom of the space.
+    floor = py + PH;
     px = clamp(oldW ? px*W/oldW : W/2, pw/2, W-pw/2);
     if (state === 'playing') {
       if (oldW && oldW !== W) x = clamp(x*W/oldW,R,W-R);
-      if (oldH && oldH !== H) y = clamp(y*H/oldH,R,floor-R);
-      py = floor-PH-10;
-    } else { py = idleY; x = px; y = py-R-2; }
+      if (oldH && oldH !== H) y = clamp(y*H/oldH,R,floor+R);
+    } else { x = px; y = py-R-2; }
     dirty = true; render(); return true;
   }
-  function visible(el) {
-    if (!el.isConnected || el.closest('[hidden], script, style, noscript, template, #hgsd-breakout-space, #hgsd-breakout-footer, #hgsd-breakout-layer')) return false;
-    for (let p = el; p && p !== frame; p = p.parentElement) {
-      const s = getComputedStyle(p);
-      if (s.display === 'none' || s.visibility !== 'visible' || Number(s.opacity) === 0) return false;
-    }
-    return true;
-  }
-  function addTarget(el) { if (!registered.has(el)) { registered.add(el); targets.push(el); } }
   function collect() {
-    // Wrap only during play; keep original text nodes for exact restoration.
-    const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
-    const nodes = [];
-    while (walker.nextNode()) {
-      const n = walker.currentNode, p = n.parentElement;
-      if (n.data.trim() && p && !p.closest('.hgsd-breakout-text, svg, canvas, textarea, select, option') && visible(p)) nodes.push(n);
+    const letters = document.createElement('div'); letters.className='hgsd-breakout-letters';
+    for (const c of 'HermannGSDsoftware') {
+      const el=document.createElement('span'); el.className='hgsd-breakout-letter';
+      el.textContent=c; letters.append(el); targets.push(el);
     }
-    for (const n of nodes) {
-      if (!n.parentNode) continue;
-      const wrap = document.createElement('span'); wrap.className = 'hgsd-breakout-text';
-      const frag = document.createDocumentFragment();
-      for (const c of chars(n.data)) {
-        if (/^\s+$/u.test(c)) { frag.append(document.createTextNode(c)); continue; }
-        const el = document.createElement('span'); el.className = 'hgsd-breakout-letter'; el.textContent = c;
-        frag.append(el); addTarget(el);
-      }
-      wrap.append(frag); n.replaceWith(wrap); wrappers.push({wrap, original:n});
+    const bricks=document.createElement('div'); bricks.className='hgsd-breakout-bricks';
+    for(let i=0;i<32;i++){
+      const el=document.createElement('span'); el.className='hgsd-breakout-brick';
+      bricks.append(el); targets.push(el);
     }
-    for (const el of content.querySelectorAll('img, svg, canvas, video, iframe, object, embed, input, hr')) {
-      if (!el.parentElement?.closest('svg, object') && visible(el)) addTarget(el);
-    }
-    targets = targets.filter(el => el.isConnected);
-    dirty = true;
+    field.append(letters,bricks); dirty=true;
   }
   function updateRects() {
     const result = [];
     // Batch geometry reads; no layout reads are performed inside the physics loop.
     const o = layer.getBoundingClientRect(), sx = W/(o.width||1), sy = H/(o.height||1);
     for (const el of targets) {
-      if (!el.isConnected || hitElements.has(el) || !visible(el)) continue;
+      if (!el.isConnected || hitElements.has(el)) continue;
       for (const r of el.getClientRects()) {
         const l = Math.max(0,(r.left-o.left)*sx), t = Math.max(0,(r.top-o.top)*sy);
         const right = Math.min(W,(r.right-o.left)*sx), b = Math.min(floor,(r.bottom-o.top)*sy);
@@ -296,29 +282,15 @@ main.site-frame > .site-content > #i463sm-2-2,
     rects = result; dirty = false;
   }
   function restore() {
-    for (const {wrap, original} of wrappers) {
-      if (wrap.parentNode) {
-        // If another site script changed the content during play, preserve that change.
-        if (wrap.textContent !== original.data) original.data = wrap.textContent;
-        wrap.replaceWith(original);
-      }
-    }
-    for (const el of hitElements) {
-      el.classList.remove('hgsd-breakout-hit');
-      if(classless.has(el) && !el.getAttribute('class')) el.removeAttribute('class');
-      classless.delete(el);
-    }
-    wrappers = []; hitElements.clear(); targets = []; rects = []; dirty = true;
-    // WeakSet cannot be cleared; restored elements must be eligible next round.
-    registryReset();
+    field.replaceChildren(); hitElements.clear(); targets=[]; rects=[]; dirty=true;
   }
-  function registryReset() { registered = new WeakSet(); }
   function setState(next) {
     hud.style.bottom = '';
     state = next; layer.dataset.state = next;
-    ball.tabIndex = next === 'playing' ? -1 : 0;
+    ball.hidden = next === 'finished';
+    ball.tabIndex = next === 'ready' ? 0 : -1;
     hud.hidden = next === 'ready'; again.hidden = next === 'playing';
-    stop.textContent = next === 'playing' ? 'Restore page (Esc)' : 'Close';
+    stop.textContent = next === 'playing' ? 'Exit (Esc)' : 'Close';
   }
   function report(message = '') { status.textContent = `${message ? message+' · ' : ''}Score: ${score}`; }
   function cancelLoop() { if (raf) cancelAnimationFrame(raf); raf=0; last=null; lag=0; }
@@ -329,7 +301,7 @@ main.site-frame > .site-content > #i463sm-2-2,
   function start() {
     if (state === 'playing' || document.hidden || !measure()) return;
     restore(); score=0; report();
-    // Launch from the blank space; then move the paddle under the entire frame.
+    // Launch without changing the paddle or playfield geometry.
     const launchX=x, launchY=y;
     setState('playing'); ball.blur(); collect(); measure(); updateRects();
     if (!rects.length) { finish('No targets'); return; }
@@ -376,7 +348,6 @@ main.site-frame > .site-content > #i463sm-2-2,
   }
   function hit(el) {
     if (hitElements.has(el)) return;
-    if(!el.hasAttribute('class')) classless.add(el);
     hitElements.add(el); el.classList.add('hgsd-breakout-hit'); score++;
     report(); speed=Math.min(760,speed+Math.max(.25,speed*.0015));
   }
@@ -393,8 +364,11 @@ main.site-frame > .site-content > #i463sm-2-2,
       if(vx>0) consider((W-R-x)/vx,-1,0,'wall');
       if(vy<0) consider((R-y)/vy,0,1,'wall');
       if(vy>0) {
+        // A ball that has passed entirely below the paddle cannot be rescued.
+        if(y-R>=floor-EPS){finish('Game over');return;}
         const p=sweep({l:px-pw/2,r:px+pw/2,t:py,b:py+PH},remaining);
         if(p && p.ny<-.01) consider(p.time,p.nx,p.ny,'paddle');
+        // End as soon as the top of the ball crosses the paddle's lower edge.
         consider((floor+R-y)/vy,0,0,'loss');
       }
       const l=Math.min(x,x+vx*remaining)-R, r=Math.max(x,x+vx*remaining)+R;
@@ -422,26 +396,6 @@ main.site-frame > .site-content > #i463sm-2-2,
       remaining=Math.max(0,remaining-1e-6);
     }
   }
-  function followBall() {
-    // A tall homepage may exceed the viewport. Keep the ball visible while playing.
-    const o=layer.getBoundingClientRect(), cy=o.top+y*o.height/(H||1);
-    let scroller=null;
-    for(let p=frame.parentElement;p&&p!==document.body&&p!==document.documentElement;p=p.parentElement){
-      if(/auto|scroll/.test(getComputedStyle(p).overflowY)&&p.scrollHeight>p.clientHeight+1){scroller=p;break;}
-    }
-    const box=scroller?scroller.getBoundingClientRect():{top:0,bottom:window.innerHeight};
-    const top=Math.max(0,box.top),bottom=Math.min(window.innerHeight,box.bottom),margin=Math.min(100,(bottom-top)*.22);
-    if(bottom-top<50)return;
-    const delta=cy<top+margin?cy-(top+margin):cy>bottom-margin?cy-(bottom-margin):0;
-    if(Math.abs(delta)>1){const amount=clamp(delta,-45,45);if(scroller)scroller.scrollTop+=amount;else window.scrollBy({top:amount,behavior:'instant'});}
-    // Keep score and the restore control reachable even when the footer is off-screen.
-    const current=layer.getBoundingClientRect();
-    const scale=H/(current.height||1);
-    let offset=Math.max(4,Math.min(H-35,(current.bottom-bottom)*scale+5));
-    const hh=hud.offsetHeight;
-    if(H-offset>py-5 && H-offset-hh<py+PH+5) offset=Math.max(offset,H-py+6);
-    hud.style.bottom=`${offset}px`;
-  }
   function queue(){if(!raf&&state==='playing'&&!document.hidden)raf=requestAnimationFrame(tick);}
   function tick(now){
     raf=0;if(state!=='playing'||document.hidden)return;
@@ -449,10 +403,10 @@ main.site-frame > .site-content > #i463sm-2-2,
     if(!rects.some(q=>!hitElements.has(q.el)&&q.el.isConnected)){finish('You win!');return;}
     lag+=last===null?0:clamp((now-last)/1000,0,.05);last=now;
     while(lag>=STEP&&state==='playing'){lag-=STEP;step(STEP);}
-    if(state==='playing'){render();followBall();queue();}
+    if(state==='playing'){render();queue();}
   }
   function pointer(e){
-    if(!W||e.isPrimary===false)return;
+    if(!W||e.isPrimary===false||state==='finished')return;
     const o=layer.getBoundingClientRect();if(!o.width)return;
     if(state!=='playing'){
       const s=space.getBoundingClientRect();
@@ -460,29 +414,19 @@ main.site-frame > .site-content > #i463sm-2-2,
       // Do not move the ball out from under a pointer trying to click it.
       if(e.target===ball)return;
     }
+    if(state==='playing' && (e.clientY<o.top || e.clientY>o.bottom)) return;
     px=clamp((e.clientX-o.left)*W/o.width,pw/2,W-pw/2);
     if(state!=='playing'){x=px;y=py-R-2;}render();
   }
-  const observer=new MutationObserver(records=>{
-    if(state!=='playing')return;
-    // Ignore our own span replacement and hit class changes. Featured-project.js may
-    // replace text or the image while a round is running; include new visible targets.
-    if(records.some(r=>r.type==='childList'&&Array.from(r.addedNodes).some(n=>!(n.nodeType===1&&n.classList.contains('hgsd-breakout-text')))||r.type==='characterData'||r.type==='attributes'&&r.attributeName!=='class')) collect();
-    dirty=true;
-  });
-  observer.observe(content,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['src','hidden','style']});
   if(typeof ResizeObserver==='function'){
-    const ro=new ResizeObserver(()=>measure());ro.observe(frame);ro.observe(content);ro.observe(space);
+    const ro=new ResizeObserver(()=>measure());ro.observe(space);
   }
-  content.addEventListener('load',()=>{if(state==='playing')dirty=true;measure();},true);
   window.addEventListener('resize',measure,{passive:true});
   if(document.fonts){document.fonts.ready.then(measure);document.fonts.addEventListener?.('loadingdone',measure);}
   window.addEventListener('pointermove',pointer,{passive:true});
   layer.addEventListener('pointerdown',e=>{if(state==='playing'&&e.pointerType==='touch')pointer(e);},{passive:true});
   ball.addEventListener('click',start);again.addEventListener('click',start);stop.addEventListener('click',reset);
   window.addEventListener('keydown',e=>{if(e.key==='Escape'&&state!=='ready'){e.preventDefault();reset();}});
-  // Keep the normal navigation intact when idle; never activate underlying links in play.
-  frame.addEventListener('click',e=>{if(state==='playing'&&!layer.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();}},true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelLoop();else{measure();queue();}});
   window.addEventListener('pagehide',cancelLoop);
   window.addEventListener('pageshow',()=>{measure();queue();});
