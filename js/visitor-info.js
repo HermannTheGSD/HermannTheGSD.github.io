@@ -36,7 +36,7 @@
   let shown = false;
   function show(data) {
     put("ip", data.ip); put("country", data.country); put("continent", data.continent);
-    put("status", "Approximate IP-based location; VPNs may change it.");
+    put("status", "");
     lookup.textContent = "Hide IP & location";
     shown = true;
   }
