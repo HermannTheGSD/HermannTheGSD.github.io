@@ -1,5 +1,5 @@
-/* Shared browser-history controls. Original 768 x 512 sprite, 3 columns x 2 rows.
-   Each button displays one 256 x 256 cell; no separate hover image requests. */
+/* Shared browser-history controls. 600 x 400 sprite, 3 columns x 2 rows.
+   Each button displays one 200 x 200 cell; no separate hover image requests. */
 .hgsd-brand-navigation {
   display: flex;
   flex-direction: column;
@@ -34,7 +34,7 @@
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  background: transparent url("../assets/arrows-sprite.webp") no-repeat;
+  background: transparent url("../assets/arrows-sprite.webp?v=20261219") no-repeat;
   background-size: 300% 200%;
   background-position: 0 var(--hgsd-arrow-row);
   cursor: pointer;

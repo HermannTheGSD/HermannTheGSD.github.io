@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Free Online Music Studio &amp; MIDI Sequencer | ShepWaves</title>
+<title>Free Online DAW &amp; Music Maker | ShepWaves</title>
 <link rel="canonical" href="https://hermannthegsd.github.io/music-studio/">
 <meta name="description" content="Make music online with ShepWaves: a free browser DAW with piano roll, MIDI import, synthesizers, samples, effects mixer and WAV or MP3 export.">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HermannGSDsoftware">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Free Online Music Studio &amp; MIDI Sequencer | ShepWaves">
+<meta property="og:title" content="Free Online DAW &amp; Music Maker | ShepWaves">
 <meta property="og:description" content="Make music online with ShepWaves: a free browser DAW with piano roll, MIDI import, synthesizers, samples, effects mixer and WAV or MP3 export.">
 <meta property="og:url" content="https://hermannthegsd.github.io/music-studio/">
 <meta property="og:image" content="https://hermannthegsd.github.io/music-studio/shepwave_icon.webp">
@@ -21,7 +21,7 @@
 <meta property="og:image:type" content="image/webp">
 <meta property="og:image:alt" content="ShepWaves online logo">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Free Online Music Studio &amp; MIDI Sequencer | ShepWaves">
+<meta name="twitter:title" content="Free Online DAW &amp; Music Maker | ShepWaves">
 <meta name="twitter:description" content="Make music online with ShepWaves: a free browser DAW with piano roll, MIDI import, synthesizers, samples, effects mixer and WAV or MP3 export.">
 <meta name="twitter:image" content="https://hermannthegsd.github.io/music-studio/shepwave_icon.webp">
 <meta name="twitter:image:alt" content="ShepWaves online logo">
@@ -34,7 +34,10 @@
       "@id": "https://hermannthegsd.github.io/#organization",
       "name": "HermannGSDsoftware",
       "url": "https://hermannthegsd.github.io/",
-      "logo": "https://hermannthegsd.github.io/assets/HermannSoftLogo.webp"
+      "logo": "https://hermannthegsd.github.io/assets/HermannSoftLogo.webp",
+      "sameAs": [
+        "https://github.com/HermannTheGSD"
+      ]
     },
     {
       "@type": "WebSite",
@@ -42,7 +45,7 @@
       "url": "https://hermannthegsd.github.io/",
       "name": "HermannGSDsoftware",
       "inLanguage": "en",
-      "description": "Discover free Windows utilities and online tools for photo effects, animated GIFs, AI background blur, photo restoration and music production.",
+      "description": "Free Windows software and online creative tools for photo editing, animated GIFs, AI background blur, photo restoration, music production and PC cleanup.",
       "publisher": {
         "@id": "https://hermannthegsd.github.io/#organization"
       }
@@ -51,7 +54,7 @@
       "@type": "WebPage",
       "@id": "https://hermannthegsd.github.io/music-studio/#webpage",
       "url": "https://hermannthegsd.github.io/music-studio/",
-      "name": "Free Online Music Studio & MIDI Sequencer | ShepWaves",
+      "name": "Free Online DAW & Music Maker | ShepWaves",
       "description": "Make music online with ShepWaves: a free browser DAW with piano roll, MIDI import, synthesizers, samples, effects mixer and WAV or MP3 export.",
       "inLanguage": "en",
       "isPartOf": {
@@ -97,7 +100,10 @@
         "Effects mixer and parametric equalizer",
         "Save and open projects",
         "WAV and MP3 audio export"
-      ]
+      ],
+      "mainEntityOfPage": {
+        "@id": "https://hermannthegsd.github.io/music-studio/#webpage"
+      }
     },
     {
       "@type": "BreadcrumbList",
@@ -137,13 +143,14 @@
     <link rel="stylesheet" href="./resize.css" />
     <link rel="stylesheet" href="./kicker.css" />
     <link rel="stylesheet" href="./eq.css" />
-  <link rel="stylesheet" href="/css/history-navigation.css">
+  <link rel="stylesheet" href="/css/history-navigation.css?v=20261219">
 <script defer src="/js/history-navigation.js"></script>
 
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/sidebar-navigation.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&amp;display=swap">
-<script defer src="/js/visitor-info.js"></script>
+<script defer src="/js/visitor-info.js?v=20261220"></script>
+<link rel="stylesheet" href="/css/content-guide.css">
 </head>
   <body class="hgsd-sidebar-page hgsd-sidebar-music">
     <header>
@@ -155,7 +162,7 @@
           height="48"
           alt=""
         />
-        <div><h1 class="studio-name" style="font-size:inherit;letter-spacing:inherit"><strong>ShepWaves online</strong></h1><small><a href="/projects/" style="color:inherit;text-decoration:none" aria-label="HermannGSDsoftware projects">HermannGSDsoftware</a></small></div>
+        <div><h1 class="studio-name" style="font-size:inherit;letter-spacing:inherit"><strong>ShepWaves online</strong></h1><small><a href="/" style="color:inherit;text-decoration:none" aria-label="HermannGSDsoftware home">HermannGSDsoftware</a></small></div>
       </div>
       <div class="files">
         <button id="new">New</button><button id="open">Open</button
@@ -166,26 +173,27 @@
     </header>
 <nav class="hgsd-site-sidebar" aria-label="Website navigation">
 <span class="hgsd-history" role="group" aria-label="Browser history"><button class="hgsd-history-button hgsd-history-back" type="button" aria-label="Go back" title="Go back" data-hgsd-history="back"></button><button class="hgsd-history-button hgsd-history-forward" type="button" aria-label="Go forward" title="Go forward" data-hgsd-history="forward"></button></span>
-<a href="/" class="hgsd-sidebar-link">MAIN MENU ►</a>
-<a href="/projects/" class="hgsd-sidebar-link">PROJECTS ►</a>
-<a href="/legal-disclaimer/" class="hgsd-sidebar-link">LEGAL ►</a>
-<a href="/about/" class="hgsd-sidebar-link">ABOUT ►</a>
-<a href="/contact/" class="hgsd-sidebar-link">CONTACT ►</a>
+<a href="/" class="hgsd-sidebar-link">MAIN MENU&nbsp; ►</a>
+<a href="/projects/" class="hgsd-sidebar-link">PROJECTS&nbsp; &nbsp;►</a>
+<a href="/blog/" class="hgsd-sidebar-link">BLOG&nbsp; &nbsp; &nbsp; ►</a>
+<a href="/legal-disclaimer/" class="hgsd-sidebar-link">LEGAL&nbsp; &nbsp; &nbsp; ►</a>
+<a href="/about/" class="hgsd-sidebar-link">ABOUT&nbsp; &nbsp; &nbsp; ►</a>
+<a href="/contact/" class="hgsd-sidebar-link">CONTACT&nbsp; &nbsp; ►</a>
 <section class="hgsd-visitor-info" aria-label="Connection and device information">
-  <h2 class="hgsd-visitor-heading">:: SYSTEM INFO</h2>
+  <h2 class="hgsd-visitor-heading" style="color: rgb(255, 0, 200);">:: SYSTEM INFO</h2>
   <dl class="hgsd-visitor-values">
-    <dt>IP address</dt><dd data-hgsd-info="ip">Not loaded</dd>
-    <dt>Country</dt><dd data-hgsd-info="country">Not loaded</dd>
-    <dt>Continent</dt><dd data-hgsd-info="continent">Not loaded</dd>
-    <dt>CPU threads (browser)</dt><dd data-hgsd-info="cpu">Unknown</dd>
-    <dt>Memory (approx.)</dt><dd data-hgsd-info="ram">Unknown</dd>
-    <dt>Estimated performance</dt><dd data-hgsd-info="power">Unknown</dd>
+    <dt>IP address</dt><dd data-hgsd-info="ip" style="color: rgb(255, 248, 0);">Not loaded</dd>
+    <dt>Country</dt><dd data-hgsd-info="country" style="color: rgb(255, 248, 0);">Not loaded</dd>
+    <dt>Continent</dt><dd data-hgsd-info="continent" style="color: rgb(255, 248, 0);">Not loaded</dd>
+    <dt>CPU threads (browser)</dt><dd data-hgsd-info="cpu" style="color: rgb(255, 248, 0);">Unknown</dd>
+    <dt>Memory (approx.)</dt><dd data-hgsd-info="ram" style="color: rgb(255, 248, 0);">Unknown</dd>
+    <dt>Estimated performance</dt><dd data-hgsd-info="power" style="color: rgb(255, 248, 0);">Unknown</dd>
   </dl>
   <p class="hgsd-visitor-warning" data-hgsd-info="warning" role="status" hidden></p>
   <p class="hgsd-visitor-note">Estimate only; GPU, actual load and available memory are not measured.</p>
   <button type="button" class="hgsd-visitor-lookup" data-hgsd-info="lookup">Show IP &amp; location</button>
   <p class="hgsd-visitor-status" data-hgsd-info="status" role="status"></p>
-  <p class="hgsd-visitor-note">IP lookup uses <a href="https://www.geojs.io/privacy/" target="_blank" rel="noopener noreferrer">GeoJS</a>, which receives your public IP. <a href="/legal-disclaimer/#visitor-info-privacy">Privacy details</a>.</p>
+  <p class="hgsd-visitor-note">IP lookup uses <a href="https://www.geojs.io/privacy/" target="_blank" rel="noopener noreferrer">GeoJS</a>, which receives your public IP. <a href="/privacy/">Privacy Policy</a>.</p>
   <noscript>Enable JavaScript to display system information.</noscript>
 </section>
 </nav>
@@ -330,6 +338,8 @@
       <span id="status" role="status">Ready</span
       ><span>ShepWaves online · Stereo workstation</span>
     </footer>
+<section class="hgsd-content-guide"><h2>Free online music studio and MIDI sequencer</h2><p>ShepWaves online is a browser-based digital audio workstation (DAW) for composing music. Create tracks with samples or synthesizers, edit notes and velocities in the piano roll, and arrange patterns in the playlist.</p><h3>How to make music in ShepWaves</h3><ol><li>Create or select a track and choose a sample or instrument.</li><li>Draw notes in the piano roll, adjust their length and velocity, then press Play.</li><li>Arrange clips in the playlist and shape the sound with mixer effects and the parametric EQ.</li><li>Save your project or export your song as WAV or MP3.</li></ol><p>Import MIDI files, create automation clips, and experiment with GSDwave and GSDkicker. For more details, open the in-app shortcuts and guide.</p><p>Explore the <a href="/projects/">other free creative tools</a>.</p></section>
+
     <dialog id="dialog">
       <div class="dhead">
         <h2 id="dtitle"></h2>

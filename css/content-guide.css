@@ -1,0 +1,12 @@
+/* Static, visible, accessible project descriptions and links. */
+.hgsd-content-guide { min-width: 0; max-width: 100%; margin: 24px auto 0; padding: 18px; border: 1px solid #28552c; border-radius: 6px; color: inherit; background: transparent; text-align: left; line-height: 1.65; overflow-wrap: anywhere; }
+.hgsd-content-guide h2 { font-size: 1.25rem; margin: 0 0 10px; color: #ff00c8; }
+.hgsd-content-guide h3 { font-size: 1.05rem; margin: 16px 0 6px; }
+.hgsd-content-guide p { margin: 8px 0; }
+.hgsd-content-guide ul, .hgsd-content-guide ol { padding-left: 1.4em; margin: 10px 0; }
+.hgsd-content-guide li { margin: 6px 0; }
+.hgsd-content-guide a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.hgsd-content-guide a:focus-visible { outline: 2px solid #00b92a; outline-offset: 2px; }
+body.hgsd-sidebar-music > .hgsd-content-guide { grid-column: 4; grid-row: 5; width: 100%; box-sizing: border-box; margin: 10px 0 24px; }
+body.hgsd-sidebar-music > .hgsd-content-guide h2 { color: var(--accent); }
+@media (max-width: 1100px) { body.hgsd-sidebar-music > .hgsd-content-guide { grid-column: 2; grid-row: 6; } }
