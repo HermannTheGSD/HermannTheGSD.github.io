@@ -167,10 +167,12 @@ if (!Element.prototype.replaceChildren) {
 <link rel="stylesheet" href="/css/site-banner.css">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6300789199350037" crossorigin="anonymous"></script>
 <script defer src="/js/site-banner.js?v=9609304116"></script>
+<link rel="stylesheet" href="./workspace.css">
 </head>
   <body class="hgsd-sidebar-page hgsd-sidebar-music">
     <header>
       <div class="brand">
+        <button type="button" popovertarget="siteMenu">☰ Menu</button>
         <img
           class="brand-logo"
           src="./shepwave_icon.webp"
@@ -188,7 +190,7 @@ if (!Element.prototype.replaceChildren) {
       </div>
     </header>
 <div id="hgsd-banner" role="region" aria-label="Advertisement"><span>Advertisement</span><!-- HermannGSD Banner --><ins class="adsbygoogle hgsd-display" style="display:block" data-ad-client="ca-pub-6300789199350037" data-ad-slot="9609304116"></ins></div>
-<nav class="hgsd-site-sidebar" aria-label="Website navigation">
+<nav id="siteMenu" popover class="hgsd-site-sidebar" aria-label="Website navigation">
 <span class="hgsd-history" role="group" aria-label="Browser history"><button class="hgsd-history-button hgsd-history-back" type="button" aria-label="Go back" title="Go back" data-hgsd-history="back"></button><button class="hgsd-history-button hgsd-history-forward" type="button" aria-label="Go forward" title="Go forward" data-hgsd-history="forward"></button></span>
 <a href="/" class="hgsd-sidebar-link">MAIN MENU&nbsp; ►</a>
 <a href="/projects/" class="hgsd-sidebar-link">PROJECTS&nbsp; &nbsp;►</a>
@@ -378,6 +380,6 @@ if (!Element.prototype.replaceChildren) {
     <input type="file" id="midiFile" hidden accept=".mid,.midi,audio/midi,audio/x-midi" />
     <input type="file" id="libraryFiles" multiple hidden accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a" />
     <noscript><p>ShepWaves is a free online music studio with a piano roll, MIDI import, synthesizers and effects. Enable JavaScript to use the editor. <a href="/projects/">Explore all web tools</a>.</p></noscript>
-    <script type="module" src="./app.js"></script>
+    <script type="module" src="./app.js?v=20261222-layout"></script>
   </body>
 </html>

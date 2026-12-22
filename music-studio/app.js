@@ -13,7 +13,7 @@ import {
   attachWindow,
   detachWindow,
   renameWindow,
-} from "./windows.js";
+} from "./windows.js?v=20261222-layout";
 import { rotary } from "./controls.js";
 import {
   uid,

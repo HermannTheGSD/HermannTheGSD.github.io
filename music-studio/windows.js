@@ -14,8 +14,7 @@ const resizable = new Set(["pianoWin", "playlistWin", "mixerWin"]);
 const memoryKey = "shepwaves.desktop.1";
 const shifts = new Map(),
   launchers = new Map();
-let z = 5,
-  boundsWidth = 0;
+let z = 5;
 function saveLayout() {
   const state = {};
   for (const [win, { x, y }] of shifts)
@@ -43,15 +42,9 @@ function place(win, x, y) {
     desk = $("desktop").getBoundingClientRect();
   const left = rect.left - old.x,
     top = rect.top - old.y;
-  // Resized panels stay fully reachable horizontally, including their grips.
-  // Unmodified panels retain the original partially offscreen drag behaviour.
-  if (win.classList.contains("custom-sized") && rect.width <= desk.width) {
-    const inset = Math.min(8, (desk.width - rect.width) / 2);
-    x = clamp(x, desk.left + inset - left, desk.right - inset - rect.width - left);
-  } else {
-    const grip = Math.min(116, rect.width, desk.width / 2);
-    x = clamp(x, desk.left - left - rect.width + grip, desk.right - left - grip);
-  }
+  // Keep both edges and resize handles reachable, including restored positions.
+  const inset = clamp((desk.width - rect.width) / 2, 0, 8);
+  x = clamp(x, desk.left + inset - left, desk.right - inset - rect.width - left);
   y = clamp(
     y,
     desk.top - top,
@@ -313,11 +306,11 @@ export function setupWindows() {
         place(win, p.x, p.y);
     }
   });
-  window.addEventListener("resize", () => {
-    if (innerWidth === boundsWidth) return;
-    boundsWidth = innerWidth;
+  // The available width also changes when the page scrollbar appears.
+  const bounds = new ResizeObserver(() => {
     for (const [win, pos] of shifts) if (!win.hidden) place(win, pos.x, pos.y);
   });
+  bounds.observe($("desktop"));
   const dialog = $("dialog");
   drag(dialog.querySelector(".dhead"), dialog, (x, y) => {
     dialog.style.margin = "0";
