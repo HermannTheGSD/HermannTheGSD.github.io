@@ -224,6 +224,19 @@ header h1{display:flex;align-items:center;gap:12px;min-width:0;line-height:1.2;f
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&amp;display=swap">
 <script defer src="/js/visitor-info.js?v=20261220"></script>
 <link rel="stylesheet" href="/css/content-guide.css">
+<script>
+if (!Element.prototype.replaceChildren) {
+  Object.defineProperty(Element.prototype, 'replaceChildren', {
+    configurable: true, writable: true,
+    value: function (...nodes) {
+      const fragment = document.createDocumentFragment();
+      fragment.append(...nodes);
+      this.textContent = '';
+      this.appendChild(fragment);
+    }
+  });
+}
+</script>
 </head>
 <body class="hgsd-sidebar-page hgsd-sidebar-restore"><header><div class="hgsd-restore-brand"><h1><a href="../" aria-label="HermannGSDsoftware home"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/logo.png"><img src="assets/logo.gif" alt="" width="48" height="48"></picture></a><span class="brand-copy">ShepRestore <span>Studio Online</span><small>HermannGSDsoftware</small></span></h1></div><button id="open" class="primary">Open image</button><input id="file" type="file" hidden="" accept="image/png,image/jpeg,image/webp,image/bmp"><button id="compare">Hold original</button><button id="zoom">100%</button><button id="reset">Reset edits</button><button id="quit">Close image</button><a class="home" href="/projects/">Projects</a></header>
 <nav class="hgsd-site-sidebar" aria-label="Website navigation">

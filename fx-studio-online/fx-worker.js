@@ -44,7 +44,7 @@ def process(rgba, mask, width, height, settings):
 }
 onmessage=async({data:d})=>{
  try{
-   engine||=initialize().catch(e=>{engine=null;throw e});
+   if (!engine) engine=initialize().catch(e=>{engine=null;throw e});
    const process=await engine, result=process(d.rgba,d.mask,d.w,d.h,JSON.stringify(d.layer));
    let buf;
    try{buf=result.toJs().slice().buffer}finally{result.destroy()}

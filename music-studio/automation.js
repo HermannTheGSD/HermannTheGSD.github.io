@@ -135,7 +135,7 @@ export function automationEngine(p){
   // Piecewise integrated tempo map, shared by live transport and offline export.
   const length=p.bars*4, resolution=32, times=tempo?new Float64Array(length*resolution+1):null;
   if(times)for(let i=1;i<times.length;i++)times[i]=times[i-1]+60/bpmAt((i-.5)/resolution)/resolution;
-  function timeAt(b){if(!times)return b*60/baseBpm;if(b<=0)return b*60/bpmAt(0);if(b>=length)return times.at(-1)+(b-length)*60/bpmAt(length);const x=b*resolution,i=Math.floor(x);return times[i]+(times[i+1]-times[i])*(x-i);}
-  function beatAt(s){if(!times)return s*baseBpm/60;if(s<=0)return s*bpmAt(0)/60;if(s>=times.at(-1))return length+(s-times.at(-1))*bpmAt(length)/60;let l=0,h=times.length-1;while(h-l>1){const m=(l+h)>>1;if(times[m]<=s)l=m;else h=m;}return (l+(s-times[l])/(times[h]-times[l]))/resolution;}
+  function timeAt(b){if(!times)return b*60/baseBpm;if(b<=0)return b*60/bpmAt(0);if(b>=length)return times[times.length-1]+(b-length)*60/bpmAt(length);const x=b*resolution,i=Math.floor(x);return times[i]+(times[i+1]-times[i])*(x-i);}
+  function beatAt(s){if(!times)return s*baseBpm/60;if(s<=0)return s*bpmAt(0)/60;if(s>=times[times.length-1])return length+(s-times[times.length-1])*bpmAt(length)/60;let l=0,h=times.length-1;while(h-l>1){const m=(l+h)>>1;if(times[m]<=s)l=m;else h=m;}return (l+(s-times[l])/(times[h]-times[l]))/resolution;}
   return {active,at,noteAt,timeAt,beatAt, length, duration:timeAt(length), bpmAt, arpAnimated:t=>entries.some(x=>x.c.target.startsWith('track/'+t.instrumentId+'/arp/')||x.c.target==='track/'+t.instrumentId+'/preset'||x.c.target==='track/'+t.instrumentId+'/type')};
 }

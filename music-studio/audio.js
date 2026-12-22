@@ -44,7 +44,7 @@ function noise(c, key, seconds, decay = 0) {
 }
 function chain(...nodes) {
   for (let i = 1; i < nodes.length; i++) nodes[i - 1].connect(nodes[i]);
-  return nodes.at(-1);
+  return nodes[nodes.length-1];
 }
 export function graph(c, p, meter = false, automate = false) {
   const master = gain(c, p.master * 0.68),

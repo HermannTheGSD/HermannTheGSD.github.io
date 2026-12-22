@@ -27,7 +27,7 @@ def encode_gif_frame(rgba, width, height, duration, first, repeats):
 }
 self.onmessage=async({data:d})=>{
  try{
-   encoder||=initialize();
+   if (!encoder) encoder=initialize();
    const encode=await encoder;
    const result=encode(d.rgba,d.w,d.h,d.duration,d.first,d.repeats);
    let bytes;

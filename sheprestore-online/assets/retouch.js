@@ -75,8 +75,8 @@ async function task(fn){
   try{await fn()}catch(err){tip(err.message||String(err))}finally{working=false;controls()}
 }
 async function vision(){
-  visionModule ||= await import('./ai/vision/vision_bundle.mjs');
-  visionFiles ||= await visionModule.FilesetResolver.forVisionTasks(new URL('assets/ai/vision/wasm',document.baseURI).href);
+  if (!visionModule) visionModule = await import('./ai/vision/vision_bundle.mjs');
+  if (!visionFiles) visionFiles = await visionModule.FilesetResolver.forVisionTasks(new URL('assets/ai/vision/wasm',document.baseURI).href);
 }
 function inputCrop(box){
   const [x,y,w,h]=box,s=Math.min(1,1024/Math.max(w,h)),c=canvas(Math.max(1,Math.round(w*s)),Math.max(1,Math.round(h*s)));
@@ -84,7 +84,7 @@ function inputCrop(box){
 }
 async function smartSelect(point,box=[0,0,frame.w,frame.h]){
   tip('Tracing object outline…');await vision();
-  segmenter ||= await visionModule.InteractiveSegmenter.createFromOptions(visionFiles,{baseOptions:{modelAssetPath:'assets/ai/model/magic.tflite'},outputCategoryMask:true,outputConfidenceMasks:false});
+  if (!segmenter) segmenter = await visionModule.InteractiveSegmenter.createFromOptions(visionFiles,{baseOptions:{modelAssetPath:'assets/ai/model/magic.tflite'},outputCategoryMask:true,outputConfidenceMasks:false});
   const image=inputCrop(box),x=(point[0]-box[0])/box[2],y=(point[1]-box[1])/box[3];
   segmenter.segment(image,{keypoint:{x,y}},r=>{
     const m=r.categoryMask,a=m.getAsUint8Array(),c=canvas(m.width,m.height),g=ctx(c),p=g.createImageData(c.width,c.height);
@@ -100,7 +100,7 @@ async function smartSelect(point,box=[0,0,frame.w,frame.h]){
 }
 $('rtDetect').onclick=()=>task(async()=>{
   tip('Looking for people and objects…');await vision();
-  detector ||= await visionModule.ObjectDetector.createFromOptions(visionFiles,{baseOptions:{modelAssetPath:'assets/ai/model/detect.tflite'},scoreThreshold:.32,maxResults:20});
+  if (!detector) detector = await visionModule.ObjectDetector.createFromOptions(visionFiles,{baseOptions:{modelAssetPath:'assets/ai/model/detect.tflite'},scoreThreshold:.32,maxResults:20});
   const image=inputCrop([0,0,frame.w,frame.h]),found=detector.detect(image).detections,host=$('rtObjects');
   host.replaceChildren();
   for(const [i,d] of found.entries()){
@@ -123,7 +123,7 @@ function releaseAI(){
 }
 function predict(image,alpha,margin){
   clearTimeout(releaseTimer);
-  inference ||= new Worker('assets/ai/fill.js');
+  if (!inference) inference = new Worker('assets/ai/fill.js');
   return new Promise((resolve,reject)=>{
     const done=()=>{stopFill=null;controls();releaseTimer=setTimeout(()=>{inference?.terminate();inference=null},120000)};
     const abort=message=>{inference.terminate();inference=null;done();reject(Error(message))};

@@ -277,7 +277,7 @@
 <h1 class="hgsd-page-title" id="iovvb5-2-2">Welcome to HermannGSDsoftware</h1>
 <div class="silex-default-text_projects" id="ikroti-2-2">Free software, games and creative experiments. Explore my <a href="/projects/">Windows software projects</a> and <a href="/projects/">free online tools</a> for photo editing, animated GIFs, photo restoration, music production and PC cleanup.</div>
 <div id="hgsd-breakout-space" role="region" aria-label="Winter Breakout mini-game"></div>
-<div class="silex-default-container" id="i463sm-2-2"><h2 class="silex-default-text_projects hgsd-semantic-heading" id="iv9xmt-2-2"><b id="i0ug8u-2-2">.:: WHAT YOU WILL FIND HERE</b></h2><div class="silex-default-container Cards_container" id="iz9maq-2-2"><div class="silex-default-container" id="ihw6ovd-2"><div class="silex-default-container Projects_card" id="imag2et-2"><img alt="" decoding="async" height="741" id="ilbbbl-4-2" src="/assets/thumbs/Download.webp" width="699"/><h3 class="silex-default-text_projects hgsd-semantic-heading" id="iysehzg-2">Free software</h3><div class="silex-default-text_projects" id="i54yg8h-2">There are too much expensive tools and gatekeeping.</div></div><div class="silex-default-container Projects_card" id="ifgwea-2-2"><img alt="" decoding="async" height="700" id="ilbbbl-4-3-2-2" src="/assets/thumbs/Creative.webp" width="685"/><h3 class="silex-default-text_projects hgsd-semantic-heading" id="ih8u9k-2-2">Creativity first</h3><div class="silex-default-text_projects" id="iixvdu-2-2">Be curious, do things!</div></div><div class="silex-default-container Projects_card" id="ixv0eh-2-2"><img alt="" decoding="async" height="692" id="ilbbbl-3-2-2" src="/assets/thumbs/Design.webp" width="735"/><h3 class="silex-default-text_projects hgsd-semantic-heading" id="ifhedh-2-2">Simple design</h3><div class="silex-default-text_projects" id="i2u4fjb-2-2">There are too much confusing and puzzle-like tools.</div></div><div class="silex-default-container Projects_card" id="iepqlq-2-2"><img alt="" decoding="async" height="697" id="ilbbbl-2-4-2" src="/assets/thumbs/Indie.webp" width="796"/><h3 class="silex-default-text_projects hgsd-semantic-heading" id="icyggh-2-2">Home-made</h3><div class="silex-default-text_projects" id="ikxatme-2-2">Because creativity should be free and fun!</div></div></div></div></div>
+<div class="silex-default-container" id="i463sm-2-2"><h2 class="silex-default-text_projects hgsd-semantic-heading" id="iv9xmt-2-2"><b id="i0ug8u-2-2">.:: WHAT YOU WILL FIND HERE</b></h2><div class="silex-default-container Cards_container" id="iz9maq-2-2"><div class="silex-default-container" id="ihw6ovd-2"><div class="silex-default-container Projects_card" id="imag2et-2"><h3 class="silex-default-text_projects hgsd-semantic-heading" id="iysehzg-2">Free software</h3><div class="silex-default-text_projects" id="i54yg8h-2">Too many tools are expensive or hard to access.</div></div><div class="silex-default-container Projects_card" id="ifgwea-2-2"><h3 class="silex-default-text_projects hgsd-semantic-heading" id="ih8u9k-2-2">Creativity first</h3><div class="silex-default-text_projects" id="iixvdu-2-2">Be curious, do things!</div></div><div class="silex-default-container Projects_card" id="ixv0eh-2-2"><h3 class="silex-default-text_projects hgsd-semantic-heading" id="ifhedh-2-2">Simple design</h3><div class="silex-default-text_projects" id="i2u4fjb-2-2">Tools should be easy to understand and use.</div></div><div class="silex-default-container Projects_card" id="iepqlq-2-2"><h3 class="silex-default-text_projects hgsd-semantic-heading" id="icyggh-2-2">Home-made</h3><div class="silex-default-text_projects" id="ikxatme-2-2">Because creativity should be free and fun!</div></div></div></div></div>
 <a class="silex-default-container" href="/littleshepcleaner/" id="daily-project-image"><div class="silex-default-text" id="irxhfi">Check out some of my projects! Like this one:</div><img alt="LittleShepCleaner" decoding="async" id="daily-project-images" width="200" height="200" src="/assets/AppIco.png"/></a>
 <div class="silex-default-container" id="iilus2">
 <a class="silex-default-text" href="/blog/" id="if1bl5">Check what's going on!</a><a class="support-link" href="https://ko-fi.com/hermannthegermanshepherd">Support me</a></div>
@@ -321,6 +321,43 @@
   const rankRefresh = rank.querySelector('#hgsd-rank-refresh');
   const rankFinal=rank.querySelector('#hgsd-rank-final'), rankPrev=rank.querySelector('#hgsd-rank-prev'), rankNext=rank.querySelector('#hgsd-rank-next');
   let round = null, loadSequence = 0, rankPage = 0, rankHasMore = false;
+  // Load each short effect once. Unlock audio inside the launch gesture.
+  const effects = {zap:'/assets/zap1.mp3', pickup:'/assets/pickup1.mp3', gameover:'/assets/gameover1.mp3'};
+  const buffers = new Map();
+  let audio;
+  function enableSounds() {
+    try {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return;
+      if (!audio || audio.state === 'closed') {
+        audio = new Context();
+        buffers.clear();
+      }
+      if (audio.state !== 'running') audio.resume().catch(()=>{});
+      const ctx = audio;
+      for (const [name,url] of Object.entries(effects)) {
+        if (buffers.has(name)) continue;
+        buffers.set(name, fetch(url).then(response=>{
+          if (!response.ok) throw new Error('Audio unavailable');
+          return response.arrayBuffer();
+        }).then(bytes=>ctx.decodeAudioData(bytes)).catch(()=>{
+          if (ctx === audio) buffers.delete(name);
+          return null;
+        }));
+      }
+    } catch { /* Audio is optional. */ }
+  }
+  function playSound(name) {
+    const ctx = audio, game = round, time = performance.now();
+    buffers.get(name)?.then(buffer=>{
+      if (!buffer || game !== round || ctx !== audio || document.hidden ||
+          ctx.state !== 'running' || performance.now()-time > 350) return;
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(ctx.destination);
+      source.start();
+    }).catch(()=>{});
+  }
   async function rankRequest(path, body) {
     if (!apiConfigured) throw new Error('Online scores are not configured yet.');
     const controller = new AbortController();
@@ -372,14 +409,14 @@
         }
         rows.append(tr);
       });
-      rankRows.replaceChildren(rows);
+      rankRows.textContent=''; rankRows.append(rows);
       rankPage=page; rankHasMore=data.hasMore===true;
       rankLoad.textContent = data.scores.length ? `Worldwide rankings · Page ${page+1}` : 'No scores yet. Be the first!';
     } catch(e) { if(seq===loadSequence && !rank.hidden) rankLoad.textContent=e.message; }
     finally { if(seq===loadSequence) {rankRefresh.disabled=false;rankPrev.disabled=rankPage===0;rankNext.disabled=!rankHasMore;} }
   }
   function showRanks(message) {
-    rank.hidden=false; rankRows.replaceChildren(); rank.scrollTop=0; rankPage=0; rankHasMore=false;
+    rank.hidden=false; rankRows.textContent=''; rank.scrollTop=0; rankPage=0; rankHasMore=false;
     rankFinal.textContent=`${message} · Your score: ${score}`;
     if(round) {round.score=score; round.eligible=message==='Game over'||message==='You win!';}
     rankMessage.textContent=round?.error ? round.error : round?.token ? '' : 'Connecting to the score service…';
@@ -429,7 +466,7 @@
     const prev=gift.y; gift.y+=gift.speed*dt;
     const overlaps=gift.x+GIFT_W/2>=px-pw/2 && gift.x-GIFT_W/2<=px+pw/2;
     if(overlaps && prev<=py+PH && gift.y+GIFT_H>=py && gift.y<=py+PH){
-      score+=GIFT_POINTS; report();
+      score+=GIFT_POINTS; report(); playSound('pickup');
       if(bonus)bonus.remove(); bonus=document.createElement('span'); bonus.className='hgsd-winter-bonus'; bonus.setAttribute('aria-hidden','true'); bonus.textContent='+5'; bonus.style.left=`${clamp(gift.x-10,0,W-28)}px`; bonus.style.top=`${py-32}px`; layer.append(bonus); bonusAge=0;
       gift.el.remove(); gift=null;
     } else if(gift.y>floor+GIFT_H){gift.el.remove();gift=null;}
@@ -564,10 +601,12 @@
   function cancelLoop() { if (raf) cancelAnimationFrame(raf); raf=0; last=null; lag=0; }
   function finish(message) {
     cancelLoop(); setState('finished'); restore(); report(message); measure(); showRanks(message);
+    if (message === 'Game over') playSound('gameover');
   }
   function reset() { round=null; cancelLoop(); setState('ready'); restore(); score=0; measure(); }
   function start() {
     if (state === 'playing' || document.hidden || !measure()) return;
+    enableSounds();
     restore(); score=0; report();
     // Launch without changing the paddle or playfield geometry.
     const launchX=x;
@@ -652,6 +691,7 @@
       x+=vx*best.time;y+=vy*best.time;remaining-=best.time;
       if(best.kind==='loss'){finish('Game over');return;}
       if(best.kind==='paddle'){
+        playSound('zap');
         const angle=clamp((x-px)/(pw/2),-1,1)*1.12;
         vx=Math.sin(angle)*speed;vy=-Math.cos(angle)*speed;
         y=Math.min(y,py-R-.05);

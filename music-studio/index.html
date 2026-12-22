@@ -151,6 +151,19 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&amp;display=swap">
 <script defer src="/js/visitor-info.js?v=20261220"></script>
 <link rel="stylesheet" href="/css/content-guide.css">
+<script>
+if (!Element.prototype.replaceChildren) {
+  Object.defineProperty(Element.prototype, 'replaceChildren', {
+    configurable: true, writable: true,
+    value: function (...nodes) {
+      const fragment = document.createDocumentFragment();
+      fragment.append(...nodes);
+      this.textContent = '';
+      this.appendChild(fragment);
+    }
+  });
+}
+</script>
 </head>
   <body class="hgsd-sidebar-page hgsd-sidebar-music">
     <header>

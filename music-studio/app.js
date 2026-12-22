@@ -64,7 +64,7 @@ const back = [],
   T = () => project.tracks[ti],
   selected = () => T().notes.find((n) => n.id === sel),
   say = (s) => ($("status").textContent = s);
-const audio = () => (ctx ??= new AudioContext());
+const audio = () => (ctx ?? (ctx = new AudioContext()));
 const held = new Map();
 let octave = 4;
 function output() {
@@ -784,7 +784,7 @@ function trackGrip(grip, row, panel, t) {
     drag.index = before < 0 ? rows.length : before;
     if (drag.index === project.tracks.indexOf(t)) return;
     if (before >= 0) rows[before].classList.add("drop-before");
-    else rows.at(-1)?.classList.add("drop-after");
+    else rows[rows.length-1]?.classList.add("drop-after");
   }
   function scrollFrame() {
     if (!drag) return;
@@ -818,7 +818,7 @@ function trackGrip(grip, row, panel, t) {
   grip.onpointermove = (e) => {
     if (drag?.id !== e.pointerId) return;
     drag.y = e.clientY;
-    drag.moved ||= Math.abs(drag.y - drag.start) >= 4;
+    drag.moved = drag.moved || Math.abs(drag.y - drag.start) >= 4;
     locate();
   };
   function finish(e) {

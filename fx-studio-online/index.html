@@ -252,6 +252,19 @@ body { min-height:100vh; background:#000; padding-top:0; --hgsd-body-inset:17px;
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&amp;display=swap">
 <script defer src="/js/visitor-info.js?v=20261220"></script>
 <link rel="stylesheet" href="/css/content-guide.css">
+<script>
+if (!Element.prototype.replaceChildren) {
+  Object.defineProperty(Element.prototype, 'replaceChildren', {
+    configurable: true, writable: true,
+    value: function (...nodes) {
+      const fragment = document.createDocumentFragment();
+      fragment.append(...nodes);
+      this.textContent = '';
+      this.appendChild(fragment);
+    }
+  });
+}
+</script>
 </head><body class="hgsd-sidebar-page hgsd-sidebar-fx"><div class="hgsd-site-header">
   <div class="hgsd-brand-navigation"><a class="hgsd-site-brand" href="/"><span>HermannGSDsoftware</span><img src="/assets/thumbs/HermannSoftLogo.webp" alt="" width="46" height="46"></a></div>
   
@@ -763,7 +776,7 @@ async function masks(layers){layersOK(layers);await Promise.all(layers.map(async
 $('applyFx').onclick=async()=>{const p=presets[Number($('presets').value)],d=doc;try{await masks(p.layers);if(d===doc)add([{...base('invert'),params:null,type:'user_fx',children:clone(p.layers),name:p.name,amount:100}])}catch(e){note(e.message,true)}};
 $('deleteFx').onclick=()=>persist(presets.filter((p,i)=>i!==Number($('presets').value)));
 let desktopProject=null;
-const basename=path=>String(path).replaceAll('\\','/').split('/').pop();
+const basename=path=>String(path).replace(/\\/g,'/').split('/').pop();
 $('linkFiles').onclick=()=>$('linkedFiles').click();
 $('linkedFiles').onchange=async e=>{
  const files=[...e.target.files];e.target.value='';const project=desktopProject;if(!project)return;
@@ -783,7 +796,7 @@ $('linkedFiles').onchange=async e=>{
      const v=entry.params?.[n];if(Number.isFinite(v))layer.params[n]=Number(Math.min(max,Math.max(min,v)).toFixed(digits));
    }
    layer.seed=entry.seed??17;layer.opacity=Math.round(100*(entry.opacity??1));layer.visible=entry.enabled!==false;
-   layer.blend=({'Normal':'source-over','Add':'lighter'})[entry.blend||'Normal']||String(entry.blend||'Normal').toLowerCase().replaceAll(' ','-');
+   layer.blend=({'Normal':'source-over','Add':'lighter'})[entry.blend||'Normal']||String(entry.blend||'Normal').toLowerCase().replace(/ /g,'-');
    if(entry.mask_path)layer.mask=await resolve(entry.mask_path);layer.invert=!!entry.mask_invert;
    return layer;
  }
@@ -873,7 +886,7 @@ function automate(full){
    else if(name==='visible')l.visible=!!Math.round(value);
    else if(name==='seed'||name==='opacity')l[name]=Math.round(value);
    else {const spec=schema[l.type].find(([n])=>n===name);l.params[name]=Number(value.toFixed(spec[4]));}
-   (f.keys||={})[doc.sel]=true;
+   (f.keys || (f.keys={}))[doc.sel]=true;
  });showFrame(frames.indexOf(list[0]));
 }
 $('animate').onclick=()=>automate(false);$('animateAll').onclick=()=>automate(true);
@@ -982,7 +995,7 @@ $('frameSource').onchange=()=>{const f=frames[frame];f.doc=docs[Number($('frameS
 $('keySave').onclick=()=>{const f=frames[frame],i=$('frameLayer').selectedIndex,l=f.layers[i];
  const values={amount:$('keyAmount').valueAsNumber,opacity:$('keyOpacity').valueAsNumber,seed:$('keySeed').valueAsNumber,visible:$('keyVisible').checked};
  if(!$('keyAmount').checkValidity()||!$('keyOpacity').checkValidity()||!Number.isFinite(values.amount)||!Number.isFinite(values.opacity)||(!$('keySeed').checkValidity()||!Number.isInteger(values.seed)))return note('Enter valid keyframe values.',true);
- if(l.params)for(const input of $('frameParams').querySelectorAll('input')){if(!input.checkValidity()||!Number.isFinite(input.valueAsNumber))return note('Invalid parameter',true)}if(l.params)for(const input of $('frameParams').querySelectorAll('input'))l.params[input.dataset.name]=input.valueAsNumber;Object.assign(l,values);(f.keys||={})[i]=true;showFrame(frame)};
+ if(l.params)for(const input of $('frameParams').querySelectorAll('input')){if(!input.checkValidity()||!Number.isFinite(input.valueAsNumber))return note('Invalid parameter',true)}if(l.params)for(const input of $('frameParams').querySelectorAll('input'))l.params[input.dataset.name]=input.valueAsNumber;Object.assign(l,values);(f.keys || (f.keys={}))[i]=true;showFrame(frame)};
 $('keyClear').onclick=()=>{const f=frames[frame],i=$('frameLayer').selectedIndex;if(f.keys)delete f.keys[i];if(f.doc.layers[i]?.type===f.layers[i].type)f.layers[i]=clone(f.doc.layers[i]);showFrame(frame)};
 $('keyInterpolate').onclick=()=>{const f=frames[frame],i=$('frameLayer').selectedIndex,seq=frames.filter(t=>t.doc===f.doc&&t.layers[i]?.type===f.layers[i].type),anchors=seq.map((t,j)=>t.keys?.[i]?j:-1).filter(j=>j>=0);
  if(anchors.length<2)return note('Set two keyframes for this image and layer first.',true);
