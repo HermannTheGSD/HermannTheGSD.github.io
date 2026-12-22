@@ -85,6 +85,161 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/sidebar-navigation.css">
 <script defer src="/js/visitor-info.js"></script>
+<style id="hgsd-breakout-style">#hgsd-breakout-space {
+  display: block; box-sizing: border-box; width: 100%; height: clamp(350px, 42vw, 460px);
+  min-height: 350px; max-height: 460px; flex-shrink: 0;
+  margin: 12px 0 18px; padding: 0; border: 0; background: #030711;
+  position: relative; overflow: hidden; isolation: isolate; align-self: stretch;
+}
+#hgsd-breakout-layer {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 20; pointer-events: none;
+  overflow: hidden; box-sizing: border-box; margin: 0; padding: 0;
+  border: 0; background: transparent; isolation: isolate;
+  font: 13px 'Pixelify Sans', monospace; color: #a4ff83;
+}
+#hgsd-breakout-layer[data-state="playing"] { pointer-events: auto; touch-action: none; cursor: crosshair; user-select: none; }
+#hgsd-breakout-paddle, #hgsd-breakout-ball {
+  position: absolute; left: 0; top: 0; margin: 0; padding: 0;
+  box-sizing: border-box; z-index: 2; will-change: transform;
+}
+#hgsd-breakout-paddle {
+  height: 12px; background: linear-gradient(#a6ff82 0 22%, #398f2d 22% 76%, #184a13 76%);
+  border: 1px solid #6be64b; box-shadow: 0 0 6px #4cc52c80; pointer-events: none;
+}
+#hgsd-breakout-ball {
+  width: 14px; height: 14px; min-width: 0; min-height: 0; border-radius: 50%;
+  border: 1px solid #8cec70; background: radial-gradient(circle at 32% 28%, #fff 0%, #d8ffac 28%, #64c843 65%, #235f18 100%);
+  box-shadow: 0 0 7px #8cff66a0; appearance: none; pointer-events: auto; cursor: pointer;
+}
+#hgsd-breakout-ball:focus-visible, #hgsd-breakout-hud button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+#hgsd-breakout-layer[data-state="playing"] #hgsd-breakout-ball { pointer-events: none; cursor: inherit; }
+#hgsd-breakout-ball[hidden], #hgsd-breakout-hud button[hidden] { display: none !important; }
+#hgsd-breakout-hud {
+  position: absolute; left: 0; right: 0; bottom: 4px; display: flex; flex-wrap: wrap;
+  justify-content: center; align-items: center; gap: 5px 12px; padding: 0 5px;
+  z-index: 3; line-height: 1.15; text-align: center; pointer-events: none;
+}
+#hgsd-breakout-hud[hidden] { display: none !important; }
+#hgsd-breakout-hud button {
+  font: inherit; color: #a4ff83; background: #101b0d; border: 1px solid #4d9d38;
+  margin: 0; padding: 3px 7px; cursor: pointer; pointer-events: auto;
+}
+#hgsd-breakout-hud button:hover { color: white; border-color: #b6ff9a; }
+#hgsd-breakout-targets {
+  position: absolute; top: 16px; left: 5%; right: 5%; display: grid;
+  gap: 7px; pointer-events: none; z-index: 1;
+}
+#hgsd-breakout-targets:empty { display: none; }
+.hgsd-breakout-letters { display: flex; justify-content: center; flex-wrap: wrap; gap: 2px; }
+.hgsd-breakout-letter {
+  display: inline-block; font: bold clamp(14px, 2.5vw, 22px) 'Pixelify Sans', monospace;
+  line-height: 1.15; color: #a4ff83; padding: 2px; text-align: center;
+}
+.hgsd-breakout-bricks { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; }
+.hgsd-breakout-brick {
+  display: block; height: 17px; box-sizing: border-box; border: 1px solid #6be64b;
+  background: linear-gradient(#73c55c 0 22%, #34782b 22% 78%, #173b13 78%);
+}
+.hgsd-breakout-brick:nth-child(16n + 9), .hgsd-breakout-brick:nth-child(16n + 10),
+.hgsd-breakout-brick:nth-child(16n + 11), .hgsd-breakout-brick:nth-child(16n + 12),
+.hgsd-breakout-brick:nth-child(16n + 13), .hgsd-breakout-brick:nth-child(16n + 14),
+.hgsd-breakout-brick:nth-child(16n + 15), .hgsd-breakout-brick:nth-child(16n + 16) {
+  border-color: #b477ef; background: linear-gradient(#c17ceb 0 22%, #723b9a 22% 78%, #36204f 78%);
+}
+@media (max-width: 480px) {
+  #hgsd-breakout-hud { gap: 3px 6px; font-size: 12px; }
+  #hgsd-breakout-hud button { padding: 2px 4px; }
+}
+.hgsd-breakout-hit { visibility: hidden !important; }
+::highlight(hgsd-breakout-erased) { color: transparent; text-shadow: none; background-color: transparent; }
+.hgsd-breakout-page-char { display: inline !important; font: inherit; color: inherit; }
+/* The scoreboard overlays only the old game space; it never resizes the page. */
+#hgsd-breakout-leaderboard[hidden] { display: none !important; }
+#hgsd-breakout-leaderboard {
+  position: absolute; z-index: 4; left: 3%; right: 3%; top: 0;
+  height: 350px; box-sizing: border-box; padding: 9px 12px;
+  display: flex; flex-direction: column; gap: 5px; overflow: auto;
+  background: #080d08f7; border: 1px solid #54ac40; color: #a4ff83;
+  font: 14px/1.2 'Pixelify Sans', monospace; pointer-events: auto;
+}
+#hgsd-breakout-leaderboard h3 { margin: 0; color: #c17ceb; font: bold 19px/1.2 'Pixelify Sans', monospace; text-align: center; }
+#hgsd-breakout-leaderboard p { margin: 0; font: inherit; color: inherit; }
+#hgsd-breakout-leaderboard form { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 0; }
+#hgsd-breakout-leaderboard label { flex-basis: 100%; }
+#hgsd-breakout-leaderboard input { flex: 1; min-width: 90px; width: 0; box-sizing: border-box; color: #fff; background: #101b0d; border: 1px solid #4d9d38; padding: 5px; font: inherit; }
+#hgsd-breakout-leaderboard button { color: #a4ff83; background: #101b0d; border: 1px solid #4d9d38; padding: 4px 7px; cursor: pointer; font: inherit; }
+#hgsd-breakout-leaderboard button:disabled { opacity: .5; cursor: default; }
+#hgsd-breakout-leaderboard :is(button,input):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#hgsd-breakout-leaderboard .hgsd-rank-list { overflow: auto; min-height: 45px; flex: 1 1 90px; border-top: 1px solid #284328; }
+#hgsd-breakout-leaderboard table { width: 100%; border-collapse: collapse; table-layout: fixed; font: inherit; color: #a4ff83; }
+#hgsd-breakout-leaderboard th, #hgsd-breakout-leaderboard td { padding: 3px 4px; text-align: left; overflow-wrap: anywhere; }
+#hgsd-breakout-leaderboard th:first-child { width: 36px; }
+#hgsd-breakout-leaderboard th:last-child { width: 55px; }
+#hgsd-breakout-leaderboard td:last-child, #hgsd-breakout-leaderboard th:last-child { text-align: right; }
+#hgsd-breakout-leaderboard tbody tr { color: #a4ff83; border-top: 1px solid #20341d; }
+#hgsd-breakout-leaderboard tbody tr.hgsd-rank-first { color: #fff800; font-weight: bold; }
+#hgsd-breakout-leaderboard .hgsd-rank-note { font-size: 11px; color: #c3c3c3; }
+#hgsd-breakout-leaderboard .hgsd-rank-heading { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+@media (max-width: 480px) { #hgsd-breakout-leaderboard { left: 0; right: 0; padding: 6px; font-size: 12px; } }
+
+/* Winter arcade edition — artwork and sprites require no external files. */
+#hgsd-breakout-space::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: url("data:image/png;base64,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") center 42% / 100% auto no-repeat;
+  image-rendering: pixelated; opacity: 1;
+}
+#hgsd-breakout-layer { color: #d7edff; }
+#hgsd-breakout-targets { left: 3%; right: 3%; gap: 8px; }
+.hgsd-breakout-letter { position: relative; color: #c5ff99; text-shadow: 0 0 5px #83d966; }
+.hgsd-breakout-letter::before { content:""; position:absolute; top:0; left:15%; width:70%; height:3px; background:#edfaff; box-shadow:0 1px #8cc9eb; clip-path:polygon(0 100%,0 40%,20% 40%,20% 0,75% 0,75% 35%,100% 35%,100% 100%); }
+.hgsd-breakout-letter:first-child::after { content:""; position:absolute; width:15px; height:12px; top:-8px; left:-6px; background:linear-gradient(to bottom,#df273f 0 72%,#fff 72%); clip-path:polygon(0 66%,23% 66%,23% 32%,45% 32%,45% 0,65% 0,100% 72%,100% 100%,24% 100%,24% 86%,0 86%); transform:rotate(-18deg); }
+.hgsd-breakout-bricks { gap:6px; }
+.hgsd-breakout-brick, .hgsd-breakout-brick:nth-child(n) {
+  position:relative; height:17px; border:1px solid #78c8fb;
+  background: repeating-linear-gradient(130deg,transparent 0 23px,#e7faff40 24px 25px,transparent 26px 43px), linear-gradient(#85d6ff 0 22%,#208bdc 23% 62%,#1855ad 63% 85%,#103367 86%);
+  box-shadow: inset 0 0 0 1px #bdeaff42,0 1px 3px #0009;
+}
+.hgsd-breakout-brick:nth-child(n+9):nth-child(-n+16), .hgsd-breakout-brick:nth-child(n+17):nth-child(-n+24) {
+  border-color:#84eaff; background:repeating-linear-gradient(125deg,transparent 0 19px,#dcffff49 20px 21px,transparent 22px 38px),linear-gradient(#aff5ff 0 20%,#15b8dc 21% 60%,#087eaf 61% 83%,#095278 84%);
+}
+.hgsd-breakout-brick::before { content:""; position:absolute; left:-1px; right:-1px; height:7px; top:-2px; background: repeating-linear-gradient(90deg,transparent 0 9px,#b6d9f070 9px 11px,transparent 11px 18px),linear-gradient(#fff 0 45%,#e0f3ff 46% 75%,#9cc5e9 76%); clip-path:polygon(0 45%,3% 45%,3% 15%,9% 15%,9% 32%,16% 32%,16% 0,24% 0,24% 30%,33% 30%,33% 12%,43% 12%,43% 40%,52% 40%,52% 0,62% 0,62% 28%,71% 28%,71% 9%,82% 9%,82% 30%,92% 30%,92% 5%,97% 5%,97% 36%,100% 36%,100% 85%,90% 85%,90% 100%,74% 100%,74% 70%,62% 70%,62% 100%,45% 100%,45% 80%,31% 80%,31% 100%,15% 100%,15% 75%,0 75%); }
+.hgsd-breakout-brick::after { content:""; position:absolute; inset:5px 0 -3px; background:repeating-linear-gradient(90deg,transparent 0 26px,#b9e8ff 26px 28px,transparent 28px 47px); clip-path:polygon(0 0,100% 0,100% 24%,0 24%,0 100%,100% 100%,100% 82%,0 82%); opacity:.72; }
+#hgsd-breakout-ball { border-color:#e3f6ff; background:radial-gradient(circle at 30% 23%,#fff 0 18%,transparent 20%),radial-gradient(circle at 65% 33%,#e1efff 0 10%,transparent 12%),radial-gradient(circle at 34% 65%,#c2d8ed 0 9%,transparent 11%),radial-gradient(circle at 43% 35%,#fff 0 30%,#dceaf8 54%,#9ebbd6 80%,#7192b5 100%); box-shadow:0 0 8px #b5e5ffbd; }
+#hgsd-breakout-paddle {
+  height: 14px;
+  border: 1px solid #cdefff;
+  background:
+    repeating-linear-gradient(90deg,#d73d43 0 12px,#fff 12px 24px),
+    linear-gradient(#ffffffcc 0 34%,transparent 34% 100%);
+  box-shadow: 0 0 10px #d6f2ff99, inset 0 -2px 0 #0d3f6b66, inset 0 1px 0 #fff;
+  overflow: visible;
+  border-radius: 2px;
+}
+#hgsd-breakout-paddle::before {
+  content:""; position:absolute; left:-1px; right:-1px; top:-4px; height:6px;
+  background: linear-gradient(#fff 0 45%, #e7f6ff 46% 100%);
+  clip-path: polygon(0 100%,0 55%,6% 55%,6% 15%,14% 15%,14% 40%,24% 40%,24% 0,36% 0,36% 34%,50% 34%,50% 8%,62% 8%,62% 40%,73% 40%,73% 18%,83% 18%,83% 52%,92% 52%,92% 28%,100% 28%,100% 100%);
+  box-shadow: 0 1px 0 #99c4e4;
+}
+#hgsd-breakout-paddle::after {
+  content:""; position:absolute; width:10px; height:10px; right:6px; top:-7px;
+  background:
+    radial-gradient(circle at 25% 70%, #2c8e43 0 34%, transparent 36%),
+    radial-gradient(circle at 75% 70%, #2c8e43 0 34%, transparent 36%),
+    radial-gradient(circle at 50% 30%, #cf2434 0 26%, transparent 28%);
+  filter: drop-shadow(0 0 2px #072);
+}
+#hgsd-breakout-status { text-shadow:0 1px 3px #000; }
+#hgsd-breakout-hud button { color:#e0f4ff; background:#0a2139; border-color:#6aabd3; }
+#hgsd-breakout-leaderboard { background:#091726fa; color:#d7edff; border-color:#72bae9; }
+#hgsd-breakout-leaderboard h3 { color:#c6efff; }
+#hgsd-breakout-leaderboard :is(button,input) { background:#142d46; color:#e3f4ff; border-color:#588db5; }
+#hgsd-breakout-leaderboard :is(table,tbody tr) { color:#d7edff; border-color:#284867; }
+.hgsd-winter-gift { position:absolute; left:0; top:0; width:22px; height:25px; z-index:2; pointer-events:none; will-change:transform; }
+.hgsd-winter-gift svg { width:100%; height:100%; display:block; filter:drop-shadow(0 1px 2px #000); }
+.hgsd-winter-bonus { position:absolute; z-index:3; pointer-events:none; color:#fff1a1; font:bold 17px 'Pixelify Sans',monospace; text-shadow:1px 1px #14233a,0 0 5px #fff3a7; }
+@media (max-width:600px) { #hgsd-breakout-space::before { background-size: auto 85%; } .hgsd-breakout-bricks{gap:4px;} }
+</style>
 </head>
 <body class="hgsd-sidebar-page hgsd-sidebar-framed">
 <header class="hgsd-site-header" role="banner">
@@ -121,12 +276,434 @@
 <div class="site-content">
 <h1 class="hgsd-page-title" id="iovvb5-2-2">Welcome to HermannGSDsoftware</h1>
 <div class="silex-default-text_projects" id="ikroti-2-2">Free software, games and creative experiments. Explore my <a href="/projects/">Windows software projects</a> and <a href="/projects/">free online tools</a> for photo editing, animated GIFs, photo restoration, music production and PC cleanup.</div>
+<div id="hgsd-breakout-space" role="region" aria-label="Winter Breakout mini-game"></div>
 <div class="silex-default-container" id="i463sm-2-2"><h2 class="silex-default-text_projects hgsd-semantic-heading" id="iv9xmt-2-2"><b id="i0ug8u-2-2">.:: WHAT YOU WILL FIND HERE</b></h2><div class="silex-default-container Cards_container" id="iz9maq-2-2"><div class="silex-default-container" id="ihw6ovd-2"><div class="silex-default-container Projects_card" id="imag2et-2"><img alt="" decoding="async" height="741" id="ilbbbl-4-2" src="/assets/thumbs/Download.webp" width="699"/><h3 class="silex-default-text_projects hgsd-semantic-heading" id="iysehzg-2">Free software</h3><div class="silex-default-text_projects" id="i54yg8h-2">There are too much expensive tools and gatekeeping.</div></div><div class="silex-default-container Projects_card" id="ifgwea-2-2"><img alt="" decoding="async" height="700" id="ilbbbl-4-3-2-2" src="/assets/thumbs/Creative.webp" width="685"/><h3 class="silex-default-text_projects hgsd-semantic-heading" id="ih8u9k-2-2">Creativity first</h3><div class="silex-default-text_projects" id="iixvdu-2-2">Be curious, do things!</div></div><div class="silex-default-container Projects_card" id="ixv0eh-2-2"><img alt="" decoding="async" height="692" id="ilbbbl-3-2-2" src="/assets/thumbs/Design.webp" width="735"/><h3 class="silex-default-text_projects hgsd-semantic-heading" id="ifhedh-2-2">Simple design</h3><div class="silex-default-text_projects" id="i2u4fjb-2-2">There are too much confusing and puzzle-like tools.</div></div><div class="silex-default-container Projects_card" id="iepqlq-2-2"><img alt="" decoding="async" height="697" id="ilbbbl-2-4-2" src="/assets/thumbs/Indie.webp" width="796"/><h3 class="silex-default-text_projects hgsd-semantic-heading" id="icyggh-2-2">Home-made</h3><div class="silex-default-text_projects" id="ikxatme-2-2">Because creativity should be free and fun!</div></div></div></div></div>
 <a class="silex-default-container" href="/littleshepcleaner/" id="daily-project-image"><div class="silex-default-text" id="irxhfi">Check out some of my projects! Like this one:</div><img alt="LittleShepCleaner" decoding="async" id="daily-project-images" width="200" height="200" src="/assets/AppIco.png"/></a>
 <div class="silex-default-container" id="iilus2">
 <a class="silex-default-text" href="/blog/" id="if1bl5">Check what's going on!</a><a class="support-link" href="https://ko-fi.com/hermannthegermanshepherd">Support me</a></div>
 </div>
 </main>
+<script id="hgsd-breakout-script">
+(() => {
+  'use strict';
+  const space = document.getElementById('hgsd-breakout-space');
+  const content = space?.closest('.site-content');
+  if (!space || !content) return;
+  // Position the transparent overlay outside the old game wrappers, so their
+  // clipping cannot cut off the heading or description. It never affects layout.
+  if (getComputedStyle(content).position === 'static') content.style.position = 'relative';
+  const layer = document.createElement('div');
+  layer.id = 'hgsd-breakout-layer'; layer.dataset.state = 'ready';
+  layer.innerHTML = '<div id="hgsd-breakout-targets" aria-hidden="true"></div><div id="hgsd-breakout-paddle" aria-hidden="true"></div><button id="hgsd-breakout-ball" type="button" title="Click to play" aria-label="Start breakout"></button><div id="hgsd-breakout-hud" hidden><span role="status" id="hgsd-breakout-status"></span><button type="button" id="hgsd-breakout-again">Play again</button><button type="button" id="hgsd-breakout-stop">Exit (Esc)</button></div>';
+  content.append(layer);
+  const field = layer.querySelector('#hgsd-breakout-targets');
+  const paddle = layer.querySelector('#hgsd-breakout-paddle');
+  const ball = layer.querySelector('#hgsd-breakout-ball');
+  const hud = layer.querySelector('#hgsd-breakout-hud');
+  const status = layer.querySelector('#hgsd-breakout-status');
+  const again = layer.querySelector('#hgsd-breakout-again');
+  const stop = layer.querySelector('#hgsd-breakout-stop');
+  // Set this to the HTTPS URL printed by `npx wrangler deploy` (no trailing slash).
+  const LEADERBOARD_API = 'https://hgsd-breakout-scores.hermanngsdsoftware.workers.dev';
+  const apiConfigured = /^https:\/\/[^/]+(?:\/[^?#]*)?$/i.test(LEADERBOARD_API);
+  const rank = document.createElement('section');
+  rank.id = 'hgsd-breakout-leaderboard'; rank.hidden = true;
+  rank.setAttribute('aria-labelledby','hgsd-rank-title');
+  rank.innerHTML = `<div class="hgsd-rank-heading"><h3 id="hgsd-rank-title">WORLD HIGH SCORES</h3><button type="button" id="hgsd-rank-refresh">Refresh</button></div>
+    <form id="hgsd-rank-form"><label for="hgsd-rank-name">Enter your nickname</label><input id="hgsd-rank-name" name="nickname" type="text" maxlength="48" required autocomplete="off" placeholder="Nickname" /><button id="hgsd-rank-submit" type="submit" disabled>Submit</button></form>
+    <p class="hgsd-rank-note">Your nickname and score will be public. Do not enter personal information.</p>
+    <p id="hgsd-rank-final"></p><p id="hgsd-rank-message" role="status"></p><p id="hgsd-rank-load" role="status"></p>
+    <div class="hgsd-rank-list" tabindex="0" aria-label="Worldwide scores"><table aria-label="Worldwide scores"><thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Score</th></tr></thead><tbody id="hgsd-rank-rows"></tbody></table></div><div class="hgsd-rank-heading"><button type="button" id="hgsd-rank-prev" disabled>Previous</button><button type="button" id="hgsd-rank-next" disabled>Next</button></div>`;
+  layer.append(rank);
+  const rankForm = rank.querySelector('form'), rankName = rank.querySelector('input');
+  const rankSubmit = rank.querySelector('#hgsd-rank-submit'), rankMessage = rank.querySelector('#hgsd-rank-message');
+  const rankLoad = rank.querySelector('#hgsd-rank-load'), rankRows = rank.querySelector('tbody');
+  const rankRefresh = rank.querySelector('#hgsd-rank-refresh');
+  const rankFinal=rank.querySelector('#hgsd-rank-final'), rankPrev=rank.querySelector('#hgsd-rank-prev'), rankNext=rank.querySelector('#hgsd-rank-next');
+  let round = null, loadSequence = 0, rankPage = 0, rankHasMore = false;
+  async function rankRequest(path, body) {
+    if (!apiConfigured) throw new Error('Online scores are not configured yet.');
+    const controller = new AbortController();
+    const timeout = setTimeout(()=>controller.abort(), 12000);
+    try {
+      const opts = {cache:'no-store', credentials:'omit', signal:controller.signal};
+      if (body !== undefined) Object.assign(opts,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const res = await fetch(LEADERBOARD_API.replace(/\/$/,'')+path,opts);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Score service unavailable.');
+      return data;
+    } catch (e) {
+      if (e.name === 'AbortError' || e instanceof TypeError) throw new Error('Connection failed. Please try again.');
+      throw e;
+    } finally { clearTimeout(timeout); }
+  }
+  function updateSubmit() {
+    rankSubmit.disabled = !round || !round.token || round.saving || round.saved || state !== 'finished' || !round.eligible;
+    rankName.disabled = !!(round?.saving || round?.saved);
+  }
+  function newRankRound() {
+    const current = {token:null, error:null, eligible:false, score:0, saving:false, saved:false};
+    round = current; rankName.value = ''; rankMessage.textContent = ''; updateSubmit();
+    if (!apiConfigured) { current.error='Online scores are not configured yet.'; return; }
+    rankRequest('/round',{}).then(data=>{
+      if (typeof data.token !== 'string' || !data.token) throw new Error('Invalid score session.');
+      current.token=data.token;
+      if (round===current && state==='finished') { rankMessage.textContent=''; updateSubmit(); }
+    }).catch(e=>{
+      current.error=e.message;
+      if(round===current && state==='finished') { rankMessage.textContent=current.error+' Start a new game to submit a score.'; updateSubmit(); }
+    });
+  }
+  async function loadRanks(page = rankPage) {
+    const seq = ++loadSequence;
+    rankPrev.disabled = rankNext.disabled = true;
+    rankLoad.textContent = 'Loading worldwide scores…'; rankRefresh.disabled = true;
+    try {
+      const data = await rankRequest('/scores?page='+page);
+      if(seq !== loadSequence || rank.hidden) return;
+      if(!Array.isArray(data.scores)) throw new Error('Invalid leaderboard response.');
+      const rows = document.createDocumentFragment();
+      data.scores.slice(0,50).forEach((item,i)=>{
+        const tr = document.createElement('tr');
+        const position=page*50+i+1;
+        if(position===1)tr.classList.add('hgsd-rank-first');
+        for (const value of [position, item.nickname, item.score]) {
+          const td=document.createElement('td'); td.textContent=String(value); tr.append(td);
+        }
+        rows.append(tr);
+      });
+      rankRows.replaceChildren(rows);
+      rankPage=page; rankHasMore=data.hasMore===true;
+      rankLoad.textContent = data.scores.length ? `Worldwide rankings · Page ${page+1}` : 'No scores yet. Be the first!';
+    } catch(e) { if(seq===loadSequence && !rank.hidden) rankLoad.textContent=e.message; }
+    finally { if(seq===loadSequence) {rankRefresh.disabled=false;rankPrev.disabled=rankPage===0;rankNext.disabled=!rankHasMore;} }
+  }
+  function showRanks(message) {
+    rank.hidden=false; rankRows.replaceChildren(); rank.scrollTop=0; rankPage=0; rankHasMore=false;
+    rankFinal.textContent=`${message} · Your score: ${score}`;
+    if(round) {round.score=score; round.eligible=message==='Game over'||message==='You win!';}
+    rankMessage.textContent=round?.error ? round.error : round?.token ? '' : 'Connecting to the score service…';
+    updateSubmit(); loadRanks();
+  }
+  rankRefresh.addEventListener('click',()=>loadRanks());
+  rankPrev.addEventListener('click',()=>loadRanks(Math.max(0,rankPage-1)));
+  rankNext.addEventListener('click',()=>loadRanks(rankPage+1));
+  rankForm.addEventListener('submit',async e=>{
+    e.preventDefault(); const current=round;
+    if(!current || rankSubmit.disabled) return;
+    const nickname=rankName.value.trim().normalize('NFC');
+    if(!nickname || Array.from(nickname).length>24 || /[\p{Cc}\p{Cf}]/u.test(nickname)) { rankMessage.textContent='Use a nickname of 1–24 visible characters.'; return; }
+    current.saving=true; updateSubmit(); rankMessage.textContent='Submitting…';
+    try {
+      await rankRequest('/scores',{token:current.token,nickname,score:current.score});
+      current.saved=true;
+      if(round===current && state==='finished') {rankMessage.textContent='Score saved publicly!'; loadRanks(0);}
+    } catch(e) {if(round===current && state==='finished') rankMessage.textContent=e.message;}
+    finally {current.saving=false; if(round===current) updateSubmit();}
+  });
+  const R = 7, PH = 12, STEP = 1 / 120, EPS = 1e-7;
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  let W = 0, H = 0, floor = 0, py = 0, pw = 100, px = 0;
+  let x = 0, y = 0, vx = 0, vy = 0, speed = 0, score = 0;
+  let state = 'ready', raf = 0, last = null, lag = 0, dirty = true;
+  let targets = [], rects = [], hitElements = new Set(), pageTargets = [], wrapped = [];
+  let spaceTop = 0;
+  const GIFT_W=22, GIFT_H=25, GIFT_POINTS=5, GIFT_CHANCE=.09;
+  const giftColors=[['#df314b','#ffd65a'],['#31b765','#f24f58'],['#258de2','#ffdd75'],['#ad53df','#ffe27b'],['#ec9b35','#d4f7ff']];
+  let gift=null, bonus=null, giftCooldown=0, bonusAge=0;
+  function clearWinterItems(){ if(gift)gift.el.remove(); if(bonus)bonus.remove(); gift=null; bonus=null; giftCooldown=0; bonusAge=0; }
+  function maybeGift(source){
+    if(gift || giftCooldown>0 || Math.random()>=GIFT_CHANCE) return;
+    const q=rects.find(r=>r.el===source); if(!q)return;
+    const [wrap,ribbon]=giftColors[Math.floor(Math.random()*giftColors.length)];
+    const el=document.createElement('div'); el.className='hgsd-winter-gift'; el.setAttribute('aria-hidden','true');
+    el.innerHTML=`<svg viewBox="0 0 22 25" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><path d="M9 7H4V3H6V2H9V4H11V6H12V4H14V2H17V3H19V7H14" fill="none" stroke="${ribbon}" stroke-width="2"/><path d="M2 9H20V23H2Z" fill="#132238"/><path d="M3 9H19V22H3Z" fill="${wrap}"/><path d="M15 10H19V22H15Z" fill="#000" opacity=".26"/><path d="M1 7H21V12H1Z" fill="${wrap}" stroke="#152333"/><path d="M2 7H20V8H2Z" fill="#fff" opacity=".45"/><path d="M9 7H12V22H9Z M3 15H19V17H3Z" fill="${ribbon}"/><path d="M2 12H20V13H2Z" fill="#000" opacity=".2"/></svg>`;
+    gift={el,x:clamp((q.l+q.r)/2,GIFT_W/2,W-GIFT_W/2),y:Math.min(q.b,py-GIFT_H-1),speed:clamp(H*.28,85,155)};
+    giftCooldown=8+Math.random()*5; layer.append(el); renderGift();
+  }
+  function renderGift(){ if(gift)gift.el.style.transform=`translate(${gift.x-GIFT_W/2}px,${gift.y}px)`; }
+  function stepWinter(dt){
+    giftCooldown=Math.max(0,giftCooldown-dt);
+    if(bonus){bonusAge+=dt; bonus.style.opacity=String(Math.max(0,1-bonusAge/1.1)); bonus.style.transform=`translateY(${-bonusAge*24}px)`; if(bonusAge>=1.1){bonus.remove();bonus=null;}}
+    if(!gift)return;
+    const prev=gift.y; gift.y+=gift.speed*dt;
+    const overlaps=gift.x+GIFT_W/2>=px-pw/2 && gift.x-GIFT_W/2<=px+pw/2;
+    if(overlaps && prev<=py+PH && gift.y+GIFT_H>=py && gift.y<=py+PH){
+      score+=GIFT_POINTS; report();
+      if(bonus)bonus.remove(); bonus=document.createElement('span'); bonus.className='hgsd-winter-bonus'; bonus.setAttribute('aria-hidden','true'); bonus.textContent='+5'; bonus.style.left=`${clamp(gift.x-10,0,W-28)}px`; bonus.style.top=`${py-32}px`; layer.append(bonus); bonusAge=0;
+      gift.el.remove(); gift=null;
+    } else if(gift.y>floor+GIFT_H){gift.el.remove();gift=null;}
+  }
+  const highlightName = 'hgsd-breakout-erased';
+  const supportsHighlights = typeof Highlight === 'function' && !!window.CSS?.highlights;
+  let erased = null;
+  const connected = el => el instanceof Range ? !!el.startContainer.isConnected : el.isConnected;
+  function restorePage() {
+    if (supportsHighlights) CSS.highlights.delete(highlightName);
+    erased = null;
+    for (const {marker, nodes, original} of wrapped) {
+      if (marker.isConnected) { marker.replaceWith(original); for (const n of nodes) n.remove(); }
+    }
+    wrapped = []; pageTargets = [];
+  }
+  function collectPage() {
+    // Only text before the original blank area, inside .site-content.
+    // Range targets keep the original typography, line breaks and link DOM intact.
+    const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    for (let n; (n=walker.nextNode());) {
+      if (!(n.compareDocumentPosition(space) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
+      if (space.contains(n) || layer.contains(n) || !n.data.trim()) continue;
+      const parent = n.parentElement;
+      if (!parent || parent.closest('script,style,noscript,[hidden],[aria-hidden="true"]')) continue;
+      const css = getComputedStyle(parent);
+      if (css.visibility !== 'visible' || css.display === 'none') continue;
+      const range = document.createRange(); range.selectNodeContents(n);
+      if (!range.getClientRects().length) continue;
+      textNodes.push(n);
+    }
+    if (supportsHighlights) { erased = new Highlight(); CSS.highlights.set(highlightName, erased); }
+    const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined,{granularity:'grapheme'}) : null;
+    for (const n of textNodes) {
+      let offset = 0;
+      const parts = segmenter ? Array.from(segmenter.segment(n.data),p=>p.segment) : Array.from(n.data);
+      const nodes = [], fragment = document.createDocumentFragment();
+      const marker = document.createComment('breakout text');
+      if (!supportsHighlights) fragment.append(marker);
+      for (const c of parts) {
+        if (supportsHighlights) {
+          if (!/^\s+$/u.test(c)) { const r=document.createRange(); r.setStart(n,offset); r.setEnd(n,offset+c.length); pageTargets.push(r); }
+        } else {
+          const el = /^\s+$/u.test(c) ? document.createTextNode(c) : document.createElement('span');
+          if (el.nodeType === 1) { el.className='hgsd-breakout-page-char'; el.textContent=c; pageTargets.push(el); }
+          nodes.push(el); fragment.append(el);
+        }
+        offset += c.length;
+      }
+      if (!supportsHighlights) { n.replaceWith(fragment); wrapped.push({marker,nodes,original:n}); }
+    }
+  }
+  function render() {
+    paddle.style.width = `${pw}px`;
+    paddle.style.transform = `translate(${px-pw/2}px,${py}px)`;
+    ball.style.transform = `translate(${x-R}px,${y-R}px)`;
+    renderGift();
+  }
+  function measure() {
+    const oldW = W, oldPy = py;
+    const s = space.getBoundingClientRect(), c = content.getBoundingClientRect();
+    // Keep the original horizontal bounds and bottom; extend only upwards.
+    const top = Math.min(s.top,c.top + content.clientTop);
+    const left = s.left-c.left-content.clientLeft+content.scrollLeft;
+    const offsetTop = top-c.top-content.clientTop+content.scrollTop;
+    layer.style.left = `${left}px`; layer.style.top = `${offsetTop}px`;
+    layer.style.width = `${s.width}px`; layer.style.height = `${s.bottom-top}px`;
+    W = layer.clientWidth; H = layer.clientHeight;
+    if (W < 2*R+2 || H < 80) return false;
+    spaceTop = s.top-top;
+    field.style.top = `${spaceTop+16}px`;
+    rank.style.top = `${spaceTop+5}px`;
+    rank.style.height = `${Math.max(100,s.height-47)}px`;
+    pw = Math.min(W-4, clamp(W*.19, 62, 132));
+    // Bottom of the old space and paddle position remain the same.
+    py = H-40;
+    // The bottom of the paddle is the loss boundary, not the bottom of the space.
+    floor = py + PH;
+    px = clamp(oldW ? px*W/oldW : W/2, pw/2, W-pw/2);
+    if (state === 'playing') {
+      if(gift && oldW && oldW!==W) gift.x=clamp(gift.x*W/oldW,GIFT_W/2,W-GIFT_W/2);
+      if(gift && oldPy && oldPy!==py) gift.y=clamp(gift.y+py-oldPy,0,floor+GIFT_H);
+      if (oldW && oldW !== W) x = clamp(x*W/oldW,R,W-R);
+      if (oldPy && oldPy !== py) y = clamp(y+py-oldPy,R,floor+R);
+    } else { x = px; y = py-R-2; }
+    dirty = true; render(); return true;
+  }
+  function collect() {
+    const letters = document.createElement('div'); letters.className='hgsd-breakout-letters';
+    for (const c of 'HermannGSDsoftware') {
+      const el=document.createElement('span'); el.className='hgsd-breakout-letter';
+      el.textContent=c; letters.append(el); targets.push(el);
+    }
+    const bricks=document.createElement('div'); bricks.className='hgsd-breakout-bricks';
+    for(let i=0;i<32;i++){
+      const el=document.createElement('span'); el.className='hgsd-breakout-brick';
+      bricks.append(el); targets.push(el);
+    }
+    field.append(letters,bricks); dirty=true;
+  }
+  function updateRects() {
+    const result = [];
+    // Batch geometry reads; no layout reads are performed inside the physics loop.
+    const o = layer.getBoundingClientRect(), sx = W/(o.width||1), sy = H/(o.height||1);
+    for (const el of [...targets,...pageTargets]) {
+      if (!connected(el) || hitElements.has(el)) continue;
+      for (const r of el.getClientRects()) {
+        const l = Math.max(0,(r.left-o.left)*sx), t = Math.max(0,(r.top-o.top)*sy);
+        const right = Math.min(W,(r.right-o.left)*sx), b = Math.min(floor,(r.bottom-o.top)*sy);
+        if (right-l > .15 && b-t > .15) result.push({l,t,r:right,b,el});
+      }
+    }
+    rects = result; dirty = false;
+  }
+  function restore() {
+    clearWinterItems();
+    restorePage();
+    for (const el of targets) el.classList.remove('hgsd-breakout-hit');
+    hitElements.clear(); rects=[]; dirty=true;
+  }
+  function setState(next) {
+    hud.style.bottom = '';
+    state = next; layer.dataset.state = next;
+    if(next !== 'finished') { rank.hidden=true; ++loadSequence; }
+    ball.hidden = next === 'finished';
+    ball.tabIndex = next === 'ready' ? 0 : -1;
+    hud.hidden = next === 'ready'; again.hidden = next === 'playing';
+    stop.textContent = next === 'playing' ? 'Exit (Esc)' : 'Close';
+  }
+  function report(message = '') { status.textContent = `${message ? message+' · ' : ''}Score: ${score}`; }
+  function cancelLoop() { if (raf) cancelAnimationFrame(raf); raf=0; last=null; lag=0; }
+  function finish(message) {
+    cancelLoop(); setState('finished'); restore(); report(message); measure(); showRanks(message);
+  }
+  function reset() { round=null; cancelLoop(); setState('ready'); restore(); score=0; measure(); }
+  function start() {
+    if (state === 'playing' || document.hidden || !measure()) return;
+    restore(); score=0; report();
+    // Launch without changing the paddle or playfield geometry.
+    const launchX=x;
+    setState('playing'); ball.blur(); collectPage(); measure(); updateRects();
+    if (!rects.length) { finish('No targets'); return; }
+    x=clamp(launchX,R,W-R); y=clamp(py-R-2,R,floor-R);
+    speed=clamp(Math.max(W*.42,H*.34), 285, 570);
+    const angle=(Math.random()<.5?-1:1)*.34;
+    vx=Math.sin(angle)*speed; vy=-Math.cos(angle)*speed;
+    newRankRound(); render(); queue();
+  }
+  // Swept circle vs rectangle: test the four faces and the four rounded corners.
+  // Return first approaching contact in seconds; no tunnelling through small letters.
+  function sweep(b, limit) {
+    const qx=clamp(x,b.l,b.r), qy=clamp(y,b.t,b.b), dx=x-qx, dy=y-qy;
+    const d2=dx*dx+dy*dy;
+    let best=null;
+    function candidate(t,nx,ny) {
+      if (t < -EPS || t > limit+EPS || vx*nx+vy*ny >= -EPS) return;
+      t=Math.max(0,t); if (!best || t<best.time) best={time:t,nx,ny};
+    }
+    if (d2 < R*R-EPS) {
+      if (d2>EPS) { const d=Math.sqrt(d2); candidate(0,dx/d,dy/d); }
+      else {
+        const sides=[[x-b.l,-1,0],[b.r-x,1,0],[y-b.t,0,-1],[b.b-y,0,1]].sort((a,b)=>a[0]-b[0]);
+        for (const [,nx,ny] of sides) candidate(0,nx,ny);
+      }
+    }
+    if (vx>EPS) { const t=(b.l-R-x)/vx, at=y+vy*t; if(at>=b.t-EPS&&at<=b.b+EPS) candidate(t,-1,0); }
+    if (vx<-EPS) { const t=(b.r+R-x)/vx, at=y+vy*t; if(at>=b.t-EPS&&at<=b.b+EPS) candidate(t,1,0); }
+    if (vy>EPS) { const t=(b.t-R-y)/vy, at=x+vx*t; if(at>=b.l-EPS&&at<=b.r+EPS) candidate(t,0,-1); }
+    if (vy<-EPS) { const t=(b.b+R-y)/vy, at=x+vx*t; if(at>=b.l-EPS&&at<=b.r+EPS) candidate(t,0,1); }
+    const aa=vx*vx+vy*vy;
+    if (aa>EPS) for (const [cx,cy,sx,sy] of [[b.l,b.t,-1,-1],[b.r,b.t,1,-1],[b.l,b.b,-1,1],[b.r,b.b,1,1]]) {
+      const dx=x-cx,dy=y-cy, bb=dx*vx+dy*vy, cc=dx*dx+dy*dy-R*R, disc=bb*bb-aa*cc;
+      if(disc<0) continue;
+      const t=(-bb-Math.sqrt(disc))/aa, nx=(dx+vx*t)/R, ny=(dy+vy*t)/R;
+      if(nx*sx>=-EPS&&ny*sy>=-EPS) candidate(t,nx,ny);
+    }
+    return best;
+  }
+  function normalize() {
+    const d=Math.hypot(vx,vy)||1; vx=vx/d*speed; vy=vy/d*speed;
+    // Avoid endless nearly horizontal rebounds.
+    if(Math.abs(vy)<speed*.19){vy=(vy<0?-1:1)*speed*.19;vx=(vx<0?-1:1)*Math.sqrt(speed*speed-vy*vy);}
+  }
+  function hit(el) {
+    if (hitElements.has(el)) return;
+    hitElements.add(el);
+    if (el instanceof Range) erased?.add(el); else el.classList.add('hgsd-breakout-hit');
+    score++;
+    maybeGift(el);
+    report(); speed=Math.min(760,speed+Math.max(.25,speed*.0015));
+  }
+  function step(dt) {
+    let remaining=dt;
+    for (let iteration=0; iteration<10 && remaining>EPS && state==='playing'; iteration++) {
+      let best=null;
+      const consider=(time,nx,ny,kind,el=null)=>{
+        if(time < -EPS || time>remaining+EPS) return;
+        time=Math.max(0,time);
+        if(!best||time<best.time-EPS) best={time,nx,ny,kind,el};
+      };
+      if(vx<0) consider((R-x)/vx,1,0,'wall');
+      if(vx>0) consider((W-R-x)/vx,-1,0,'wall');
+      if(vy<0) consider((R-y)/vy,0,1,'wall');
+      if(vy>0) {
+        // A ball that has passed entirely below the paddle cannot be rescued.
+        if(y-R>=floor-EPS){finish('Game over');return;}
+        const p=sweep({l:px-pw/2,r:px+pw/2,t:py,b:py+PH},remaining);
+        if(p && p.ny<-.01) consider(p.time,p.nx,p.ny,'paddle');
+        // End as soon as the top of the ball crosses the paddle's lower edge.
+        consider((floor+R-y)/vy,0,0,'loss');
+      }
+      const l=Math.min(x,x+vx*remaining)-R, r=Math.max(x,x+vx*remaining)+R;
+      const t=Math.min(y,y+vy*remaining)-R, b=Math.max(y,y+vy*remaining)+R;
+      for(const q of rects) {
+        if(hitElements.has(q.el)||!connected(q.el)||q.r<l||q.l>r||q.b<t||q.t>b) continue;
+        const h=sweep(q,remaining); if(h) consider(h.time,h.nx,h.ny,'target',q.el);
+      }
+      if(!best){x+=vx*remaining;y+=vy*remaining;break;}
+      x+=vx*best.time;y+=vy*best.time;remaining-=best.time;
+      if(best.kind==='loss'){finish('Game over');return;}
+      if(best.kind==='paddle'){
+        const angle=clamp((x-px)/(pw/2),-1,1)*1.12;
+        vx=Math.sin(angle)*speed;vy=-Math.cos(angle)*speed;
+        y=Math.min(y,py-R-.05);
+      }else{
+        const dot=vx*best.nx+vy*best.ny;vx-=2*dot*best.nx;vy-=2*dot*best.ny;
+        if(best.kind==='target'){
+          hit(best.el);
+          if(rects.every(q=>hitElements.has(q.el)||!connected(q.el))){finish('You win!');return;}
+        }
+        normalize();x+=best.nx*.03;y+=best.ny*.03;
+      }
+      x=clamp(x,R,W-R);y=Math.max(R,y);
+      remaining=Math.max(0,remaining-1e-6);
+    }
+  }
+  function queue(){if(!raf&&state==='playing'&&!document.hidden)raf=requestAnimationFrame(tick);}
+  function tick(now){
+    raf=0;if(state!=='playing'||document.hidden)return;
+    if(dirty)updateRects();
+    if(!rects.some(q=>!hitElements.has(q.el)&&connected(q.el))){finish('You win!');return;}
+    lag+=last===null?0:clamp((now-last)/1000,0,.05);last=now;
+    while(lag>=STEP&&state==='playing'){lag-=STEP;step(STEP);if(state==='playing')stepWinter(STEP);}
+    if(state==='playing'){render();queue();}
+  }
+  function pointer(e){
+    if(!W||e.isPrimary===false||state==='finished')return;
+    const o=layer.getBoundingClientRect();if(!o.width)return;
+    if(state!=='playing'){
+      const s=space.getBoundingClientRect();
+      if(e.clientY<s.top||e.clientY>s.bottom||e.clientX<o.left||e.clientX>o.right||e.pointerType==='touch')return;
+      // Do not move the ball out from under a pointer trying to click it.
+      if(e.target===ball)return;
+    }
+    if(state==='playing' && (e.clientY<o.top || e.clientY>o.bottom)) return;
+    px=clamp((e.clientX-o.left)*W/o.width,pw/2,W-pw/2);
+    if(state!=='playing'){x=px;y=py-R-2;}render();
+  }
+  if(typeof ResizeObserver==='function'){
+    const ro=new ResizeObserver(()=>measure());ro.observe(space);ro.observe(content);
+  }
+  window.addEventListener('resize',measure,{passive:true});
+  if(document.fonts){document.fonts.ready.then(measure);document.fonts.addEventListener?.('loadingdone',measure);}
+  window.addEventListener('pointermove',pointer,{passive:true});
+  layer.addEventListener('pointerdown',e=>{if(state==='playing'&&e.pointerType==='touch')pointer(e);},{passive:true});
+  ball.addEventListener('click',start);again.addEventListener('click',start);stop.addEventListener('click',reset);
+  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&state!=='ready'){e.preventDefault();reset();} else if(state==='playing' && (e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();px=clamp(px+(e.key==='ArrowLeft'?-1:1)*Math.max(16,W*.045),pw/2,W-pw/2);render();}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelLoop();else{measure();queue();}});
+  window.addEventListener('pagehide',cancelLoop);
+  window.addEventListener('pageshow',()=>{measure();queue();});
+  collect(); measure();
+})();
+</script>
 </body>
 </html>
 
