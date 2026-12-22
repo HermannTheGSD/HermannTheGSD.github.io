@@ -204,7 +204,7 @@
 }
 .hgsd-breakout-brick::before { content:""; position:absolute; left:-1px; right:-1px; height:7px; top:-2px; background: repeating-linear-gradient(90deg,transparent 0 9px,#b6d9f070 9px 11px,transparent 11px 18px),linear-gradient(#fff 0 45%,#e0f3ff 46% 75%,#9cc5e9 76%); clip-path:polygon(0 45%,3% 45%,3% 15%,9% 15%,9% 32%,16% 32%,16% 0,24% 0,24% 30%,33% 30%,33% 12%,43% 12%,43% 40%,52% 40%,52% 0,62% 0,62% 28%,71% 28%,71% 9%,82% 9%,82% 30%,92% 30%,92% 5%,97% 5%,97% 36%,100% 36%,100% 85%,90% 85%,90% 100%,74% 100%,74% 70%,62% 70%,62% 100%,45% 100%,45% 80%,31% 80%,31% 100%,15% 100%,15% 75%,0 75%); }
 .hgsd-breakout-brick::after { content:""; position:absolute; inset:5px 0 -3px; background:repeating-linear-gradient(90deg,transparent 0 26px,#b9e8ff 26px 28px,transparent 28px 47px); clip-path:polygon(0 0,100% 0,100% 24%,0 24%,0 100%,100% 100%,100% 82%,0 82%); opacity:.72; }
-#hgsd-breakout-ball { border-color:#e3f6ff; background:radial-gradient(circle at 30% 23%,#fff 0 18%,transparent 20%),radial-gradient(circle at 65% 33%,#e1efff 0 10%,transparent 12%),radial-gradient(circle at 34% 65%,#c2d8ed 0 9%,transparent 11%),radial-gradient(circle at 43% 35%,#fff 0 30%,#dceaf8 54%,#9ebbd6 80%,#7192b5 100%); box-shadow:0 0 8px #b5e5ffbd; }
+#hgsd-breakout-ball { border:2px solid #000; background:radial-gradient(circle at 30% 23%,#fff 0 18%,transparent 20%),radial-gradient(circle at 65% 33%,#e1efff 0 10%,transparent 12%),radial-gradient(circle at 34% 65%,#c2d8ed 0 9%,transparent 11%),radial-gradient(circle at 43% 35%,#fff 0 30%,#dceaf8 54%,#9ebbd6 80%,#7192b5 100%); box-shadow:0 0 8px #b5e5ffbd; }
 #hgsd-breakout-paddle {
   height: 14px;
   border: 1px solid #cdefff;
@@ -326,7 +326,7 @@
   const rankFinal=rank.querySelector('#hgsd-rank-final'), rankPrev=rank.querySelector('#hgsd-rank-prev'), rankNext=rank.querySelector('#hgsd-rank-next');
   let round = null, loadSequence = 0, rankPage = 0, rankHasMore = false;
   // Load each short effect once. Unlock audio inside the launch gesture.
-  const effects = {zap:'/assets/zap1.mp3', pickup:'/assets/pickup1.mp3', gameover:'/assets/gameover1.mp3'};
+  const effects = {zap:'/assets/zap1.mp3', pickup:'/assets/pickup1.mp3', gameover:'/assets/gameover1.mp3', block:'/assets/block1.mp3'};
   const buffers = new Map();
   let audio;
   function enableSounds() {
@@ -660,6 +660,7 @@
   function hit(el) {
     if (hitElements.has(el)) return;
     hitElements.add(el);
+    playSound('block');
     if (el instanceof Range) erased?.add(el); else el.classList.add('hgsd-breakout-hit');
     score++;
     maybeGift(el);
