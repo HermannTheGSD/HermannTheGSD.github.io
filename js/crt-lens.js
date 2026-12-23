@@ -101,11 +101,52 @@
       ...point,ctrlKey:e.ctrlKey,metaKey:e.metaKey,shiftKey:e.shiftKey,altKey:e.altKey}));
   },true);
   function schedule() { if (!frame) frame = requestAnimationFrame(render); }
+  // Keep the same setting across pages, including pages restored from history.
+  const keyName = 'hgsd.crt.curvature.v1';
+  function loadValue() {
+    for (const name of ['localStorage','sessionStorage']) {
+      try {
+        const raw = window[name].getItem(keyName);
+        if (raw === null) continue;
+        const n = Number(raw);
+        return Number.isInteger(n) && Math.abs(n) <= 100 ? n : 0;
+      } catch { /* Storage may be disabled. */ }
+    }
+    return 0;
+  }
+  function saveValue() {
+    for (const name of ['localStorage','sessionStorage']) {
+      try {
+        window[name].setItem(keyName, String(value));
+        return;
+      } catch { /* The dial still works without storage. */ }
+    }
+  }
+  function restore() {
+    value = loadValue();
+    if (frame) cancelAnimationFrame(frame);
+    render();
+  }
   function set(v) {
-    value = Math.max(-100, Math.min(100, Math.round(v)));
+    const next = Math.max(-100, Math.min(100, Math.round(v)));
+    if (value === next) return;
+    value = next;
+    if (!drag) saveValue();
+    else drag.changed = true;
     schedule();
   }
-  render();
+  function finishDrag() {
+    if (drag?.changed) saveValue();
+    drag = null;
+  }
+  restore();
+  window.addEventListener('pagehide', finishDrag);
+  window.addEventListener('pageshow', e => {
+    if (e.persisted) restore();
+  });
+  window.addEventListener('storage', e => {
+    if (!drag && (e.key === keyName || e.key === null)) restore();
+  });
   window.addEventListener('resize',schedule);
   dial.addEventListener('pointerdown', e => {
     if (drag || !e.isPrimary || e.button !== 0) return;
@@ -131,7 +172,7 @@
     drag.start=Math.max(-100, Math.min(100, drag.start+Math.atan2(Math.sin(delta),Math.cos(delta))*180/Math.PI/1.35));
     set(drag.start);
   });
-  function release(e) { if (drag && drag.id===e.pointerId) drag=null; }
+  function release(e) { if (drag && drag.id===e.pointerId) finishDrag(); }
   for (const event of ['pointerup','pointercancel','lostpointercapture']) dial.addEventListener(event,release);
   dial.addEventListener('dblclick',()=>set(0));
   dial.addEventListener('wheel',e=>{
