@@ -97,6 +97,7 @@ export function resetWindows() {
     sync(win);
   }
   saveLayout();
+  document.body.scrollTo(0, 0);
   window.scrollTo(0, 0);
 }
 function drag(handle, panel, move, finish) {
@@ -170,12 +171,15 @@ function resizeWindow(win, state) {
       const r = win.getBoundingClientRect();
       grab = { id: e.pointerId, x: e.clientX, y: e.clientY,
         left: r.left, right: r.right, top: r.top, bottom: r.bottom,
-        width: r.width, height: r.height, scrollX, scrollY };
+        width: r.width, height: r.height, scrollX: window.scrollX + document.body.scrollLeft,
+        scrollY: window.scrollY + document.body.scrollTop };
       handle.setPointerCapture(e.pointerId);
       win.classList.add("resizing");
     });
     handle.addEventListener("pointermove", e => {
       if (grab?.id !== e.pointerId) return;
+      const scrollX = window.scrollX + document.body.scrollLeft;
+      const scrollY = window.scrollY + document.body.scrollTop;
       const dx = e.clientX - grab.x + scrollX - grab.scrollX;
       const dy = e.clientY - grab.y + scrollY - grab.scrollY;
       const west = dir.includes("w"), north = dir.includes("n");
