@@ -242,7 +242,8 @@
 <link rel="stylesheet" href="/css/site-banner.css">
 <script async="" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6300789199350037" crossorigin="anonymous"></script>
 <script defer="" src="/js/site-banner.js?v=9609304116"></script>
-<link rel="stylesheet" href="/css/screenborder.css?v=1" media="screen">
+<link rel="stylesheet" href="/css/screenborder.css?v=2" media="screen">
+<script defer src="/js/crt-lens.js?v=1"></script>
 </head>
 <body class="hgsd-sidebar-page hgsd-sidebar-framed">
 <header class="hgsd-site-header" role="banner">
@@ -723,15 +724,16 @@
   }
   function pointer(e){
     if(!W||e.isPrimary===false||state==='finished')return;
+    const {clientX,clientY}=window.hgsdScreenPoint?.(e) || e;
     const o=layer.getBoundingClientRect();if(!o.width)return;
     if(state!=='playing'){
       const s=space.getBoundingClientRect();
-      if(e.clientY<s.top||e.clientY>s.bottom||e.clientX<o.left||e.clientX>o.right||e.pointerType==='touch')return;
+      if(clientY<s.top||clientY>s.bottom||clientX<o.left||clientX>o.right||e.pointerType==='touch')return;
       // Do not move the ball out from under a pointer trying to click it.
-      if(e.target===ball)return;
+      if(document.elementFromPoint(clientX,clientY)===ball)return;
     }
-    if(state==='playing' && (e.clientY<o.top || e.clientY>o.bottom)) return;
-    px=clamp((e.clientX-o.left)*W/o.width,pw/2,W-pw/2);
+    if(state==='playing' && (clientY<o.top || clientY>o.bottom)) return;
+    px=clamp((clientX-o.left)*W/o.width,pw/2,W-pw/2);
     if(state!=='playing'){x=px;y=py-R-2;}render();
   }
   if(typeof ResizeObserver==='function'){

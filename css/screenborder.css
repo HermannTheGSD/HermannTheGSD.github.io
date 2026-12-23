@@ -92,3 +92,49 @@ body .floating-chat-kofi-popup-iframe {
   .hgsd-sidebar-framed .site-content > .hgsd-page-title { font-size:20px; padding: 7px; }
   .hgsd-sidebar-framed .hgsd-site-sidebar .hgsd-visitor-info :is(.hgsd-visitor-note,.hgsd-visitor-heading,.hgsd-visitor-lookup) { font-size:11px; }
 }
+
+/* The bezel, optical control and scrolling screen are siblings. */
+#crt-dial {
+  all: initial;
+  position: fixed;
+  z-index: 2147483647;
+  left: 50%;
+  top: 95%;
+  transform: translate(-50%, -50%);
+  width: min(7vh, 22vw, 160px);
+  width: min(7dvh, 22vw, 160px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #282620;
+  box-shadow: 0 1px 1px #fff8, 0 0 0 2px #302c25, 1px 3px 5px #000b;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+#crt-dial:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+#crt-dial:active { cursor: grabbing; }
+#crt-dial::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../assets/knob1.png") center / contain no-repeat;
+  transform: rotate(calc(138deg + var(--turn, 0deg)));
+}
+#crt-dial::after {
+  content: attr(aria-valuetext);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 600 12px/1.5 monospace;
+  color: #fff;
+  background: #111e;
+  border-radius: 4px;
+  padding: 2px 8px;
+  pointer-events: none;
+  visibility: hidden;
+}
+#crt-dial:is(:hover,:active,:focus-visible)::after { visibility: visible; }
+html:root > body.crt-curved { filter: url("#crt-optics"); }
