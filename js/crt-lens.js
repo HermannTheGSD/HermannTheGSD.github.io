@@ -116,6 +116,9 @@
   window.hgsdScreenPoint=sourcePoint;
   const targets='a[href], .hgsd-site-sidebar button, #hgsd-breakout-layer button, .hgsd-gallery button';
   if (!tool) document.addEventListener('click',e=>{
+    // Keyboard activation in Firefox can have detail=1 and no pointer.
+    // Keep the focused link as the target instead of looking at pixel (0,0).
+    if (e.pointerId === -1 || e.mozInputSource === 6) return;
     if (!value || !e.isTrusted || !e.detail || e.button || e.defaultPrevented ||
         !screen.contains(e.target) || e.target.closest('dialog, [popover], iframe, ins.adsbygoogle')) return;
     const point=sourcePoint(e);

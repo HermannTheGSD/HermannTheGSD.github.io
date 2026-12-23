@@ -1,0 +1,43 @@
+/* Standalone editors. The site link and ad occupy their own rows. */
+html:root { scrollbar-gutter:auto; }
+body.online-tool {
+  margin:0; padding:0; width:100%; max-width:none; min-width:0;
+  min-height:100vh; min-height:100dvh; box-sizing:border-box;
+}
+.online-tool > .tool-site-bar {
+  display:flex; align-items:center; padding:4px 12px;
+  background:#000; border-bottom:1px solid #26342a;
+}
+.online-tool > .tool-site-bar a {
+  display:inline-flex; align-items:center; gap:8px; max-width:100%;
+  color:#1bff00; text-decoration:none; overflow-wrap:anywhere;
+  font:700 clamp(14px,1.3vw,18px)/1.2 Arial,sans-serif;
+}
+.tool-site-bar img { width:34px; height:34px; object-fit:contain; }
+.tool-site-bar a:hover { text-decoration:underline; }
+.tool-site-bar a:focus-visible { outline:2px solid #1bff00; }
+.online-tool > #hgsd-banner {
+  position:static; background:#000; padding:3px 0 8px;
+  width:100%; height:auto; min-width:0;
+}
+.online-tool #hgsd-banner .hgsd-display { max-width:100%; }
+body.online-tool > :is(header,main,footer,#dock,.hgsd-online-header) {
+  box-sizing:border-box; width:100%; max-width:none; min-width:0; margin-inline:0;
+}
+body.tool-fx > main.shell { margin:0; border-radius:0; }
+body.tool-fx > .hgsd-online-header { padding:8px 14px; margin-bottom:0; }
+body.tool-focus > main { border-radius:0; }
+body.tool-restore {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:max-content max-content max-content minmax(420px,1fr) max-content;
+  height:100dvh;
+}
+.tool-restore > header { grid-row:3; }
+.tool-restore > main { grid-row:4; }
+.tool-restore > footer { grid-row:5; }
+.tool-restore .hgsd-restore-brand { margin-right:auto; min-width:0; }
+.tool-restore header h1 { flex-wrap:wrap; }
+@media (max-width:640px) {
+  body.tool-restore { grid-template-rows:max-content max-content max-content minmax(580px,1fr) max-content; }
+}
