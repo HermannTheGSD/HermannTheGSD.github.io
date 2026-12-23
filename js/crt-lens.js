@@ -13,16 +13,18 @@
     '<feImage x="0%" y="0%" width="100%" height="100%" preserveAspectRatio="none" result="field"/>' +
     '<feDisplacementMap in="SourceGraphic" in2="field" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></defs>';
   const image = svg.querySelector('feImage'), warp = svg.querySelector('feDisplacementMap');
-  const dial = document.createElement('div');
-  dial.id = 'crt-dial';
-  dial.tabIndex = 0;
-  dial.setAttribute('role','slider');
-  dial.setAttribute('aria-label','Screen curvature');
-  dial.setAttribute('aria-valuemin','-100');
-  dial.setAttribute('aria-valuemax','100');
-  dial.title = 'Screen curvature · Drag or scroll · Double-click to reset';
-  root.append(svg, dial);
+  const tool = screen.matches('.hgsd-sidebar-music,.hgsd-sidebar-restore,.hgsd-sidebar-fx,.hgsd-sidebar-focus');
+  const glass = document.createElement('div');
+  glass.id='crt-glass';
+  glass.hidden=true;
+  glass.setAttribute('aria-hidden','true');
+  root.append(tool ? glass : svg);
 
+  const controls = [
+    {id:'crt-dial', name:'Curvature', key:'curvature'},
+    {id:'crt-vertical', name:'Vertical', key:'vertical'},
+    {id:'crt-horizontal', name:'Horizontal', key:'horizontal'}
+  ];
   let value = 0, drag = null, frame = 0, lastKey = '';
   const maps = new Map();
   // Inverse radial sampling. The convex field anchors the four side
@@ -51,9 +53,37 @@
   }
   function render() {
     frame = 0;
-    dial.style.setProperty('--turn', value*1.35+'deg');
-    dial.setAttribute('aria-valuenow',value);
-    dial.setAttribute('aria-valuetext',value ? (value>0?'Convex +':'Concave ')+value : 'Flat 0');
+    for (const {dial,n,name} of controls) {
+      dial.style.setProperty('--turn',n*1.35+'deg');
+      dial.setAttribute('aria-valuenow',n);
+      const text=name+' '+(n>0?'+':'')+n;
+      dial.setAttribute('aria-valuetext',text);
+      dial.firstChild.textContent=text;
+    }
+    // Move the entire scrollport. Equal and opposite inset changes keep
+    // its width and height constant, so a drag never rewraps the text.
+    const dy = controls[1].n * .025, dx = controls[2].n * .02;
+    screen.style.setProperty('--crt-up',(2.5-dy)+'%');
+    screen.style.setProperty('--crt-down',(2.5+dy)+'%');
+    screen.style.setProperty('--crt-left',(2-dx)+'%');
+    screen.style.setProperty('--crt-right',(2+dx)+'%');
+    const curvature=controls[0].n;
+    value=tool ? 0 : curvature;
+    if (tool) {
+      glass.hidden=!curvature;
+      if (!curvature) return;
+      const r=screen.getBoundingClientRect();
+      const depth=Math.abs(curvature)/100;
+      Object.assign(glass.style,{
+        left:r.left+'px', top:r.top+'px',width:r.width+'px',height:r.height+'px',
+        borderRadius:curvature>0 ? (depth*7)+'%' : '0',
+        boxShadow:curvature>0 ? 'inset 0 0 '+(28*depth)+'px rgba(0,0,0,.68)' : 'none',
+        background:curvature<0 ? ['top','bottom','left','right'].map(side=>
+          'radial-gradient(ellipse '+(['top','bottom'].includes(side)?'54% 5%':'4% 54%')+
+          ' at '+side+', rgba(0,0,0,'+(.6*depth)+'), transparent)').join(',') : 'none'
+      });
+      return;
+    }
     if (!value) {
       screen.classList.remove('crt-curved');
       return;
@@ -85,7 +115,7 @@
   }
   window.hgsdScreenPoint=sourcePoint;
   const targets='a[href], .hgsd-site-sidebar button, #hgsd-breakout-layer button, .hgsd-gallery button';
-  document.addEventListener('click',e=>{
+  if (!tool) document.addEventListener('click',e=>{
     if (!value || !e.isTrusted || !e.detail || e.button || e.defaultPrevented ||
         !screen.contains(e.target) || e.target.closest('dialog, [popover], iframe, ins.adsbygoogle')) return;
     const point=sourcePoint(e);
@@ -102,11 +132,11 @@
   },true);
   function schedule() { if (!frame) frame = requestAnimationFrame(render); }
   // Keep the same setting across pages, including pages restored from history.
-  const keyName = 'hgsd.crt.curvature.v1';
-  function loadValue() {
+  const storageKey = c => 'hgsd.crt.'+c.key+'.v1';
+  function loadValue(c) {
     for (const name of ['localStorage','sessionStorage']) {
       try {
-        const raw = window[name].getItem(keyName);
+        const raw = window[name].getItem(storageKey(c));
         if (raw === null) continue;
         const n = Number(raw);
         return Number.isInteger(n) && Math.abs(n) <= 100 ? n : 0;
@@ -114,79 +144,100 @@
     }
     return 0;
   }
-  function saveValue() {
+  function saveValue(c) {
     for (const name of ['localStorage','sessionStorage']) {
       try {
-        window[name].setItem(keyName, String(value));
+        window[name].setItem(storageKey(c), String(c.n));
         return;
       } catch { /* The dial still works without storage. */ }
     }
   }
   function restore() {
-    value = loadValue();
+    for (const c of controls) c.n = loadValue(c);
     if (frame) cancelAnimationFrame(frame);
     render();
   }
-  function set(v) {
+  function set(c,v) {
     const next = Math.max(-100, Math.min(100, Math.round(v)));
-    if (value === next) return;
-    value = next;
-    if (!drag) saveValue();
-    else drag.changed = true;
+    if (c.n===next) return;
+    c.n=next;
+    if (drag?.control===c) drag.changed=true;
+    else saveValue(c);
     schedule();
   }
   function finishDrag() {
-    if (drag?.changed) saveValue();
-    drag = null;
+    if (drag?.changed) saveValue(drag.control);
+    drag=null;
   }
+
+  function install(c,slot) {
+    const dial=c.dial=document.createElement('div');
+    dial.className='crt-knob';
+    dial.id=c.id;
+    dial.style.setProperty('--slot',slot);
+    dial.tabIndex=0;
+    dial.setAttribute('role','slider');
+    dial.setAttribute('aria-label',c.name);
+    dial.setAttribute('aria-valuemin','-100');
+    dial.setAttribute('aria-valuemax','100');
+    if (slot===1) dial.setAttribute('aria-orientation','vertical');
+    dial.setAttribute('aria-description','Drag or scroll. Double-click to reset.');
+    dial.append(document.createElement('span'));
+    root.append(dial);
+    dial.addEventListener('pointerdown', e=>{
+      if (drag || !e.isPrimary || e.button!==0) return;
+      const r=dial.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+      const x=e.clientX-cx,y=e.clientY-cy, distance=Math.hypot(x,y);
+      drag={control:c,id:e.pointerId,x:e.clientX,y:e.clientY,cx,cy,start:c.n,
+        angle:Math.atan2(y,x),circular:distance>r.width*.23 && distance<=r.width*.55,
+        radius:r.width/2};
+      dial.setPointerCapture(e.pointerId);
+      dial.focus({preventScroll:true});
+    });
+    dial.addEventListener('pointermove', e=>{
+      e.stopPropagation();
+      if (drag?.control!==c || drag.id!==e.pointerId) return;
+      if (!drag.circular) {
+        const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+        // Horizontal dragging also allows downward adjustment near the window edge.
+        const vertical = Math.abs(dx)>Math.abs(dy) ? dx : dy;
+        set(c,drag.start+(slot===1 ? vertical : slot===2 ? dx : dx-dy));
+        return;
+      }
+      const x=e.clientX-drag.cx,y=e.clientY-drag.cy;
+      if (Math.hypot(x,y)<drag.radius*.18) return;
+      const angle=Math.atan2(y,x),delta=angle-drag.angle;
+      drag.angle=angle;
+      drag.start=Math.max(-100,Math.min(100,drag.start+Math.atan2(Math.sin(delta),Math.cos(delta))*180/Math.PI/1.35));
+      set(c,drag.start);
+    });
+    for (const event of ['pointerup','pointercancel','lostpointercapture']) {
+      dial.addEventListener(event,e=>{if (drag?.id===e.pointerId) finishDrag();});
+    }
+    dial.addEventListener('dblclick',()=>set(c,0));
+    dial.addEventListener('wheel',e=>{
+      if (e.ctrlKey || !e.deltaY) return;
+      e.preventDefault();
+      set(c,c.n+Math.sign(e.deltaY)*(slot===1 ? 5 : -5));
+    },{passive:false});
+    dial.addEventListener('keydown',e=>{
+      const step=e.shiftKey?10:1, up=slot===1 ? -step : step;
+      const keys={ArrowUp:c.n+up,ArrowDown:c.n-up,ArrowRight:c.n+step,ArrowLeft:c.n-step,
+        Home:-100,End:100,Enter:0,'0':0,' ':0};
+      if (!Object.hasOwn(keys,e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      set(c,keys[e.key]);
+    });
+  }
+  controls.forEach(install);
   restore();
-  window.addEventListener('pagehide', finishDrag);
-  window.addEventListener('pageshow', e => {
-    if (e.persisted) restore();
-  });
-  window.addEventListener('storage', e => {
-    if (!drag && (e.key === keyName || e.key === null)) restore();
+  window.addEventListener('pagehide',finishDrag);
+  window.addEventListener('pageshow',e=>{if (e.persisted) restore();});
+  window.addEventListener('storage',e=>{
+    if (e.key!==null && !controls.some(c=>storageKey(c)===e.key)) return;
+    for (const c of controls) if (drag?.control!==c) c.n=loadValue(c);
+    schedule();
   });
   window.addEventListener('resize',schedule);
-  dial.addEventListener('pointerdown', e => {
-    if (drag || !e.isPrimary || e.button !== 0) return;
-    const r = dial.getBoundingClientRect();
-    const x = e.clientX-r.left-r.width/2, y = e.clientY-r.top-r.height/2;
-    drag = {id:e.pointerId,x:e.clientX,y:e.clientY,cx:r.left+r.width/2,cy:r.top+r.height/2,
-      start:value, angle:Math.atan2(y,x), circular:Math.hypot(x,y)>r.width*.23, radius:r.width/2};
-    dial.setPointerCapture(e.pointerId);
-    dial.focus({preventScroll:true});
-  });
-  dial.addEventListener('pointermove', e => {
-    if (!drag || drag.id !== e.pointerId) return;
-    e.stopPropagation();
-    if (!drag.circular) {
-      // A grab near the spindle uses a linear drag to avoid an angular jump.
-      set(drag.start + (e.clientX-drag.x+drag.y-e.clientY)*100/Math.max(80,drag.radius*3));
-      return;
-    }
-    const x=e.clientX-drag.cx, y=e.clientY-drag.cy;
-    if (Math.hypot(x,y)<drag.radius*.18) return;
-    const angle=Math.atan2(y,x), delta=angle-drag.angle;
-    drag.angle=angle;
-    drag.start=Math.max(-100, Math.min(100, drag.start+Math.atan2(Math.sin(delta),Math.cos(delta))*180/Math.PI/1.35));
-    set(drag.start);
-  });
-  function release(e) { if (drag && drag.id===e.pointerId) finishDrag(); }
-  for (const event of ['pointerup','pointercancel','lostpointercapture']) dial.addEventListener(event,release);
-  dial.addEventListener('dblclick',()=>set(0));
-  dial.addEventListener('wheel',e=>{
-    if (e.ctrlKey || !e.deltaY) return;
-    e.preventDefault();
-    set(value-Math.sign(e.deltaY)*5);
-  },{passive:false});
-  dial.addEventListener('keydown',e=>{
-    const step=e.shiftKey?10:1;
-    const keys={ArrowUp:value+step,ArrowRight:value+step,ArrowDown:value-step,ArrowLeft:value-step,
-      Home:-100,End:100,Enter:0,'0':0,' ':0};
-    if (!Object.hasOwn(keys,e.key)) return;
-    e.preventDefault();
-    e.stopPropagation();
-    set(keys[e.key]);
-  });
 })();
