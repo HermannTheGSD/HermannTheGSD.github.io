@@ -1,0 +1,1579 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lens Distortion Fixer — Lens distortion correction | HermannGSDsoftware</title>
+<meta name="description" content="Straighten curved lines, correct barrel and pincushion distortion, defish photos and reframe stitched 360° panoramas locally in your browser.">
+<link rel="canonical" href="https://hermannthegsd.github.io/lens-distortion-fixer/"><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiI+PHJlY3Qgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiByeD0iMjIiIGZpbGw9IiMxMjI4MjYiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiM3Y2YyYzgiIHN0cm9rZS13aWR0aD0iNCI+PGNpcmNsZSBjeD0iNDgiIGN5PSI0OCIgcj0iMzQiLz48cGF0aCBkPSJNMjIgMjdRNDggMTcgNzQgMjdNMjIgNjlRNDggNzkgNzQgNjlNMjcgMjJRMTcgNDggMjcgNzRNNjkgMjJRNzkgNDggNjkgNzRNMTQgNDhIODJNNDggMTRWODIiLz48L2c+PC9zdmc+Cg==">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101315;color:#e8ebee;font:14px/1.45 system-ui,sans-serif;--line:#31373c;--mint:#83efc9;color-scheme:dark}header,nav,footer,.row{display:flex;align-items:center;gap:7px}header{padding:10px 18px;background:#15191c;border-bottom:1px solid var(--line);height:64px}small{color:var(--mint);letter-spacing:1px;font:11px monospace}i{flex:1}
+button,input,select{font:inherit;border:1px solid #393f43;background:#242a2e;color:inherit;border-radius:6px;padding:7px 11px;min-width:0}button,select{cursor:pointer}button{font-weight:550;font-size:13px;white-space:nowrap}button:hover{background:#364045}button:disabled{opacity:.42;cursor:default}.primary,.primary:hover{color:#0a2b20;background:var(--mint);border-color:transparent}.primary:hover{filter:brightness(.91)}.on{background:#193932;color:var(--mint);border-color:#447465}
+main{display:grid;grid-template-columns:minmax(0,1fr) 354px;min-height:0}section{display:flex;flex-direction:column;min-width:0}nav,footer{padding:10px 14px;background:#191d20;flex-wrap:wrap}footer{font:12px monospace;color:#bcc6cd;min-height:40px}#name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62%}#status{text-align:right;color:var(--mint)}
+#stage{position:relative;overflow:hidden;flex:1;touch-action:none;cursor:grab;background:radial-gradient(#2c3135 1px,transparent 1px) 0 0/19px 19px}#frame,canvas{position:absolute}canvas{width:100%;height:100%;inset:0}#frame{box-shadow:0 6px 26px #0007;background:repeating-conic-gradient(#34393c 0 25%,#292d30 0 50%) 0/18px 18px}#tag,#busy{position:absolute;top:10px;left:12px;font:11px monospace;background:#0a1013e6;padding:6px 10px;border-radius:4px;pointer-events:none;color:#d0f9ee}#busy{left:auto;right:12px}
+aside{background:#191d20;border-left:1px solid var(--line);overflow:auto;scrollbar-width:thin}.block,details{padding:16px 18px;border-bottom:1px solid var(--line)}.row button{flex:auto;padding:6px 8px}.row i~button{flex:none}.row strong,summary{font-size:15px;font-weight:600}summary{cursor:pointer}summary::marker{color:var(--mint)}label{display:block;color:#c5cdd1;font-size:13px;margin-top:12px}select,label>input,.full{width:100%;display:block;margin:5px 0 9px}select{color:white}p,#note{font-size:13px;color:#aab6bd;line-height:1.55}#res,#error{color:#ffce90;margin-bottom:0}#res:empty{display:none}.control{display:grid;grid-template-columns:1fr 95px;gap:0 8px;align-items:center;margin-top:12px}.control label{margin:0}.control input[type=number]{padding:4px;font:12px monospace}.control input[type=range]{grid-column:1/3;width:100%;margin:7px 0 0;accent-color:var(--mint);height:15px;cursor:pointer}dialog{background:#1d2327;border:1px solid #444;border-radius:14px;width:min(540px,94vw);padding:24px}dialog::backdrop{background:#050709c9}dialog h2{margin-top:0}dialog p{font-size:14px;color:#cdd4db}a,h3{color:var(--mint)}.close{float:right}progress{width:100%;accent-color:var(--mint)}[hidden]{display:none!important}
+@media(max-width:850px){header{padding:6px;gap:4px}button{padding:6px;font-size:12px}main{grid-template-columns:1fr;grid-template-rows:51dvh 1fr}aside{border-left:0}nav,footer{gap:4px;padding:5px}footer{min-height:28px;font-size:10px}nav button{padding:5px}#name{max-width:48%}}
+@media(max-width:420px){nav{gap:3px}nav button{font-size:11px;padding:5px 4px}}
+
+#loupe{inset:auto 12px 12px auto;width:134px;height:134px;border-radius:50%;border:2px solid #91fbd6;box-shadow:0 4px 20px #000b;background:#242a2e;pointer-events:none}
+@media(max-width:600px){#loupe{width:88px;height:88px}}
+
+/* Standalone editors. The site link and ad occupy their own rows. */
+html:root { scrollbar-gutter:auto; }
+body.online-tool {
+  margin:0; padding:0; width:100%; max-width:none; min-width:0;
+  min-height:100vh; min-height:100dvh; box-sizing:border-box;
+}
+.online-tool > .tool-site-bar {
+  display:flex; align-items:center; padding:4px 12px;
+  background:#000; border-bottom:1px solid #26342a;
+}
+.online-tool > .tool-site-bar a {
+  display:inline-flex; align-items:center; gap:8px; max-width:100%;
+  color:#1bff00; text-decoration:none; overflow-wrap:anywhere;
+  font:700 clamp(14px,1.3vw,18px)/1.2 Arial,sans-serif;
+}
+.tool-site-bar img { width:34px; height:34px; object-fit:contain; }
+.tool-site-bar a:hover { text-decoration:underline; }
+.tool-site-bar a:focus-visible { outline:2px solid #1bff00; }
+
+body.online-tool{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);height:100vh;height:100dvh;min-height:520px}
+header{height:auto;min-height:56px;padding:9px 14px;flex-wrap:wrap}
+h1{font-size:clamp(18px,2.1vw,22px);font-weight:650;letter-spacing:-.4px;margin:0;line-height:1.3}
+.actions{display:flex;align-items:center;gap:7px;margin-left:auto}
+section{min-height:0}
+@media(max-width:850px){
+ main{grid-template-rows:minmax(200px,55%) minmax(0,1fr)}
+ header{padding:7px 10px;min-height:44px}
+ .online-tool > .tool-site-bar{padding:3px 10px}
+ .tool-site-bar img{width:28px;height:28px}
+}
+@media(max-width:480px){
+ header{gap:5px}
+ .actions{width:100%;margin:0}
+ .actions button{flex:1}
+ h1{font-size:17px}
+}
+@media(max-height:550px) and (min-width:660px){
+ body.online-tool{min-height:355px}
+ main{grid-template-columns:minmax(0,1fr) 286px;grid-template-rows:minmax(0,1fr)}
+}
+
+</style></head>
+<body class="online-tool tool-lens-fixer">
+<div class="tool-site-bar"><a href="https://hermannthegsd.github.io/" aria-label="HermannGSDsoftware home"><span>HermannGSDsoftware</span><img src="../assets/thumbs/HermannSoftLogo.webp" alt="" width="34" height="34" onerror="this.onerror=null;this.src=document.querySelector('link[rel=icon]').href"></a></div>
+<header><h1>Lens Distortion Fixer</h1><div class="actions">
+<button id="help">Guide</button><button id="open">Open image</button><button class="primary" id="export">Export ↗</button></div></header>
+<main><section>
+<nav><button id="move" class="on">✥ &nbsp; Pan</button><button id="draw">⌁ &nbsp; Trace lines</button><button id="compare">Original</button><button id="grid">Grid</button><i></i><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">+</button></nav>
+<div id="stage"><div id="frame"><canvas id="photo"></canvas><canvas id="overlay"></canvas></div><canvas id="loupe" width="160" height="160" hidden></canvas><b id="tag"></b><span id="busy" hidden>Rendering…</span></div>
+<footer><span id="name"></span><i></i><span id="status" role="status"></span></footer>
+</section>
+<aside>
+<div class="block"><div class="row"><strong>Correction</strong><i></i><button id="undo" title="Undo">↶</button><button id="redo" title="Redo">↷</button><button id="reset">Reset</button></div>
+<label>Camera or lens preset<select id="preset"></select></label>
+<div id="note"></div>
+<details id="more"><summary>More lenses</summary><select id="db" aria-label="Lensfun database"></select><button class="full" id="fetchDb">Fetch from GitHub</button><button class="full" id="importXml">Import local XML or JSON</button><p id="dbMsg">Optional download from Lensfun. Only the database is requested.</p></details>
+<label>Source projection<select id="model"><option value="flat">Rectilinear · Brown / PTLens</option><option value="division">Rectilinear · Division fit</option><option value="equidistant">Fisheye · Equidistant</option><option value="solid">Fisheye · Equisolid</option><option value="stereo">Fisheye · Stereographic</option><option value="ortho">Fisheye · Orthographic</option><option value="pano">360° · Equirectangular</option></select></label>
+<div id="panels"><label>Output projection<select id="output"><option value="plane">Rectilinear</option><option value="cylinder">Cylindrical</option><option value="sphere">Full sphere · 2:1</option></select></label></div>
+<label>Frame aspect<select id="ratio"><option value="source">As shot</option><option>16:9</option><option>3:2</option><option>4:3</option><option>1:1</option><option>4:5</option><option>9:16</option><option>2:1</option></select></label></div>
+<div class="block" id="trace"><div class="row"><strong>Line calibration</strong><i></i><small id="count"></small></div>
+<p>Trace a long, curved edge that should be straight. Drag or click several points and press Enter.</p>
+<div class="row"><button id="finish">Finish line</button><button id="remove">Remove last</button><button id="clear">Clear</button></div>
+<label>Fit order<select id="order"><option value="1">One coefficient · stable</option><option value="2">Two coefficients · 3+ lines</option></select></label>
+<button id="solve" class="full primary">Straighten from lines</button>
+<p id="res" role="status"></p></div>
+<div id="sliders"></div>
+<div class="block"><button id="crop" class="full">Auto crop empty edges</button><div class="row"><button id="load">Load profile</button><button id="save">Save profile</button></div><button id="demo" class="full">Reload practice image</button>
+<p>Processed locally • No photo uploads</p><p>Adapted data © <a href="https://github.com/lensfun/lensfun/tree/master/data/db" target="_blank" rel="noopener">Lensfun contributors</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></p></div>
+</aside></main>
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden><input type="file" id="json" accept=".json,.xml" hidden>
+<dialog id="guide"><form method="dialog"><button class="close">Close</button></form>
+<h2>Lens Distortion Fixer 1.0.2</h2><h3>01 &nbsp; Straighten a photograph</h3>
+<p>Open or drop a JPEG, PNG, WebP or browser-supported AVIF. Choose Trace lines. Trace the same physical edge along its entire curve, away from the image centre. Make each stroke at least 20% of the shorter image dimension. Use 3–6 widely separated horizontal and vertical edges for a complex fit. On the example, try the long roof edge. Zoom with the wheel and hold Space to pan. Escape cancels an unfinished line.</p>
+<p>Straighten replaces the lens and framing settings with a division model, keeping the optical centre. Error is measured on the traced points before cropping. Curved architecture and stitched seams can mislead the fit. Check the grid and original, then auto crop. Double-click a slider label to reset it.</p>
+<h3>02 &nbsp; Work with a calibrated lens</h3>
+<p>Use the exact lens, focal length, aspect and uncropped mode. Avoid double correction of processed JPEGs. Imported Lensfun XML adds rectilinear PTLens, poly3 and poly5 entries at measured focal lengths to the preset list for this session. Use the same sensor crop as the calibration. Save profile stores current parameters only.</p>
+<p>Brown coefficients use half the image diagonal as unit. K1–3 are numerator terms and K4–6 denominator terms. PTLens uses half the short side. For flat photos, Perspective HFOV controls yaw and pitch geometry. Use Output scale to resize the view. For fisheye, set the source horizontal angular coverage, then adjust the view. Start with small steps. Extreme values may fold the image.</p>
+<h3>03 &nbsp; Reframe a panorama</h3>
+<p>Choose a stitched 2:1 equirectangular image. Set yaw, pitch and view for a flat photo, or Full sphere to level the whole panorama. Raw dual fisheye and proprietary camera files require stitching first. Exports contain pixels only, without spherical tags or EXIF.</p>
+<h3>04 &nbsp; Export</h3><p>Preview uses a reduced image. Export samples the original in linear light with Lanczos-3, in 8-bit sRGB. Transparent gaps become black in JPEG. Large images depend on available memory. For close inspection export PNG.</p></dialog>
+<dialog id="out"><h2>Export image</h2><label>File format<select id="format"><option>PNG</option><option>JPEG</option><option>WebP</option></select></label><label>Width in pixels<input type="number" id="width" min="1" max="16384"></label><p id="dim"></p><label id="qualityBox">Quality (%)<input type="number" id="quality" min="1" max="100" value="96"></label><label><input id="aa" type="checkbox" style="display:inline;width:auto"> 4× supersampling for reduced output (slower)</label><progress id="progress" max="1" value="0" hidden></progress><p id="error" role="alert"></p><div class="row"><button id="cancel">Cancel</button><button id="download" class="primary">Save image</button></div></dialog>
+<script>
+"use strict";
+// Coordinates use half the source diagonal as unit. Inverse mapping samples once.
+function engine(){
+ const {sin,cos,hypot,sqrt,atan2,asin,tan,PI,abs,min,max,round,floor}=Math,D=PI/180
+ function division(p){
+  const n=65536,step=6/n, table=new Float64Array(n+1)
+  let r=0,prev=0,y=0,i=1
+  for(let j=1;j<=n&&i<=n;j++){
+   r=j*step;let t=r*r
+   y=r/(1+p.d1*t+p.d2*t*t)
+   if(!(y>prev))break
+   while(i<=n&&i*step<=y){table[i]=step*(j-1+(i*step-prev)/(y-prev));i++}
+   prev=y
+  }
+  return x=>{let a=x/step,b=floor(a);return b+1>=i?NaN:table[b]+(a-b)*(table[b+1]-table[b])}
+ }
+ function mapping(p,w,h,W,H){
+  const sphere=p.model==='pano'&&p.output==='sphere'
+  if(sphere)p={...p,dx:0,dy:0,zoom:100}
+  const L=hypot(w,h)/2,cx=w*(.5+p.cx/100),cy=h*(.5+p.cy/100),s=min(w,h)/2/L,
+   inv=p.model==='division'?division(p):null, pano=p.model==='pano', fish=!['flat','division','pano'].includes(p.model),
+   angle=p.fov*D/2, fn=a=>p.model==='solid'?2*sin(a/2):p.model==='stereo'?2*tan(a/2):p.model==='ortho'?sin(a):a,
+   f=w/(2*L*fn(angle)),v=tan(p.view*D/2), z=p.zoom/100,
+   a=cos(p.roll*D),b=sin(p.roll*D),c=cos(p.pitch*D),d=sin(p.pitch*D),e=cos(p.yaw*D),g=sin(p.yaw*D),
+   k=p.output==='sphere'?PI:p.output==='cylinder'?p.arc*D/2:v,
+   scale=(!pano&&!fish?w/(2*L):v)/v
+  // Ignore all outer branches once the radial mapping stops increasing.
+  let limit=6
+  if(!inv&&!pano&&(p.k1||p.k2||p.k3||p.k4||p.k5||p.k6||p.A||p.B||p.C)){
+   let prev=0
+   for(let j=1;j<=8192;j++){
+    const r=6*j/8192,t=r*r,u=r/s,den=1+t*(p.k4+t*(p.k5+t*p.k6))
+    const y=r*(1+t*(p.k1+t*(p.k2+t*p.k3)))*(1+p.A*(u*u*u-1)+p.B*(u*u-1)+p.C*(u-1))/den
+    if(den<=.00001||!(y>prev)){limit=r;break}
+    prev=y
+   }
+  }
+  let out=[0,0]
+  return (i,j)=>{
+   let X=(2*i/W-1+p.dx/50)*k/z,Y=((2*j-H)/W+p.dy/50)*k/z
+   let x=X,y=Y,q=1
+   if(pano&&p.output!=='plane'){
+    if(p.output==='sphere'){if(abs(y)>PI/2+1e-10)return null;q=cos(y);y=sin(y)}
+    let temp=q*cos(x);x=q*sin(x);q=temp
+   }
+   let rot=x*a+y*b;y=y*a-x*b;x=rot
+   let t=c*q-d*y;y=c*y+d*q;q=t
+   t=e*q-g*x;x=e*x+g*q;q=t
+   if(pano){
+    out[0]=((atan2(x,q)/(2*PI)+1.5)%1)*w-.5
+    out[1]=(.5+atan2(y,hypot(x,q))/PI)*h-.5
+    return out
+   }
+   if(fish){
+    if(p.model==='ortho'&&angle>PI/2)return null
+    let r=hypot(x,y),theta=atan2(r,q)
+    if(theta>PI*.99999||p.model==='ortho'&&theta>PI/2)return null
+    let m=r>1e-12?f*fn(theta)/r:f
+    x*=m;y*=m
+   }else{
+    if(q<=.00001)return null
+    x*=scale/q;y*=scale/q
+   }
+   if(!fish){x+=w*.5/L-cx/L;y+=h*.5/L-cy/L}
+   let r2=x*x+y*y,r=sqrt(r2),u=r/s
+   if(r>=limit||p.circle>0&&r>p.circle*.01*s)return null
+   let den=1+r2*(p.k4+r2*(p.k5+r2*p.k6))
+   if(den<=.00001)return null
+   let m=1
+   if(inv){if(r>0)m=inv(r)/r}
+   else{
+    let num=1+r2*(p.k1+r2*(p.k2+r2*p.k3))
+    let pt=1+p.A*(u*u*u-1)+p.B*(u*u-1)+p.C*(u-1)
+    let dn=2*r2*(p.k1+r2*(2*p.k2+3*r2*p.k3)),dd=2*r2*(p.k4+r2*(2*p.k5+3*r2*p.k6))
+    let dp=u*(p.C+u*(2*p.B+3*u*p.A))
+    if(pt<=0||num<=0||((num+dn)*den-num*dd)*pt+num*den*dp<=0)return null
+    m=num*pt/den
+   }
+   if(!(m>0))return null
+   let xx=x*m+2*p.p1*x*y+p.p2*(r2+2*x*x)+r2*(p.s1+p.s2*r2)
+   let yy=y*m+p.p1*(r2+2*y*y)+2*p.p2*x*y+r2*(p.s3+p.s4*r2)
+   if(p.mask>0&&hypot(xx,yy)>p.mask*.01*s)return null
+   out[0]=cx+L*(xx*p.aspect+yy*p.skew)-.5;out[1]=cy+L*yy-.5
+   return out
+  }
+ }
+ // Fit each corrected stroke to a total least squares line. Huber loss limits isolated misses.
+ function fit(lines,w,h,p,degree){
+  const far2=((w*(.5+abs(p.cx)/100))**2+(h*(.5+abs(p.cy)/100))**2)*4/(w*w+h*h)
+  // Endpoints and the vertex suffice to bound both quadratics on the full frame.
+  function minimum(a,b){
+   let t=b>0?min(far2,max(0,-a/(2*b))):0
+   return min(1,1+far2*(a+b*far2),1+t*(a+b*t))
+  }
+  let L=hypot(w,h)/2, data=lines.map(line=>line.map(([i,j])=>{
+   let x=(i-w*(.5+p.cx/100))/L,y=(j-h*(.5+p.cy/100))/L
+   return [x,y,x*x+y*y]
+  }))
+  function cost(A,B,raw=false){
+   let total=0
+   if(minimum(A,B)<.32||minimum(-A,-3*B)<.06)return 1e5
+   for(let l of data){
+    let X=0,Y=0,xx=0,xy=0,yy=0,n=l.length
+    for(let pt of l){
+     let [x,y,t]=pt,s=1/(1+t*(A+B*t));x*=s;y*=s
+     pt[3]=x;pt[4]=y;pt[5]=s;X+=x;Y+=y;xx+=x*x;xy+=x*y;yy+=y*y
+    }
+    X/=n;Y/=n;let ang=.5*atan2(2*(xy-n*X*Y),xx-yy-n*(X*X-Y*Y))
+    let a=-sin(ang),b=cos(ang),error=0
+    for(let t of l){let r=abs(a*(t[3]-X)+b*(t[4]-Y))
+     if(!raw){
+      // Express normal displacement in source-pixel units. Otherwise a
+      // strong contraction can reduce RMS merely by shrinking the noise.
+      let s=t[5],direction=a*t[0]+b*t[1],u=2*(A+2*B*t[2])*s*direction
+      let nx=a-u*t[0],ny=b-u*t[1]
+      r/=max(.001,s*sqrt(nx*nx+ny*ny))
+     }
+     error+=raw||r<.002?r*r:.004*r-.000004}
+    total+=error/n
+   }
+   return total/data.length+(raw?0:1e-9*A*A+2e-8*B*B)
+  }
+  let A=0,B=0,best=cost(0,0),initial=best
+  for(let step=.1;step>1e-7;step*=.5){
+   for(let iter=0;iter<45;iter++){
+    let x=A,y=B
+    for(let j=-1;j<=1;j++)for(let k=degree===2?-1:0;k<=(degree===2?1:0);k++){
+     let a=x+j*step,b=y+k*step;if(abs(a)>1.5||abs(b)>1.5)continue
+     let v=cost(a,b);if(v<best){best=v;A=a;B=b}
+    }
+    if(x===A&&y===B)break
+   }
+  }
+  return {d1:A,d2:B,gain:initial>1e-20?1-sqrt(best/initial):0,before:sqrt(cost(0,0,true))*L,after:sqrt(cost(A,B,true))*L}
+ }
+ const linear=Float64Array.from({length:256},(_,i)=>i<=10?i/3294.6:((i/255+.055)/1.055)**2.4)
+ const srgb=Uint8ClampedArray.from({length:65536},(_,i)=>255*(i<=205?12.92*i/65535:1.055*(i/65535)**(1/2.4)-.055))
+ const sinc=x=>abs(x)<1e-10?1:sin(PI*x)/(PI*x)
+ const lut=Float64Array.from({length:12289},(_,i)=>sinc(i/4096)*sinc(i/12288))
+ function render(src,w,h,p,W,H,hq,progress){
+  let dst=new Uint8ClampedArray(W*H*4),map=mapping(p,w,h,W,H),wrap=p.model==='pano'
+  let wx=new Float64Array(6),ix=new Int32Array(6),n=hq?6:2
+  const aa=hq&&p.aa,buf=new Float64Array(4)
+  const values=new Float64Array(4)
+  function sample(x,y){
+   if(!(x>=-.500001&&x<=w-.499999&&y>=-.500001&&y<=h-.499999))return
+   let l=floor(x)-(hq?2:0),t=floor(y)-(hq?2:0),R=0,G=0,B=0,F=0,S=0
+   for(let i=0;i<n;i++){
+    wx[i]=hq?lut[round(abs(x-l-i)*4096)]:1-abs(x-l-i)
+    ix[i]=4*(wrap?(l+i+w*4)%w:min(w-1,max(0,l+i)))
+   }
+   for(let j=0;j<n;j++){
+    let wy=hq?lut[round(abs(y-t-j)*4096)]:1-abs(y-t-j),row=4*w*min(h-1,max(0,t+j))
+    for(let i=0;i<n;i++){
+     let k=row+ix[i],a=wx[i]*wy,b=a*src[k+3];S+=a;F+=b
+     R+=linear[src[k]]*b;G+=linear[src[k+1]]*b;B+=linear[src[k+2]]*b
+    }
+   }
+   if(F<=.0001||S<=0)return false
+   values[0]=min(1,max(0,R/F));values[1]=min(1,max(0,G/F));values[2]=min(1,max(0,B/F))
+   values[3]=min(255,F/S)
+   return true
+  }
+  const ca=!wrap&&(p.red||p.blue),nSub=aa?4:1
+  for(let j=0;j<H;j++){
+   if(progress&&j%64===0)progress(j/H)
+   for(let i=0;i<W;i++){
+    let k=4*(j*W+i)
+    buf.fill(0)
+    for(let sub=0;sub<nSub;sub++){
+     let xy=aa?map(i+.25+(sub%2)*.5,j+.25+(sub>>1)*.5):map(i+.5,j+.5)
+     if(!xy||!sample(xy[0],xy[1]))continue
+     let R=values[0],G=values[1],B=values[2],alpha=values[3]
+     if(ca){
+      let x=xy[0],y=xy[1],X=x+.5-w*(.5+p.cx/100),Y=y+.5-h*(.5+p.cy/100)
+      // Replace only the requested channel, falling back to the unshifted
+      // value outside the image. All channels use the same coverage.
+      if(p.red&&sample(x+X*p.red/100,y+Y*p.red/100))R=values[0]
+      if(p.blue&&sample(x+X*p.blue/100,y+Y*p.blue/100))B=values[2]
+     }
+     buf[0]+=R*alpha;buf[1]+=G*alpha;buf[2]+=B*alpha;buf[3]+=alpha
+    }
+    if(buf[3]>0){
+     for(let q=0;q<3;q++)dst[k+q]=srgb[min(65535,max(0,round(buf[q]*65535/buf[3])))]
+     dst[k+3]=buf[3]/nSub
+    }
+   }
+  }
+  return dst
+ }
+ return {mapping,fit,render}
+}
+if(typeof module!=='undefined')module.exports=engine
+
+</script>
+<script>
+// Adapted numeric data © Lensfun contributors, CC BY-SA 3.0
+// https://creativecommons.org/licenses/by-sa/3.0/
+// https://github.com/lensfun/lensfun/tree/master/data/db
+// mil-nikon.xml, mil-fujifilm.xml, mil-canon.xml, actioncams.xml
+// Selected rows [mm,a,b,c], poly3 converted to PTLens. Fisheye FOV is approximate.
+const lenses=[
+ [
+  "nikon",
+  "Nikkor Z MC 50mm f/2.8",
+  [
+   [
+    50,
+    -0.0102077,
+    0.0380328,
+    -0.0362853
+   ]
+  ]
+ ],
+ [
+  "nikon",
+  "Nikkor Z 14-24mm f/2.8 S",
+  [
+   [
+    14,
+    0.028,
+    -0.104,
+    0.085
+   ],
+   [
+    16.5,
+    0.001,
+    -0.012,
+    0.005
+   ],
+   [
+    19,
+    0.001,
+    -0.007,
+    0.014
+   ],
+   [
+    21.5,
+    0.006,
+    -0.021,
+    0.035
+   ],
+   [
+    24,
+    0.006,
+    -0.017,
+    0.027
+   ]
+  ]
+ ],
+ [
+  "nikon",
+  "Nikkor Z 14-30mm f/4 S",
+  [
+   [
+    14,
+    0.0076,
+    -0.0551,
+    0.0113
+   ],
+   [
+    15,
+    0.0108,
+    -0.0641,
+    0.0384
+   ],
+   [
+    16,
+    0.0087,
+    -0.0474,
+    0.0254
+   ],
+   [
+    17,
+    0.0064,
+    -0.0315,
+    0.0286
+   ],
+   [
+    20,
+    0.012,
+    -0.039,
+    0.048
+   ],
+   [
+    24,
+    0.013,
+    -0.03,
+    0.045
+   ],
+   [
+    30,
+    -0.0042,
+    0.0358,
+    -0.0265
+   ]
+  ]
+ ],
+ [
+  "nikon",
+  "Nikkor Z 24-70mm f/2.8 S",
+  [
+   [
+    24,
+    0.03963,
+    -0.12592,
+    0.08209
+   ],
+   [
+    34.5,
+    0.02177,
+    -0.06406,
+    0.06264
+   ],
+   [
+    44,
+    0.00741,
+    -0.00497,
+    -0.00176
+   ],
+   [
+    58,
+    0.00652,
+    -0.0013,
+    0.0036
+   ],
+   [
+    70,
+    0.01231,
+    -0.03009,
+    0.05107
+   ]
+  ]
+ ],
+ [
+  "nikon",
+  "Nikkor Z 24-70mm f/4 S",
+  [
+   [
+    24,
+    0.032,
+    -0.114,
+    0.073
+   ],
+   [
+    28,
+    0.022,
+    -0.077,
+    0.061
+   ],
+   [
+    35,
+    0.019,
+    -0.056,
+    0.063
+   ],
+   [
+    50,
+    0.024,
+    -0.067,
+    0.096
+   ],
+   [
+    70,
+    0.012,
+    -0.017,
+    0.039
+   ]
+  ]
+ ],
+ [
+  "nikon",
+  "Nikkor Z 20mm f/1.8 S",
+  [
+   [
+    20,
+    0.00897184359188931,
+    -0.03242361162585189,
+    0.017757886670736935
+   ]
+  ]
+ ],
+ [
+  "nikon",
+  "Nikkor Z 50mm f/1.8 S",
+  [
+   [
+    50,
+    -0.009,
+    0.026,
+    -0.028
+   ]
+  ]
+ ],
+ [
+  "nikon",
+  "Nikkor Z 70-200mm f/2.8 VR S",
+  [
+   [
+    70,
+    -0.0135416,
+    0.0444885,
+    -0.0449402
+   ],
+   [
+    84,
+    -0.00882045,
+    0.0338423,
+    -0.0317573
+   ],
+   [
+    104,
+    -0.00500232,
+    0.0249612,
+    -0.0244939
+   ],
+   [
+    135,
+    -0.00608197,
+    0.0280479,
+    -0.0198904
+   ],
+   [
+    200,
+    -0.00581891,
+    0.0295605,
+    -0.0219492
+   ]
+  ]
+ ],
+ [
+  "nikon",
+  "Nikkor Z 85mm f/1.8 S",
+  [
+   [
+    85,
+    -0.006,
+    0.023,
+    -0.028
+   ]
+  ]
+ ],
+ [
+  "nikon",
+  "Nikkor Z 24-200mm f/4-6.3 VR",
+  [
+   [
+    24,
+    0.029427303584772774,
+    -0.10372635871864969,
+    0.04007366049378727
+   ],
+   [
+    38,
+    0.010039276890734349,
+    -0.019018579758017618,
+    0.012124283612537735
+   ],
+   [
+    52,
+    0.009269921825384317,
+    -0.012043929971475851,
+    0.022274437294479553
+   ],
+   [
+    94,
+    -0.001508449372620077,
+    0.02879419057228741,
+    -0.02366348197099592
+   ],
+   [
+    140,
+    -0.0012467131640865495,
+    0.021459850448953443,
+    -0.011450469560964946
+   ],
+   [
+    200,
+    0.00007132598710890537,
+    0.01340609626856572,
+    0.0011983453411721758
+   ]
+  ]
+ ],
+ [
+  "fujifilm",
+  "XF18-55mmF2.8-4 R LM OIS",
+  [
+   [
+    18,
+    0.02808,
+    -0.10604,
+    0.07041
+   ],
+   [
+    22.3,
+    0.01298,
+    -0.03695,
+    0.01899
+   ],
+   [
+    27.7,
+    0.03709,
+    -0.11695,
+    0.1187
+   ],
+   [
+    35.8,
+    0.02942,
+    -0.08799,
+    0.09673
+   ],
+   [
+    44.4,
+    0.00611,
+    -0.00562,
+    0.0159
+   ],
+   [
+    55,
+    0.00491,
+    -0.00114,
+    0.01427
+   ]
+  ]
+ ],
+ [
+  "fujifilm",
+  "XC16-50mmF3.5-5.6 OIS",
+  [
+   [
+    16,
+    0.02487,
+    -0.09617,
+    0.03106
+   ],
+   [
+    22.2,
+    0.00843,
+    -0.03427,
+    0.01288
+   ],
+   [
+    28.2,
+    0.01218,
+    -0.05193,
+    0.0513
+   ],
+   [
+    34,
+    -0.00417,
+    0.01591,
+    -0.02319
+   ],
+   [
+    41.8,
+    0,
+    -0.00159,
+    0
+   ],
+   [
+    50,
+    0,
+    0.00416,
+    0
+   ]
+  ]
+ ],
+ [
+  "fujifilm",
+  "XF55-200mmF3.5-4.8 R LM OIS",
+  [
+   [
+    55,
+    0,
+    0.00464,
+    0
+   ],
+   [
+    67.1,
+    0,
+    0.00754,
+    0
+   ],
+   [
+    86,
+    0,
+    0.00912,
+    0
+   ],
+   [
+    156.1,
+    0,
+    0.01009,
+    0
+   ],
+   [
+    200,
+    0,
+    0.00926,
+    0
+   ]
+  ]
+ ],
+ [
+  "fujifilm",
+  "XF27mmF2.8 R WR",
+  [
+   [
+    27,
+    0,
+    -0.00621,
+    0
+   ]
+  ]
+ ],
+ [
+  "fujifilm",
+  "XF18mmF2 R",
+  [
+   [
+    18,
+    -0.01002,
+    0.01206,
+    -0.03947
+   ]
+  ]
+ ],
+ [
+  "fujifilm",
+  "XF35mmF1.4 R",
+  [
+   [
+    35,
+    0.00729,
+    -0.02422,
+    0.02113
+   ]
+  ]
+ ],
+ [
+  "fujifilm",
+  "XF60mmF2.4 R Macro",
+  [
+   [
+    60,
+    0,
+    0.00913,
+    0
+   ]
+  ]
+ ],
+ [
+  "fujifilm",
+  "XF23mmF1.4 R",
+  [
+   [
+    23,
+    0.00331,
+    -0.0094,
+    0.00784
+   ]
+  ]
+ ],
+ [
+  "fujifilm",
+  "XC16-50mmF3.5-5.6 OIS II",
+  [
+   [
+    16,
+    0.02234,
+    -0.0861,
+    0.01689
+   ],
+   [
+    23.2,
+    0.01026,
+    -0.04209,
+    0.0245
+   ],
+   [
+    29.5,
+    0.00387,
+    -0.01658,
+    0.00911
+   ],
+   [
+    35.5,
+    0,
+    -0.00122,
+    0
+   ],
+   [
+    50,
+    0,
+    0.00373,
+    0
+   ]
+  ]
+ ],
+ [
+  "Canon",
+  "Canon EF-M 18-55mm f/3.5-5.6 IS STM",
+  [
+   [
+    18,
+    0.0208,
+    -0.06707,
+    0.02864
+   ],
+   [
+    24,
+    0.01074,
+    -0.03245,
+    0.01496
+   ],
+   [
+    28,
+    0.01015,
+    -0.03385,
+    0.03436
+   ],
+   [
+    35,
+    0.00738,
+    -0.0241,
+    0.0299
+   ],
+   [
+    45,
+    0.0079,
+    -0.02394,
+    0.02941
+   ],
+   [
+    55,
+    0.00824,
+    -0.0265,
+    0.0378
+   ]
+  ]
+ ],
+ [
+  "Canon",
+  "Canon EF-M 55-200mm f/4.5-6.3 IS STM",
+  [
+   [
+    55,
+    0.00329,
+    -0.01435,
+    0.00377
+   ],
+   [
+    70,
+    0.00015,
+    -0.00242,
+    0.00388
+   ],
+   [
+    100,
+    -0.00155,
+    0.01025,
+    -0.01011
+   ],
+   [
+    135,
+    0.00082,
+    0.00321,
+    0.00353
+   ],
+   [
+    200,
+    0,
+    0.00627,
+    0
+   ]
+  ]
+ ],
+ [
+  "Canon",
+  "Canon EF-M 22mm f/2 STM",
+  [
+   [
+    22,
+    0,
+    -0.00018,
+    0
+   ]
+  ]
+ ],
+ [
+  "Canon",
+  "Canon EF-M 28mm f/3.5 Macro IS STM",
+  [
+   [
+    28,
+    0.0033255338545541673,
+    -0.005876064547018978,
+    0.005072170918790435
+   ]
+  ]
+ ],
+ [
+  "Canon",
+  "Canon EF-M 15-45mm f/3.5-6.3 IS STM",
+  [
+   [
+    15,
+    0.035139,
+    -0.115139,
+    0.078461
+   ],
+   [
+    18,
+    0.010135,
+    -0.023592,
+    -0.006096
+   ],
+   [
+    24,
+    0.007293,
+    -0.017303,
+    0.013606
+   ],
+   [
+    28,
+    -0.015774,
+    0.066738,
+    -0.082776
+   ],
+   [
+    35,
+    -0.000685,
+    0.008768,
+    -0.016512
+   ],
+   [
+    45,
+    -0.005422,
+    0.019679,
+    -0.035102
+   ]
+  ]
+ ],
+ [
+  "Canon",
+  "Canon EF-M 11-22mm f/4-5.6 IS STM",
+  [
+   [
+    11,
+    -0.01316,
+    0.03938,
+    -0.07151
+   ],
+   [
+    12,
+    -0.01085,
+    0.03439,
+    -0.06103
+   ],
+   [
+    14,
+    -0.00158,
+    0.01024,
+    -0.03238
+   ],
+   [
+    17,
+    0.0019,
+    0.00101,
+    -0.01378
+   ],
+   [
+    22,
+    -0.00668,
+    0.02837,
+    -0.03865
+   ]
+  ]
+ ],
+ [
+  "Canon",
+  "Canon EF-M 32mm f/1.4 STM",
+  [
+   [
+    32,
+    0,
+    -0.0042,
+    0
+   ]
+  ]
+ ],
+ [
+  "Canon",
+  "Canon RF 24-105mm F4L IS USM",
+  [
+   [
+    24,
+    0.024775,
+    -0.084337,
+    0.064191
+   ],
+   [
+    35,
+    0.005304,
+    -0.008849,
+    0.009513
+   ],
+   [
+    50,
+    0.002353,
+    0.006718,
+    -0.005208
+   ],
+   [
+    70,
+    0.00917,
+    -0.026657,
+    0.042533
+   ],
+   [
+    85,
+    0.004822,
+    -0.004327,
+    0.00475
+   ],
+   [
+    105,
+    0.013584,
+    -0.046043,
+    0.069072
+   ]
+  ]
+ ],
+ [
+  "Canon",
+  "Canon RF 24-105mm F4-7.1 IS STM",
+  [
+   [
+    24,
+    0.032,
+    -0.118,
+    0.059
+   ],
+   [
+    35,
+    -0.004,
+    0.013,
+    -0.016
+   ],
+   [
+    50,
+    -0.007,
+    0.025,
+    -0.024
+   ],
+   [
+    70,
+    0.015,
+    -0.055,
+    0.063
+   ],
+   [
+    85,
+    0.004,
+    -0.015,
+    0.015
+   ],
+   [
+    105,
+    0.007,
+    -0.012,
+    0.002
+   ]
+  ]
+ ]
+]
+const cameras=[
+ ['DJI Mavic Pro FC220 · 4.7 mm · 4:3',0,-.014,.033],
+ ['DJI FC6310 · 8.8 mm · 16:9',.00961599,-.0582928,-.00551691],
+ ['DJI FC3582 · 6.7 mm · 4:3',-.0075,.026,-.0027],
+ ['DJI FC3411 · 8.4 mm · 3:2',.014878,-.0317787,-.000777849],
+ ['DJI L2D-20c · 12.3 mm · 4:3',-.0167982,.00725109,-.03131],
+ ['GoPro HERO3+ Black · 4:3',.01049,.01663,-.40901],
+ ['GoPro HERO4 · 4:3',.03183,-.11592,0,'solid',118],
+ ['GoPro HERO4 Black · 4:3',0,-.03012,0,'stereo',120],
+ ['GoPro HERO11 Black · 8:7',.0594752,-.141715,-.322349,'equidistant',125]]
+
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), E=engine(), stage=$('stage'),frame=$('frame'),photo=$('photo'),overlay=$('overlay')
+const msg=s=>$('status').textContent=s,result=s=>$('res').textContent=s
+let p,base={model:'flat',output:'plane',ratio:'source',preset:'0'},fields={},groups={}
+function group(id,title,rows,open=false){
+ const el=document.createElement('details');groups[id]=el;el.open=open
+ el.innerHTML='<summary>'+title+'</summary>';$('sliders').append(el)
+ for(let [key,label,lo,hi,val=0,step=.0001] of rows){
+  base[key]=val
+  let row=document.createElement('div');row.className='control'
+  row.innerHTML='<label for="'+key+'">'+label+'</label><input type="number" id="'+key+'"><input type="range" aria-label="'+label+'">'
+  el.append(row)
+  let [n,r]=row.querySelectorAll('input');fields[key]={n,r,lo,hi,row}
+  for(let input of [n,r]){
+   Object.assign(input,{min:lo,max:hi,step:input===r?step:'any'})
+   input.oninput=()=>{
+    let v=input.valueAsNumber;if(!Number.isFinite(v)||v<lo||v>hi)return
+    if(!editing){checkpoint();editing=true}
+    if(key==='fov'&&p.model==='ortho'&&v>180){v=180;input.value=v}
+    p[key]=v;(input===r?n:r).value=v
+    if(mode!=='draw'||(key!=='cx'&&key!=='cy'))mode='move'
+    result('');refresh(false)
+   }
+   input.onchange=input.onblur=()=>{editing=false;n.value=p[key]}
+  }
+  row.querySelector('label').ondblclick=()=>{change({[key]:val})}
+ }
+}
+group('frame','View & perspective',[
+ ['fov','Source HFOV °',5,359,180,.1],['view','View HFOV °',5,165,90,.1],['arc','Cylinder arc °',10,360,180,.1],
+ ['zoom','Output scale %',20,500,100,.1],['yaw','Yaw °',-180,180,0,.1],['pitch','Pitch °',-90,90,0,.1],['roll','Roll °',-180,180,0,.01],
+ ['dx','Horizontal shift %',-100,100,0,.1],['dy','Vertical shift %',-100,100,0,.1]],true)
+group('rad','Radial distortion',[...Array.from({length:6},(_,i)=>['k'+(i+1),'K'+(i+1)+(i<3?' · numerator':' · denominator'),-2,2])],true)
+group('div','Division model',[['d1','D1 · quadratic',-1.5,1.5],['d2','D2 · quartic',-1.5,1.5]],true)
+group('pt','PTLens polynomial',['A','B','C'].map(k=>[k,'PTLens '+k,-1,1]))
+group('lens','Optical centre & sensor',[
+ ['cx','Centre X %',-40,40,0,.01],['cy','Centre Y %',-40,40,0,.01],['aspect','X scale',.25,4,1],['skew','Sensor skew',-.5,.5],
+ ['mask','Source radius % · 0 off',0,300,0,.1],['circle','Pre-warp radius % · 0 off',0,300,0,.1]])
+group('tan','Decentring & thin prism',[['p1','Tangential P1',-.25,.25],['p2','Tangential P2',-.25,.25],...['s1','s2','s3','s4'].map(k=>[k,'Prism '+k.toUpperCase(),-.25,.25])])
+group('ca','Lateral chromatic aberration',[['red','Red scale Δ %',-2,2,0,.001],['blue','Blue scale Δ %',-2,2,0,.001]])
+const presets=[],sections={}
+function add(group,name,values,note){
+ if(!sections[group]){let el=document.createElement('optgroup');el.label=group;sections[group]=el;$('preset').append(el)}
+ sections[group].append(new Option(name,String(presets.length)));presets.push({name,values,note})
+}
+const lf='Lensfun · Match the original aspect, sensor crop and focal length.'
+add('Manual','Manual / uncorrected',{},'Start with a preset or trace curved lines below.')
+add('Manual','Barrel · starting point',{k1:-.12},'Adjust K1 for your lens.')
+add('Manual','Pincushion · starting point',{k1:.1},'Adjust K1 for your lens.')
+add('Manual','Circular fisheye · 180°',{model:'equidistant',mask:100,view:120},'180° across the short side. Adjust source HFOV as needed.')
+for(let name of ['Insta360 X3','Insta360 X2','Insta360 X4','Insta360 X5','Insta360 ONE RS','GoPro MAX','Ricoh THETA','DJI Osmo 360','Generic 360°'])
+ add('360° · stitched panoramas',name+' · 2:1',{model:'pano',ratio:'16:9',view:95},'Shared spherical projection for stitched 2:1 panoramas. No raw files.')
+for(let [name,A,B,C,model='flat',fov=180] of cameras)add('Action & aerial',name,{A,B,C,model,fov,view:100},lf+(model==='flat'?'':' Approximate HFOV.'))
+for(let [brand,name,rows] of lenses)for(let [mm,A,B,C] of rows)add(brand.toUpperCase(),name+' · '+mm+' mm',{A,B,C},lf+' 3:2 frame.')
+for(let db of ['mil-sony','mil-canon','mil-nikon','mil-fujifilm','slr-canon','slr-nikon','slr-sigma','compact-sony','compact-canon','mil-panasonic','mil-olympus'])$('db').add(new Option(db+'.xml',db))
+function xml(text,name){
+ if(text.length>12000000||/<!ENTITY/i.test(text))throw Error('Unsupported XML')
+ let doc=new DOMParser().parseFromString(text,'application/xml'),start=presets.length
+ if(doc.querySelector('parsererror'))throw Error('Invalid XML')
+ for(let lens of doc.querySelectorAll('lens')){
+  if(!['rectilinear',undefined].includes(lens.querySelector('type')?.textContent.trim()))continue
+  let label=lens.querySelector('model')?.textContent.trim(),crop=lens.querySelector('cropfactor')?.textContent
+  for(let d of lens.querySelectorAll('calibration distortion')){
+   let val=k=>{
+    let raw=d.getAttribute(k)?.trim()
+    return raw&&/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw)?Number(raw):NaN
+   },model=d.getAttribute('model'),v
+   if(model==='ptlens')v={A:val('a'),B:val('b'),C:val('c')}
+   else if(model==='poly3')v={B:val('k1')}
+   else if(model==='poly5')v={poly:[val('k1'),val('k2')]}
+   else continue
+   if(!label||!Number.isFinite(val('focal'))||val('focal')<=0||Object.values(v).flat().some(x=>!Number.isFinite(x)||Math.abs(x)>1))continue
+   add('Imported · '+name,label+' · '+val('focal')+' mm',v,lf+' Crop factor '+(crop||'unknown'))
+  }
+ }
+ if(start===presets.length)throw Error('No supported rectilinear calibrations found.')
+ $('dbMsg').textContent=(presets.length-start)+' profiles added at the end of the preset list.'
+}
+$('fetchDb').onclick=async()=>{
+ let name=$('db').value;$('fetchDb').disabled=true;$('dbMsg').textContent='Loading…'
+ try{let response=await fetch('https://raw.githubusercontent.com/lensfun/lensfun/master/data/db/'+name+'.xml',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)})
+ if(!response.ok)throw Error();xml(await response.text(),name)}
+ catch{$('dbMsg').textContent='Could not load this database. Try a local Lensfun XML file.'}
+ finally{$('fetchDb').disabled=false}
+}
+let source,preview,w,h,filename,mode='move',grid=false,zoom=1,tx=0,ty=0,lines=[],pending=[],past=[],future=[],editing=false,job,timer,active,loadId=0
+let state=()=>JSON.parse(JSON.stringify({p,lines}))
+function checkpoint(){past.push(state());if(past.length>45)past.shift();future=[]}
+function historyStep(a,b){
+ if(!a.length)return
+ b.push(state());({p,lines}=a.pop());pending=[];mode='move';result('');refresh()
+}
+$('undo').onclick=()=>historyStep(past,future);$('redo').onclick=()=>historyStep(future,past)
+function change(v,reset=false){editing=false;checkpoint();p={...(reset?base:p),...v};mode='move';pending=[];result('');refresh()}
+$('reset').onclick=()=>change({},true)
+$('preset').onchange=()=>{
+ let preset=$('preset').value,v={...presets[preset].values,preset}
+ if(v.poly){let t=(w*w+h*h)/Math.min(w,h)**2;v.k1=v.poly[0]*t;v.k2=v.poly[1]*t*t;delete v.poly
+ if(Math.max(Math.abs(v.k1),Math.abs(v.k2))>2){msg('Unsupported coefficient range');sync();return}}
+ if(preset==='3')v.fov=Math.min(359,180*w/Math.min(w,h))
+ change(v,true)
+}
+for(let key of ['model','ratio','output'])$(key).onchange=()=>{
+ let v={[key]:$(key).value}
+ if(key==='model'){Object.assign(v,{output:'plane',preset:'0'});if(v.model==='ortho')v.fov=Math.min(180,p.fov)}
+ if(key==='output'&&v.output==='sphere')Object.assign(v,{zoom:100,dx:0,dy:0})
+ change(v)
+}
+function sync(){
+ for(let k of ['model','output','ratio','preset'])$(k).value=p[k]
+ for(let [k,{n,r}] of Object.entries(fields))n.value=r.value=p[k]
+ let pano=p.model==='pano',div=p.model==='division',fish=!pano&&!div&&p.model!=='flat',sphere=pano&&p.output==='sphere'
+ for(let [k,el] of Object.entries(groups))el.hidden=(pano&&k!=='frame')||(k==='div'&&!div)||(div&&['rad','pt'].includes(k))
+ $('panels').hidden=!pano;$('ratio').disabled=sphere
+ fields.fov.row.hidden=!fish;fields.arc.row.hidden=!pano||p.output!=='cylinder'
+ fields.view.row.hidden=pano&&p.output!=='plane'
+ fields.view.row.querySelector('label').textContent=fish||pano?'View HFOV °':'Perspective HFOV °'
+ fields.view.row.title=fish||pano?'Horizontal angle before output scaling':'Focal length for yaw and pitch. Use output scale for zoom.'
+ fields.fov.r.max=fields.fov.n.max=p.model==='ortho'?180:359
+ for(let k of ['zoom','dx','dy'])fields[k].row.hidden=sphere
+ $('crop').disabled=pano;$('trace').hidden=pano;$('draw').disabled=pano
+ $('note').textContent=presets[p.preset].note+(pano&&Math.abs(w/h-2)>.02?' Warning: source is not 2:1.':'')
+}
+function ratio(){if(p.model==='pano'&&p.output==='sphere')return 2
+ if(p.ratio==='source')return w/h
+ let [a,b]=p.ratio.split(':');return a/b}
+function layout(){
+ let r=mode==='move'?ratio():w/h,fw=Math.max(1,Math.min(stage.clientWidth-32,(stage.clientHeight-32)*r))*zoom,fh=fw/r
+ tx=Math.max(-fw*.49,Math.min(fw*.49,tx));ty=Math.max(-fh*.49,Math.min(fh*.49,ty))
+ Object.assign(frame.style,{width:fw+'px',height:fh+'px',top:((stage.clientHeight-fh)/2+ty)+'px',left:((stage.clientWidth-fw)/2+tx)+'px'})
+ $('fit').textContent=zoom===1?'Fit':Math.round(zoom*100)+'%'
+ paint()
+}
+function paint(){
+ let rect=frame.getBoundingClientRect(),s=stage.getBoundingClientRect(),W=rect.width,H=rect.height
+ let x=Math.max(0,s.left-rect.left),y=Math.max(0,s.top-rect.top)
+ let a=Math.min(W-x,s.width),b=Math.min(H-y,s.height),d=Math.min(devicePixelRatio,2)
+ Object.assign(overlay.style,{left:x+'px',top:y+'px',width:a+'px',height:b+'px'})
+ overlay.width=Math.max(1,a*d);overlay.height=Math.max(1,b*d)
+ let ctx=overlay.getContext('2d');ctx.scale(d,d);ctx.translate(-x,-y)
+ if(grid){ctx.strokeStyle='#ffffff99';ctx.shadowColor='black';ctx.shadowBlur=2;ctx.beginPath()
+ for(let i=1;i<12;i++){ctx.moveTo(W*i/12,0);ctx.lineTo(W*i/12,H);ctx.moveTo(0,H*i/12);ctx.lineTo(W,H*i/12)}ctx.stroke()}
+ if(mode==='draw')for(let line of [...lines,pending]){
+  ctx.strokeStyle=ctx.fillStyle=line===pending?'#ffcd6a':'#63ffda';ctx.lineWidth=2;ctx.shadowBlur=3;ctx.shadowColor='#000'
+  ctx.beginPath();for(let [u,v] of line)ctx.lineTo(u*W/w,v*H/h);ctx.stroke()
+  for(let [u,v] of line){ctx.beginPath();ctx.arc(u*W/w,v*H/h,2.7,0,Math.PI*2);ctx.fill()}
+ }
+}
+const workerUrl=URL.createObjectURL(new Blob([engine.toString(),`
+const core=engine()
+onmessage=({data:{src,w,h,p,W,H,hq}})=>{
+ try{
+ let pixels=core.render(src,w,h,p,W,H,hq,hq?v=>postMessage({v}):null)
+ postMessage({pixels},[pixels.buffer])
+ }catch(e){postMessage({error:e.message})}
+}`],{type:'text/javascript'}))
+function run(img,W,H,hq,done,fail){
+ let worker
+ try{worker=new Worker(workerUrl)}catch(e){fail('Cannot start image worker. Try HTTPS or localhost.');return null}
+ worker.onmessage=({data})=>{
+  if(worker.stale)return
+  if(data.v!==undefined){$('progress').value=.94*data.v;return}
+  worker.terminate()
+  if(data.error)fail(data.error)
+  else try{done(new ImageData(data.pixels,W,H))}catch(e){fail(e.message)}
+ }
+ worker.onerror=e=>{if(worker.stale)return;worker.terminate();fail(e.message||'Worker error')}
+ try{worker.postMessage({src:img.data,w:img.width,h:img.height,p:{...p,aa:hq&&$('aa').checked},W,H,hq})}catch(e){worker.terminate();fail('Insufficient memory. Try a smaller image.')}
+ return worker
+}
+function show(image){photo.width=image.width;photo.height=image.height;photo.getContext('2d').putImageData(image,0,0)}
+function counts(){
+ $('count').textContent=lines.length+' SAVED'
+ $('undo').disabled=!past.length;$('redo').disabled=!future.length
+ $('finish').disabled=pending.length<3;$('solve').disabled=!lines.length&&pending.length<3
+ $('clear').disabled=$('remove').disabled=!lines.length&&!pending.length
+}
+function refresh(full=true){
+ if(!source)return
+ if(full)sync()
+ $('loupe').hidden=true;counts();layout()
+ for(let id of ['draw','move','compare'])$(id).classList.toggle('on',id===mode)
+ stage.style.cursor=mode==='draw'?'crosshair':'grab'
+ $('tag').textContent=mode==='draw'?'TRACE • SOURCE':mode==='compare'?'ORIGINAL':'PREVIEW'
+ clearTimeout(timer);if(job){job.stale=true;job.terminate();job=null}$('busy').hidden=true
+ if(mode!=='move'){show(preview);msg(mode==='draw'?'Drag or click along an edge':'Original image');return}
+ if(p.model==='ortho'&&p.fov>180){msg('Orthographic HFOV must be ≤ 180°');return}
+ $('busy').hidden=false
+ timer=setTimeout(()=>{
+ let r=ratio(),W=Math.max(1,Math.round(Math.min(1650,1450*r,w))),H=Math.max(1,Math.round(W/r))
+ job=run(preview,W,H,false,img=>{show(img);$('busy').hidden=true;msg(W+' × '+H+' preview')},e=>{msg(e);$('busy').hidden=true})
+ },55)
+}
+for(let id of ['draw','move','compare'])$(id).onclick=()=>{mode=mode===id?'move':id;refresh()}
+$('grid').onclick=()=>{$('grid').classList.toggle('on',grid=!grid);paint()}
+function magnify(f,x=0,y=0){
+ let z=Math.min(16,Math.max(1,zoom*f))
+ tx=x+(tx-x)*z/zoom;ty=y+(ty-y)*z/zoom;zoom=z
+ if(z===1)tx=ty=0;layout()
+}
+$('plus').onclick=()=>magnify(1.35);$('minus').onclick=()=>magnify(1/1.35)
+$('fit').onclick=()=>magnify(0)
+stage.onwheel=e=>{e.preventDefault();let r=stage.getBoundingClientRect();magnify(e.deltaY<0?1.18:1/1.18,e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)}
+new ResizeObserver(()=>{if(source)layout()}).observe(stage)
+let space=false
+window.onkeydown=e=>{
+ if(document.querySelector('dialog[open]')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return
+ if(e.code==='Space'){space=true;e.preventDefault()}
+ if(e.key==='Escape'){active=null;pending=[];mode='move';refresh()}
+ if(e.key==='Enter'&&mode==='draw'&&pending.length){e.preventDefault();finish()}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}
+}
+window.onkeyup=e=>{if(e.code==='Space')space=false}
+window.onblur=()=>{space=false;active=null}
+function point(e){
+ if(pending.length>=6000)return
+ let r=frame.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height
+ if(x<0||x>1||y<0||y>1)return
+ let last=pending[pending.length-1]
+ if(!last||Math.hypot((last[0]/w-x)*r.width,(last[1]/h-y)*r.height)>=4){
+ pending.push([x*w,y*h]);paint();counts()
+ }
+}
+stage.onpointerdown=e=>{
+ if(active||e.button>1||!source)return
+ if(document.activeElement?.tagName==='SELECT'||document.activeElement?.tagName==='INPUT')document.activeElement.blur()
+ stage.setPointerCapture(e.pointerId)
+ active={id:e.pointerId,x:e.clientX,y:e.clientY,draw:mode==='draw'&&!space&&!e.button,n:pending.length}
+ if(active.draw)point(e)
+}
+function loupe(e){
+ let el=$('loupe'),r=frame.getBoundingClientRect(),a=stage.getBoundingClientRect()
+ let x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height
+ el.hidden=mode!=='draw'||space||x<0||x>1||y<0||y>1
+ if(el.hidden)return
+ el.style.right=e.clientX>a.left+a.width/2?'auto':'12px'
+ el.style.left=e.clientX>a.left+a.width/2?'12px':'auto'
+ let ctx=el.getContext('2d')
+ ctx.clearRect(0,0,160,160);ctx.imageSmoothingEnabled=false
+ // Copy only the original pixels under the pointer, even for a 72 MP panorama.
+ let span=Math.max(4,Math.min(96,w*36/r.width)),x0=x*w-span/2,y0=y*h-span/2
+ let u=Math.max(0,Math.floor(x0)),v=Math.max(0,Math.floor(y0))
+ let tw=Math.min(w-u,Math.ceil(span)+1),th=Math.min(h-v,Math.ceil(span)+1)
+ if(tw>0&&th>0){
+  let tile=loupe.tile||(loupe.tile=document.createElement('canvas'))
+  tile.width=tw;tile.height=th
+  let c=tile.getContext('2d'),img=c.createImageData(tw,th)
+  for(let i=0;i<th;i++){
+   let start=((v+i)*w+u)*4
+   img.data.set(source.data.subarray(start,start+tw*4),i*tw*4)
+  }
+  c.putImageData(img,0,0)
+  ctx.drawImage(tile,(u-x0)*160/span,(v-y0)*160/span,tw*160/span,th*160/span)
+ }
+ ctx.beginPath();ctx.moveTo(0,80);ctx.lineTo(160,80);ctx.moveTo(80,0);ctx.lineTo(80,160)
+ ctx.lineWidth=3;ctx.strokeStyle='#0009';ctx.stroke();ctx.lineWidth=1;ctx.strokeStyle='#86ffcc';ctx.stroke()
+}
+stage.onpointerleave=()=>$('loupe').hidden=true
+stage.onpointermove=e=>{
+ loupe(e)
+ if(active?.id!==e.pointerId)return
+ if(active.draw)point(e)
+ else{tx+=e.clientX-active.x;ty+=e.clientY-active.y;active.x=e.clientX;active.y=e.clientY;layout()}
+}
+stage.onpointerup=e=>{
+ if(active?.id!==e.pointerId)return
+ if(e.pointerType==='touch')$('loupe').hidden=true
+ if(active.draw){point(e);if(pending.length-active.n>=4)finish()}
+ active=null
+}
+stage.onpointercancel=stage.onlostpointercapture=()=>{
+ if(active?.draw){pending.length=Math.min(active.n,pending.length);counts();paint()}
+ active=null;$('loupe').hidden=true
+}
+function finish(){
+ if(pending.length<3){result('Mark at least three points.');return false}
+ let length=0,dist=[0]
+ for(let i=1;i<pending.length;i++){length+=Math.hypot(pending[i][0]-pending[i-1][0],pending[i][1]-pending[i-1][1]);dist.push(length)}
+ let first=pending[0],last=pending[pending.length-1],chord=Math.hypot(last[0]-first[0],last[1]-first[1])
+ if(chord<.2*Math.min(w,h)||length>chord*1.6){result('Trace one longer edge in a single direction.');return false}
+ if(lines.length>=32){result('32 lines maximum.');return false}
+ let pts=pending
+ if(pts.length>100){
+  let j=1
+  pts=Array.from({length:100},(_,i)=>{
+   let d=i*length/99
+   while(j<dist.length-1&&dist[j]<d)j++
+   let a=(d-dist[j-1])/(dist[j]-dist[j-1])
+   return pending[j-1].map((x,k)=>x+a*(pending[j][k]-x))
+  })
+ }
+ checkpoint();lines.push(pts);pending=[];paint();counts();result('Line saved. Trace another edge or straighten.');return true
+}
+$('finish').onclick=finish
+$('remove').onclick=()=>{if(pending.length)pending.pop();else{checkpoint();lines.pop()}result('');paint();counts()}
+$('clear').onclick=()=>{checkpoint();pending=[];lines=[];result('');paint();counts()}
+$('solve').onclick=()=>{
+ if(pending.length&&!finish())return
+ let degree=+$('order').value
+ if(degree===2&&lines.length<3){result('Use three or more lines for two coefficients.');return}
+ // Reject near-radial strokes, which cannot constrain radial distortion.
+ let usable=lines.filter(line=>{
+  let [x,y]=line[0],last=line[line.length-1],dx=last[0]-x,dy=last[1]-y
+  let distance=Math.abs((x-w*(.5+p.cx/100))*dy-(y-h*(.5+p.cy/100))*dx)/Math.hypot(dx,dy)
+  return distance>.025*Math.min(w,h)
+ })
+ if(usable.length<(degree===2?3:1)){result('Trace edges farther from the optical centre.');return}
+ let fit=E.fit(usable,w,h,p,degree)
+ if(!(fit.gain>.05&&fit.after<fit.before*.98&&fit.before>.02)){result('No reliable improvement. Trace longer curved edges away from the centre.');return}
+ change({model:'division',d1:fit.d1,d2:fit.d2,cx:p.cx,cy:p.cy},true)
+ result('RMS ('+usable.length+' lines): '+fit.before.toFixed(2)+' → '+fit.after.toFixed(2)+' px · before crop. Check edges and auto crop if needed.')
+}
+$('crop').onclick=()=>{
+ let W=w,H=W/ratio(),cx=w*(.5+p.cx/100),cy=h*(.5+p.cy/100)
+ function valid(z){
+  let map=E.mapping({...p,zoom:z},w,h,W,H)
+  function check(x,y){
+   let a=map(x,y)
+   if(!a)return false
+   let u=a[0]+.5,v=a[1]+.5
+   function inside(x,y){return x>=-1e-8&&x<=w+1e-8&&y>=-1e-8&&y<=h+1e-8}
+   if(!inside(u,v))return false
+   let delta=Math.max(p.red,p.blue)
+   return delta<=0||inside(u+(u-cx)*delta/100,v+(v-cy)*delta/100)
+  }
+  for(let i=0;i<=512;i++){
+   let f=i/512
+   if(!check(f*W,0)||!check(f*W,H)||!check(0,f*H)||!check(W,f*H))return false
+  }
+  for(let i=1;i<12;i++)for(let j=1;j<12;j++)if(!check(W*i/12,H*j/12))return false
+  return true
+ }
+ let a=20,b=500
+ if(!valid(b)){msg('Cannot crop. Reduce shift or rotation.');return}
+ for(let i=0;i<16;i++){let z=(a+b)/2;if(valid(z))b=z;else a=z}
+ let best=Math.min(500,Math.ceil(b*100)/100)
+ if(best>=100&&best<=100.01&&valid(100))best=100
+ if(valid(best))change({zoom:best})
+ else msg('No safe crop found. Check distortion settings.')
+}
+function install(canvas,name){
+ let W=canvas.width,H=canvas.height,scale=Math.min(1,2000/Math.max(W,H))
+ let img=canvas.getContext('2d').getImageData(0,0,W,H)
+ let small=img
+ if(scale<1){
+ let c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*scale));c.height=Math.max(1,Math.round(H*scale))
+ let ctx=c.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(canvas,0,0,c.width,c.height)
+ small=ctx.getImageData(0,0,c.width,c.height);c.width=0
+ }
+ source=img;preview=small;w=W;h=H;filename=name;canvas.width=0
+ p={...base};mode='move';tx=ty=0;zoom=1;past=[];future=[];pending=[];lines=[];active=null
+ $('name').textContent=name+' · '+w+' × '+h;result('');show(preview);refresh()
+}
+async function openFile(file){
+ if(!file||$('out').open)return
+ let id=++loadId;$('export').disabled=true;msg('Opening…')
+ try{
+ if(!/^image\/(jpeg|png|webp|avif)$/i.test(file.type)&&!(!file.type&&/\.(png|jpe?g|avif|webp)$/i.test(file.name)))throw Error('Use JPEG, PNG, WebP or AVIF.')
+ let img=await createImageBitmap(file,{imageOrientation:'from-image'})
+ try{
+ if(id!==loadId||$('out').open)return
+ if(img.width*img.height>80000000||Math.max(img.width,img.height)>16384)throw Error('Limit: 80 MP and 16,384 px per side.')
+ let c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0)
+ install(c,file.name)
+ }finally{img.close()}
+ }catch(e){if(id===loadId)msg(e.message)}finally{if(id===loadId)$('export').disabled=false}
+}
+$('open').onclick=()=>$('file').click()
+$('file').onchange=e=>{openFile(e.target.files[0]);e.target.value=''}
+window.ondragover=e=>e.preventDefault()
+window.ondrop=e=>{e.preventDefault();if(!document.querySelector('dialog[open]'))openFile(e.dataTransfer.files[0])}
+$('help').onclick=()=>$('guide').showModal()
+function save(blob,name){
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+$('save').onclick=()=>save(new Blob([JSON.stringify({version:1,settings:{...p,preset:'0'}},null,2)],{type:'application/json'}),'lens-profile.json')
+$('importXml').onclick=$('load').onclick=()=>$('json').click()
+$('json').onchange=async e=>{
+ let f=e.target.files[0];e.target.value='';if(!f)return
+ try{
+ if(f.size>12000000)throw Error()
+ let text=await f.text();if($('out').open)return
+ if(/\.xml$/i.test(f.name)){xml(text,f.name);$('more').open=true;msg('Presets added');return}
+ let {version,settings:v}=JSON.parse(text),copy={...base}
+ if(version!==1)throw Error()
+ for(let [k,{lo,hi}] of Object.entries(fields)){
+  if(!Number.isFinite(v[k])||v[k]<lo||v[k]>hi)throw Error()
+  copy[k]=v[k]
+ }
+ for(let k of ['model','ratio','output']){
+ if(!Array.from($(k).options).some(o=>o.value===v[k]))throw Error();copy[k]=v[k]}
+ if(copy.model==='ortho'&&copy.fov>180)throw Error()
+ if(copy.model!=='pano')copy.output='plane'
+ if(copy.output==='sphere')Object.assign(copy,{zoom:100,dx:0,dy:0})
+ change(copy,true)
+ }catch{msg('Invalid or unsupported profile.')}
+}
+let exporter,serial=0
+function dims(){
+ let W=+$('width').value,H=Math.max(1,Math.round(W/ratio()))
+ $('dim').textContent=W+' × '+H+' px · Lanczos-3'
+ $('qualityBox').hidden=$('format').value==='PNG'
+ return [W,H]
+}
+$('format').onchange=$('width').oninput=dims
+function lock(b){for(let id of ['format','quality','width','download','aa'])$(id).disabled=b;$('progress').hidden=!b}
+$('export').onclick=()=>{
+ if(p.model==='ortho'&&p.fov>180){msg('Lower HFOV to 180° or less');return}
+ let width=Math.min(w,Math.max(1,Math.round(h*ratio())))
+ if(p.model==='pano'&&p.output==='sphere')width=Math.max(2,width-width%2)
+ $('width').value=width
+ $('error').textContent=mode!=='move'?'The corrected view will be saved.':''
+ dims();lock(false);$('out').showModal()
+}
+function abortExport(){
+ serial++;if(exporter){exporter.stale=true;exporter.terminate();exporter=null}
+ lock(false)
+}
+$('cancel').onclick=()=>{abortExport();$('out').close()}
+$('out').oncancel=abortExport
+$('out').onclose=()=>{if(!$('out').open)abortExport()}
+$('download').onclick=()=>{
+ let [W,H]=dims(),fmt=$('format').value.toLowerCase(),q=+$('quality').value/100,id=++serial
+ function fail(e){if(serial===id){$('error').textContent=e;lock(false)}}
+ if(p.model==='pano'&&p.output==='sphere'&&W%2!==0)return fail('Choose an even width for a 2:1 panorama.')
+ if(!Number.isInteger(W)||W<1||Math.max(W,H)>16384||W*H>80000000)return fail('Use a smaller valid size (max 80 MP, 16,384 px per side).')
+ if(fmt!=='png'&&!(q>=.01&&q<=1))return fail('Quality must be 1–100.')
+ $('error').textContent='';lock(true);$('progress').value=0
+ exporter=run(source,W,H,true,img=>{
+ if(id!==serial||!$('out').open)return
+ let c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(img,0,0)
+ $('progress').value=.96
+ c.toBlob(blob=>{
+ c.width=0
+ if(id!==serial||!$('out').open)return
+ if(!blob||blob.type!=='image/'+fmt)return fail('Encoder unavailable. Try PNG or reduce size.')
+ try{save(blob,filename.replace(/\.[^.]*$/,'')+'-corrected.'+(fmt==='jpeg'?'jpg':fmt));$('out').close()}catch(e){fail(e.message)}
+ },'image/'+fmt,q)
+ },fail)
+}
+// A deliberately distorted architectural study. Straight edges make the fit measurable.
+function demo(){
+ loadId++;$('export').disabled=false
+ let c=document.createElement('canvas');c.width=2400;c.height=1500
+ let ctx=c.getContext('2d')
+ function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+ function poly(color,...points){ctx.fillStyle=color;ctx.beginPath();for(let [x,y] of points)ctx.lineTo(x,y);ctx.fill()}
+ function grad(y,h,a,b){let g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+ ctx.translate(400,250)
+ rect(-400,-250,2400,1500,grad(0,700,'#367dad','#e0efe7'))
+ ctx.fillStyle='#ffedbe';ctx.beginPath();ctx.arc(1230,178,77,0,Math.PI*2);ctx.fill()
+ for(let i=0;i<24;i++)rect(i*75,500-100*Math.sin(i*42),90,400,'#708790')
+ rect(-400,785,2400,500,grad(785,215,'#d7c7b1','#b0a291'))
+ for(let i=-20;i<=20;i++)poly('#897e72',[800+i*70,785],[800+i*190,1000],[803+i*190,1000])
+ for(let y of [805,841,905,993])rect(0,y,1600,2,'#897e72')
+ rect(121,245,1358,540,'#9b5035')
+ rect(131,248,1338,520,'#dd814d')
+ rect(150,301,1300,454,'#293941')
+ for(let j=0;j<3;j++){
+ let y=310+j*148
+ for(let i=0;i<12;i++){
+ let x=161+i*107
+ rect(x,y,102,128,grad(y,128,'#203d50',i%3===0?'#527681':'#7798a4'))
+ poly('#ffffff14',[x,y+93],[x+102,y+13],[x+102,y+51],[x,y+120])
+ rect(x+49,y,4,128,'#283944');rect(x,y+30,102,4,'#283944')
+ }
+ rect(132,y-20,1336,18,'#f1ae73');rect(140,y-2,1320,11,'#1c2633')
+ }
+ for(let i=0;i<=6;i++){
+ let x=135+i*214
+ rect(x,266,48,504,'#863d2b');rect(x,266,30,504,'#f39c62')
+ }
+ rect(107,244,1386,22,'#fff0c8');rect(124,266,1352,13,'#86452d')
+ rect(105,757,1390,28,'#f5cb91');rect(85,780,1430,11,'#79543f')
+ rect(550,604,500,174,'#28353a');rect(565,616,470,162,'#4e656a')
+ for(let i=0;i<=4;i++)rect(565+116*i,616,6,162,'#142933')
+ rect(535,558,530,52,'#fff1c8');rect(535,610,530,8,'#24363b')
+ ctx.fillStyle='#423b32';ctx.font='bold 23px sans-serif';ctx.textAlign='center';ctx.fillText('M U S E U M    O F    D E S I G N',800,592)
+ for(let i=0;i<5;i++)rect(510-17*i,770+10*i,580+34*i,9,i%2?'#d1b595':'#fff0cd')
+ let src=ctx.getImageData(0,0,2400,1500)
+ // Output distorted coordinates u sample ideal u/(1 - 0.32 |u|²).
+ let pixels=E.render(src.data,2400,1500,{...base,zoom:150,k4:-.72},1600,1000,false)
+ c.width=1600;c.height=1000
+ ctx.putImageData(new ImageData(pixels,1600,1000),0,0);install(c,'Practice · Museum.png')
+}
+$('demo').onclick=demo
+demo()
+
+</script>
+</body></html>
