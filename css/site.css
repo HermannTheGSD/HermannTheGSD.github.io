@@ -11,7 +11,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { min-height: 100%; background: #000; scrollbar-gutter: stable; }
-body { margin: 0; min-height: 100vh; background: #000; color: #e6edf3; font: 16px/1.6 Arial, sans-serif; overflow-wrap: anywhere; }
+body { margin: 0; min-height: 100vh; background: #000; color: #e6edf3; font: 16px/1.6 var(--body-font); overflow-wrap: anywhere; }
 .site-width { width: var(--frame-width); max-width: var(--frame-max); margin-inline: auto; }
 
 
@@ -23,7 +23,7 @@ a:focus-visible, button:focus-visible, textarea:focus-visible { outline: 2px sol
 .site-content img { max-width: 100%; height: auto; object-fit: contain; }
 .site-content a { color: inherit; }
 .silex-default-text, .silex-default-text_projects { padding: 10px; }
-.silex-default-text_projects { color: #fff; font-family: Arial, sans-serif; }
+.silex-default-text_projects { color: #fff; font-family: var(--body-font); }
 .site-content .Projects_card { min-width: 0; position: relative; overflow: hidden; text-align: center; }
 .Projects_card > img { object-fit: contain; }
 .Projects_card ul { text-align: left; padding-left: 1.25em; }
@@ -116,4 +116,41 @@ html.lightbox-open { overflow: hidden; }
 @media (max-width: 768px) {
   #ihw6ovd > .Projects_card { flex-basis: 100%; }
   .gallery-player > button { width: min(100%, 420px); }
+}
+
+/* Editorial content uses the site's existing retro typography and palette.
+   Online editors do not load this stylesheet. */
+body:not(.online-tool) .hgsd-content-guide {
+  font-family: var(--body-font);
+  font-size: 17px;
+  line-height: 1.65;
+  color: #fff800;
+  border-color: var(--frame-green);
+  border-style: dashed;
+  background: #000;
+  box-sizing: border-box;
+}
+body:not(.online-tool) .hgsd-content-guide :is(h2,h3) {
+  font-family: var(--heading-font);
+  font-weight: 400;
+  line-height: 1.65;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+body:not(.online-tool) .hgsd-content-guide h2 {
+  color: #ff00c8;
+  font-size: clamp(13px,1.6vw,17px);
+}
+body:not(.online-tool) .hgsd-content-guide h3 {
+  color: #00ffff;
+  font-size: clamp(12px,1.4vw,14px);
+}
+body:not(.online-tool) .hgsd-content-guide a {
+  color: #00ffff;
+  text-underline-offset: 3px;
+}
+body:not(.online-tool) .hgsd-page-links {
+  font-family: var(--body-font);
+  color: #00ffff;
+  border-top-color: var(--frame-green);
 }

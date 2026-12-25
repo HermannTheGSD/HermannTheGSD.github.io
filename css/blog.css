@@ -6,8 +6,8 @@
   min-width: 0;
   margin: 0 auto 0 0;
   padding: 4px 10px 16px;
-  color: #eadff0;
-  font: 16px/1.7 Arial, sans-serif;
+  color: #fff800;
+  font: 17px/1.7 var(--body-font);
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -28,10 +28,10 @@
 }
 #iyu57b > .silex-default-text:not(:first-child),
 #iyu57b > p:not(:first-child) {
-  border-top: 1px solid #38253b;
+  border-top: 1px solid #28552c;
 }
 #iyu57b time {
-  color: #ff83df;
+  color: #00ffff;
   font-weight: 700;
   font-size: 14px;
   letter-spacing: 0.02em;
@@ -42,7 +42,7 @@
   text-align: left;
 }
 #iyu57b figcaption {
-  color: #c5b7cd;
+  color: #bebebe;
   font-size: 14px;
   text-align: left;
 }
@@ -62,7 +62,7 @@
   margin: 4px auto 16px 0 !important;
   padding: 0;
   object-fit: contain;
-  border: 1px solid #49344b;
+  border: 1px solid #28552c;
   border-radius: 6px;
 }
 #iyu57b img[data-blog-zoom] { cursor: zoom-in; }
