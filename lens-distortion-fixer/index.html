@@ -193,20 +193,18 @@ section{min-height:0}
 .lens-info h2,.lens-info h3{line-height:1.3}
 .lens-info a{color:var(--mint);text-underline-offset:3px}
 .lens-info li{margin:8px 0}
-#lens-bottom-ad{padding:24px 0;text-align:center;color:#b7bfba;font:11px/18px system-ui,sans-serif;letter-spacing:.08em}
-#lens-bottom-ad ins{margin:auto;max-width:100%;width:320px;height:50px}
-@media(min-width:500px){#lens-bottom-ad ins{width:468px;height:60px}}
-@media(min-width:768px){#lens-bottom-ad ins{width:728px;height:90px}}
 @media(min-width:851px){.lens-workspace{min-height:550px}}
 @media(max-width:370px){.lens-workspace{min-height:735px}}
 </style>
 <link rel="stylesheet" href="/css/site-banner.css">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6300789199350037" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="/css/site-readiness.css?v=1">
+<script defer src="/js/site-banner.js?v=2"></script>
 </head>
 <body class="online-tool tool-lens-fixer">
 <div class="lens-workspace">
 <div class="tool-site-bar"><a href="/" aria-label="HermannGSDsoftware home"><span>HermannGSDsoftware</span><img src="../assets/thumbs/HermannSoftLogo.webp" alt="" width="34" height="34" onerror="this.onerror=null;this.hidden=true"></a></div>
-<div id="hgsd-banner" role="region" aria-label="Advertisement"><span>Advertisement</span><!-- HermannGSD Banner --><ins class="adsbygoogle hgsd-display" style="display:block" data-ad-client="ca-pub-6300789199350037" data-ad-slot="9609304116"></ins></div>
+
 <header><img id="appIcon" alt="" width="42" height="42" src="/assets/LensFixerIcon.webp"><h1>Lens Distortion Fixer</h1><div class="actions">
 <button id="help">Guide</button><button id="open">Open image</button><button class="primary" id="export">Export ↗</button></div></header>
 <main><section>
@@ -251,13 +249,9 @@ section{min-height:0}
 <h3>Where does my photo go?</h3>
 <p>Lens Distortion Fixer processes photos in your browser. The optional Lensfun download retrieves calibration data from GitHub. See the <a href="/privacy/">privacy and cookie notice</a> for information about advertising.</p>
 <p>After cropping, use <a href="/sheprestore-online/">ShepRestore to remove objects</a>, <a href="/focusblur-online/">FocusBlur to blur the background</a> or <a href="/fx-studio-online/">FX Studio to apply photo effects</a>. Browse <a href="/projects/">all free tools</a>.</p>
-</article>
-<div id="lens-bottom-ad" role="region" aria-label="Advertisement"><span>Advertisement</span><!-- HermannGSD Banner --><ins class="adsbygoogle hgsd-display" style="display:block" data-ad-client="ca-pub-6300789199350037" data-ad-slot="9609304116"></ins></div>
-<script>
-for (const unit of document.querySelectorAll('ins.adsbygoogle')) {
-  (window.adsbygoogle = window.adsbygoogle || []).push({});
-}
-</script>
+<h3>Choose the correction for the problem</h3><p>Barrel and pincushion distortion change the curvature of straight lines. Perspective correction instead addresses converging lines caused by tilting a camera. Begin with the lens correction and use the grid to inspect edges. A correction that straightens one edge but warps another may need a better lens profile or more reference lines.</p><h3>Check output quality before saving</h3><p>Strong corrections stretch some image regions and leave empty edges. Cropping removes those edges but reduces the field of view. Compare the entire frame as well as the corners and avoid overcorrection. Keep the original file because resampling can reduce detail. PNG is lossless, whereas JPEG and lossy WebP trade detail for smaller files.</p></article><nav class="hgsd-page-links" aria-label="Website links"><a href="/">Home</a><a href="/projects/">Projects</a><a href="/web-tools/">Online tools</a><a href="/blog/">Development blog</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy &amp; cookies</a><a href="/legal-disclaimer/">Legal</a></nav><div id="hgsd-banner" role="region" aria-label="Advertisement"><span>Advertisement</span><!-- HermannGSD Banner --><ins class="adsbygoogle hgsd-display" style="display:block" data-ad-client="ca-pub-6300789199350037" data-ad-slot="9609304116"></ins></div>
+
+
 <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden><input type="file" id="json" accept=".json,.xml" hidden>
 <dialog id="guide"><form method="dialog"><button class="close">Close</button></form>
 <h2>Lens Distortion Fixer 1.0.3</h2><h3>01 &nbsp; Straighten a photograph</h3>

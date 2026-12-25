@@ -104,17 +104,6 @@ body.hgsd-sidebar-framed > main.site-frame {
   height: auto;
   margin-bottom: 20px;
 }
-body.hgsd-sidebar-page > .hgsd-site-sidebar > .hgsd-history {
-  --hgsd-arrow-size: 48px;
-  position: static;
-  display: flex;
-  align-self: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  margin: 0 0 4px;
-  transform: none;
-}
-
 body.hgsd-sidebar-framed > main.site-frame {
   grid-row: 3;
   width: 100%;
