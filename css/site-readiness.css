@@ -31,3 +31,16 @@ body.tool-lens-fixer > #hgsd-banner {background:transparent;}
 
 .hgsd-site-sidebar > .hgsd-sidebar-link {line-height:1.15;white-space:normal;}
 .hgsd-page-links a {font-family:inherit;}
+
+@font-face {
+  font-family: "Ithaca";
+  src: url("../assets/fonts/Ithaca.ttf") format("truetype");
+  font-weight: 500;
+  font-display: swap;
+}
+
+.hgsd-site-brand > span,
+.tool-site-bar > a > span {
+  font-family: "Ithaca", Arial, sans-serif;
+  font-weight: 500;
+}
