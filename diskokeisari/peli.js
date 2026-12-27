@@ -88,6 +88,7 @@ function volumes(){
  }
 }
 function play(){
+ if(introActive)return;
  const revision=++audioRevision,track=state==='play'?music:menuMusic;
  (track===music?menuMusic:music).pause();
  blocked=false;$('#note').textContent='';
@@ -95,12 +96,82 @@ function play(){
  track.play().catch(err=>{
    if(revision!==audioRevision||err.name==='AbortError')return;
    blocked=err.name==='NotAllowedError';
-   $('#note').textContent=blocked?'Musiikki käynnistyy ensimmäisestä näppäinpainalluksesta tai valinnasta.':'Musiikin toisto ei onnistunut.';
+   $('#note').textContent=blocked?'':'Musiikin toisto ei onnistunut.';
  });
 }
-function unlockMusic(){if(blocked||(!music.muted&&(state==='play'?music:menuMusic).paused))play()}
+const film=$('#intro'),shout=$('#shout'),stage=$('main'),cue=260;
+let introActive=true,shoutPending=false,filmFrame=0;
+const clicks=Array.from({length:5},()=>new Audio('assets/select.mp3'));
+let clickIndex=0,selected=null;
+function selectSound(){
+ if(!pref.fx)return;
+ const a=clicks[clickIndex++%clicks.length];
+ a.volume=pref.fx/100;a.currentTime=0;a.play().catch(()=>{});
+}
+function choices(){
+ return [...menu.querySelectorAll('button,input')].filter(el=>!el.closest('[hidden]')&&!el.disabled);
+}
+function choose(el,beep=false,focus=false){
+ if(!el)return;
+ const changed=selected!==el;
+ selected?.closest('label,button')?.classList.remove('chosen');
+ selected=el;el.closest('label,button').classList.add('chosen');
+ if(focus)el.focus({preventScroll:true});
+ if(changed&&beep)selectSound();
+}
+function point(e){
+ const el=e.target.closest('button,input');
+ if(el&&!el.disabled&&capture<0&&selected!==el)choose(el);
+}
+menu.addEventListener('pointermove',point);
+menu.addEventListener('focusin',point);
+function soundTail(){
+ if(!shoutPending)return;
+ shoutPending=false;
+ shout.play().catch(err=>{if(err.name==='NotAllowedError')shoutPending=true});
+}
+function enterMenu(skip){
+ if(!introActive)return;
+ introActive=false;cancelAnimationFrame(filmFrame);
+ // Keep the original audio running through the echo on normal playback.
+ if(skip||film.muted){
+   film.pause();film.removeAttribute('src');film.load();
+   shoutPending=true;soundTail();
+ }
+ if(state==='title')draw();
+ stage.classList.remove('intro');menu.inert=false;
+ show('home');play();
+}
+function checkCue(){
+ if(!introActive)return;
+ if(film.currentTime>=cue)return enterMenu(false);
+ filmFrame=requestAnimationFrame(checkCue);
+}
+function runIntro(){
+ menu.inert=true;
+ film.onended=()=>enterMenu(false);
+ film.onerror=()=>enterMenu(true);
+ if(film.error)return enterMenu(true);
+ film.play().catch(err=>{
+   if(!introActive||err.name==='AbortError')return;
+   if(err.name!=='NotAllowedError')return enterMenu(true);
+   film.muted=true;
+   film.play().catch(()=>{if(introActive)enterMenu(true)});
+ });
+ checkCue();
+}
+function unlockMusic(e){
+ if(introActive){
+   if(film.muted&&!['Enter','NumpadEnter'].includes(e.code)){
+     film.muted=false;film.play().catch(()=>{if(introActive){film.muted=true;film.play().catch(()=>enterMenu(true))}});
+   }
+   return;
+ }
+ soundTail();
+ if(blocked||(!music.muted&&(state==='play'?music:menuMusic).paused))play();
+}
 for(const event of ['pointerdown','keydown','click'])addEventListener(event,unlockMusic,true);
-volumes();play();
+volumes();
 const buttons=names.map((name,i)=>{
  const b=document.createElement('button');b.append(name,document.createElement('b'));$('#binds').append(b);
  b.onclick=()=>{capture=i;refresh();statusLine.textContent='Paina uutta näppäintä. Esc peruu.'};
@@ -125,6 +196,7 @@ function show(id,msg=''){
    $('#top').replaceChildren(...scores.map(n=>{const li=document.createElement('li');li.textContent=n+' p';return li}));
  }
  refresh();
+ choose(choices()[0]);
 }
 for(const b of menu.querySelectorAll('[data-page]'))b.onclick=()=>show(b.dataset.page);
 $('#back').onclick=()=>show(['video','audio','controls'].includes(page)?'settings':'home');
@@ -160,6 +232,7 @@ function stop(){
 $('#quit').onclick=()=>show('home',finish()||'Ei käynnissä olevaa peliä.');
 go.onclick=()=>start(true);$('#resume').onclick=()=>start(false);pause.onclick=stop;
 show('home');
+runIntro();
 sound.onclick=()=>{
  menuMusic.muted=music.muted=!music.muted;sound.classList.toggle('muted',music.muted);
  sound.setAttribute('aria-pressed',String(!music.muted));play();
@@ -175,6 +248,10 @@ function shoot(){
 }
 addEventListener('keydown',e=>{
  const k=e.code;
+ if(introActive){
+   if(['Enter','NumpadEnter'].includes(k)){e.preventDefault();if(!e.repeat)enterMenu(film.currentTime<cue)}
+   return;
+ }
  if(!k||e.altKey||e.ctrlKey||e.metaKey||state==='loading')return;
  if(capture>=0){
    e.preventDefault();if(e.repeat)return;
@@ -186,17 +263,32 @@ addEventListener('keydown',e=>{
  const action=pref.bind.indexOf(k);
  if(state!=='play'){
    if(k==='Escape'){e.preventDefault();if(!e.repeat){if(page!=='home')$('#back').click();else if(state==='pause')start(false)}return}
-   if(e.target.matches('input')||(['Enter','Space'].includes(k)&&e.target.matches('button')))return;
+   const list=choices();
+   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)){
+     e.preventDefault();
+     const horizontal=k==='ArrowLeft'||k==='ArrowRight';
+     const inc=(k==='ArrowDown'||k==='ArrowRight')?1:-1;
+     if(horizontal&&selected?.matches('input')){
+       selected.value=Number(selected.value)+inc*5;
+       selected.dispatchEvent(new Event('input'));
+       if(!e.repeat)selected.dispatchEvent(new Event('change'));
+     }else if(list.length){
+       const i=list.indexOf(selected);
+       choose(list[(i+inc+list.length)%list.length],true,true);
+     }
+     return;
+   }
+   if(['Enter','NumpadEnter','Space'].includes(k)){
+     e.preventDefault();if(e.repeat)return;
+     if(!menu.contains(e.target)&&e.target.matches('button'))return e.target.click();
+     if(selected?.matches('input'))return selected.focus();
+     if(list.includes(selected))selected.click();
+     return;
+   }
    if(page!=='home')return;
-   if(['ArrowUp','ArrowDown'].includes(k)){
-     e.preventDefault();const list=[...$('#home').querySelectorAll('button:not([hidden])')];
-     let n=list.indexOf(document.activeElement);
-     list[n<0?0:(n+(k==='ArrowDown'?1:-1)+list.length)%list.length].focus();return;
-   }
-   if(k==='Enter'||k==='Space'||(action===5&&state==='pause')){
-     e.preventDefault();if(!e.repeat)start(state!=='pause');return;
-   }
+   if(action===5&&state==='pause'){e.preventDefault();if(!e.repeat)start(false);return}
    if(action<6)return;
+
  }
  if(k==='Escape'||action>=0)e.preventDefault();
  if(e.repeat)return;
@@ -258,6 +350,7 @@ function draw(){
 }
 function tick(now){
  const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
+ if(introActive){requestAnimationFrame(tick);return}
  if(state!=='pause')update(dt);
  draw();
  if(pref.sync||document.hidden)requestAnimationFrame(tick);
@@ -268,6 +361,6 @@ Promise.all(['tausta1.webp','tausta1_kaukainen.webp','lento_normaali.png','lento
 }))).then(images=>{
  [sky,city,normal,attack,laser]=images;
  const extended=layer(W,H);extended.drawImage(city,0,700,W,1,0,700,W,380);extended.drawImage(city,0,0);city=extended.canvas;
- state='title';go.disabled=false;if(page==='home')show('home');
+ state='title';go.disabled=false;if(page==='home')show('home');draw();
  requestAnimationFrame(tick);
-}).catch(file=>{go.textContent='LATAUSVIRHE';$('#note').textContent='Tarkista assets/'+file});
+}).catch(file=>{enterMenu(true);go.textContent='LATAUSVIRHE';$('#note').textContent='Tarkista assets/'+file});

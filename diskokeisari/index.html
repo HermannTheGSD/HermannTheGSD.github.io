@@ -34,17 +34,30 @@ svg{width:58%;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:2
 #sound.muted .waves,#sound:not(.muted) .cross{display:none}
 [hidden]{display:none!important}
 #note{position:absolute;bottom:2%;text-align:center;width:100%;font:bold 1.2cqw Arial}
+#intro{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:black;z-index:10;pointer-events:auto}
+main.intro>:not(#intro){visibility:hidden}
+main:not(.intro) #intro{opacity:0;pointer-events:none}
+#menu #home button.art{width:24cqw;aspect-ratio:343/93;margin:.6cqw auto;padding:0;border:0;box-shadow:none;background:none;outline:none}
+#home img{width:100%;height:100%;display:block;image-rendering:pixelated}
+#menu:has(#home:not([hidden])){background:none;border-color:transparent;box-shadow:none}
+#home #resume{width:23.3cqw;margin:.65cqw auto;font:900 2.2cqw monospace;background:#ff9800;color:black;border:.35cqw solid #ff00ea;box-shadow:.6cqw .6cqw black;text-transform:uppercase}
+#menu .chosen{position:relative}
+#menu .chosen:before{content:"";position:absolute;top:50%;right:calc(100% + .7cqw);transform:translateY(-50%);width:9.3cqw;aspect-ratio:628/172;background:url(assets/valtikka.webp) center/contain no-repeat;image-rendering:pixelated;pointer-events:none}
+#home .chosen img{filter:brightness(1.15)}
+#menu button.art:hover{filter:none}
 </style>
-<main>
+<main class="intro">
+<video id="intro" playsinline preload="auto" src="assets/Intro1.mp4" disablepictureinpicture></video>
+<audio id="shout" preload="auto" src="assets/olutta.mp3"></audio>
 <canvas width="1920" height="1080" aria-label="Diskokeisari – liiku nuolinäppäimillä ja ammu välilyönnillä"></canvas>
 <section id="menu">
 <div id="home">
 <button id="resume" hidden>Jatka</button>
-<button id="go" disabled>Aloita</button>
-<button data-page="settings">Asetukset</button>
-<button data-page="scores">Pisteet</button>
-<button data-page="credits">Tekijät</button>
-<button id="quit">Lopeta</button>
+<button id="go" disabled class="art"><img src="assets/ALOITA.png" alt="Aloita" draggable="false"></button>
+<button data-page="settings" class="art"><img src="assets/ASETUKSET.png" alt="Asetukset" draggable="false"></button>
+<button data-page="scores" class="art"><img src="assets/PISTEET.png" alt="Pisteet" draggable="false"></button>
+<button data-page="credits" class="art"><img src="assets/TEKIJAT.png" alt="Tekijät" draggable="false"></button>
+<button id="quit" class="art"><img src="assets/LOPETA.png" alt="Lopeta" draggable="false"></button>
 </div>
 <div id="settings" hidden><h2>Asetukset</h2>
 <button data-page="video">Video</button><button data-page="audio">Äänet</button><button data-page="controls">Kontrollit</button>
