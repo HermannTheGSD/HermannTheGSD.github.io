@@ -10,13 +10,24 @@ main{width:min(100vw,177.77778dvh);aspect-ratio:16/9;position:relative;container
 canvas{width:100%;height:100%;display:block}
 button{color:white;cursor:pointer;background:none;border:none;padding:0;touch-action:manipulation}
 button:hover,button:focus-visible{filter:brightness(1.25);color:#ffdc56}
-#menu{position:absolute;top:66%;width:100%;text-align:center}
-#go{background:#d81281;border:.22cqw solid #fff3f9;box-shadow:inset 0 .35cqw #ff63c0,0 .42cqw #8e075d,0 0 0 .34cqw #100826,0 .68cqw 0 .33cqw #100826;padding:1.04cqw 3.2cqw;font:1000 2cqw Arial,sans-serif;letter-spacing:.14em;text-shadow:0 .2cqw #730955}
-#go:before{content:'';display:inline-block;border:.83cqw solid transparent;border-left:1.23cqw solid #ffe95b;vertical-align:-.05em}
-#go:active{transform:translateY(.3cqw)}
-p{display:flex;align-items:center;justify-content:center;gap:.35cqw;margin:3.1cqw auto 0;font:bold 1.24cqw Arial;letter-spacing:.03em;text-shadow:0 2px 3px black}
-kbd{font:bold 1.22cqw monospace;padding:.25cqw .48cqw;background:#151536;border:.12cqw solid #c1c1eb;border-radius:.32cqw;box-shadow:0 .17cqw #7574a4}
-span{margin-left:.5cqw}span+kbd{margin-left:2cqw}
+#menu{position:absolute;right:6%;top:50%;transform:translateY(-50%);width:32%;padding:1.55cqw 2cqw;background:linear-gradient(#191348f5,#080622fa);border:.21cqw solid #a68aff;box-shadow:0 0 0 .4cqw #080421,0 .65cqw #561d89,0 1cqw 4cqw #0009;text-align:center;font:bold 1.34cqw Arial}
+#menu button{display:block;width:100%;margin:.57cqw 0;padding:.64cqw;background:#312671;border:.16cqw solid #7662c7;box-shadow:0 .2cqw #0b0328;font:bold 1.56cqw Arial;letter-spacing:.025em}
+#home button{font-size:1.85cqw;padding:.85cqw}
+#home button:first-child,#resume[hidden]+#go,#save{background:#c91077;border-color:#ff8ad4}
+#menu button:is(:hover,:focus-visible){outline:.18cqw solid #ffe168;color:#ffe168;filter:none}
+#menu button:disabled{opacity:.55}
+#menu #back{margin-top:1.15cqw;background:none;border-color:#6f5eb0}
+h2,#points{margin:.3cqw 0 1cqw;font:900 2.45cqw monospace;color:#ffe565;text-shadow:0 .2cqw #8a2368;text-transform:uppercase;letter-spacing:.06em}
+#points{position:absolute;left:2%;top:2%;font-size:1.6cqw;pointer-events:none}
+p,small{font:1.2cqw/1.4 Arial;color:#cdc9f7;margin:1cqw 0 .4cqw}
+small:not(:empty){display:block;color:#89edff}
+strong{display:block;margin:1cqw 0 .2cqw;color:#82f6ff}
+label{display:block;text-align:left;margin:1.8cqw 0}
+output,#binds b{float:right;color:#7ff6ff}
+input{display:block;width:100%;margin:1cqw 0;height:1.6cqw;accent-color:#ff409f;cursor:pointer}
+#binds button{text-align:left;font-size:1.21cqw;padding:.5cqw .8cqw}
+ol{font:bold 1.5cqw/1.6 monospace;color:#8eeaff;padding:0;list-style-position:inside}
+ol li:first-child{color:#ffe565}
 nav{display:flex;position:absolute;right:1.5%;top:2.5%;gap:.6cqw}
 nav button{width:3.4cqw;height:3.4cqw;background:#05062c80;border:1px solid #ffffff50;border-radius:.5cqw}
 svg{width:58%;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:2.3}
@@ -26,8 +37,37 @@ svg{width:58%;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:2
 </style>
 <main>
 <canvas width="1920" height="1080" aria-label="Diskokeisari – liiku nuolinäppäimillä ja ammu välilyönnillä"></canvas>
-<section id="menu"><button disabled id="go">LADATAAN</button>
-<p><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd><span>Liiku</span><kbd>Välilyönti</kbd><span>Ammu</span></p></section>
+<section id="menu">
+<div id="home">
+<button id="resume" hidden>Jatka</button>
+<button id="go" disabled>Aloita</button>
+<button data-page="settings">Asetukset</button>
+<button data-page="scores">Pisteet</button>
+<button data-page="credits">Tekijät</button>
+<button id="quit">Lopeta</button>
+</div>
+<div id="settings" hidden><h2>Asetukset</h2>
+<button data-page="video">Video</button><button data-page="audio">Äänet</button><button data-page="controls">Kontrollit</button>
+<button id="save">Tallenna muutokset</button><button id="reset">Palauta oletukset</button>
+</div>
+<div id="video" hidden><h2>Video</h2>
+<button id="sync"></button>
+<p>Päällä piirto seuraa näytön virkistystä. Pois päältä peli piirtää omalla ajastimella. Selain voi silti tahdistaa kuvan.</p></div>
+<div id="audio" hidden><h2>Äänet</h2>
+<label>Musiikki <output id="mv"></output><input type="range" id="bg" min="0" max="100"></label>
+<label>Äänitehosteet <output id="sv"></output><input type="range" id="fx" min="0" max="100"></label></div>
+<div id="controls" hidden><h2>Kontrollit</h2><div id="binds"></div></div>
+<div id="scores" hidden><h2>Pisteet</h2><p id="current"></p><ol id="top"></ol><p>Yksi piste pelisekunnista. Viisi parasta tulosta säilyvät tässä selaimessa.</p></div>
+<div id="credits" hidden><h2>Tekijät</h2>
+<p>Peli</p><strong>HermannGSDsoftware</strong>
+<p>Musiikki · Pixabay</p>
+<strong>Italo Disco</strong>Mikko Virtanen (Aurec)
+<strong>Speed of Light</strong>OctoSound
+<strong>Disco Music</strong>AtlasAudio</div>
+<button id="back" hidden>Takaisin</button>
+<small id="status" role="status"></small>
+</section>
+<div id="points" hidden></div>
 <nav>
 <button id="pause" hidden title="Tauko (P)" aria-label="Tauko"><svg viewBox="0 0 24 24"><path stroke-width="5" d="M8 4v16M16 4v16"/></svg></button>
 <button id="sound" title="Musiikki (M)" aria-label="Musiikki" aria-pressed="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3Z"/><path class="waves" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="cross" d="m15 9 6 6m0-6-6 6"/></svg></button>

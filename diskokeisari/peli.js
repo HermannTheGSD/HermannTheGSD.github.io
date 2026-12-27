@@ -10,6 +10,7 @@ const voices=Array.from({length:6},()=>{
 });
 let voice=0;
 function laserSound(){
+ if(!pref.fx)return;
  const a=voices[voice];voice=(voice+1)%voices.length;
  a.currentTime=0;
  a.play().catch(err=>{
@@ -68,32 +69,97 @@ function lettering(){
  mask.fillStyle=gradient;mask.fillRect(0,0,1440,240);g.drawImage(mask.canvas,0,0);
 }
 lettering();
+const defaults=()=>({sync:true,bg:55,fx:32,bind:['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyP','KeyM','KeyF']});
+const names=['Ylös','Alas','Vasemmalle','Oikealle','Ammu','Tauko','Musiikki','Koko näyttö'];
+const prefKey='diskokeisari.settings.1',scoreKey='diskokeisari.scores.1';
+function read(key){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
+function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}}
+let pref=read(prefKey),scores=read(scoreKey),page='home',capture=-1,elapsed=0;
+if(!pref||typeof pref.sync!=='boolean'||![pref.bg,pref.fx].every(v=>Number.isInteger(v)&&v>=0&&v<=100)||
+ !Array.isArray(pref.bind)||pref.bind.length!==8||new Set(pref.bind).size!==8||!pref.bind.every(k=>typeof k==='string'&&k.length))pref=defaults();
+scores=Array.isArray(scores)?scores.filter(v=>Number.isSafeInteger(v)&&v>=0).slice(0,5):[];
+const statusLine=$('#status');
+const pretty=k=>({ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'Välilyönti'}[k]||k.replace(/^(Key|Digit)/,''));
+function volumes(){
+ music.volume=menuMusic.volume=pref.bg/100;
+ for(const a of voices)a.volume=pref.fx/100;
+ for(const [id,out] of [['bg','mv'],['fx','sv']]){
+   $('#'+id).value=pref[id];$('#'+out).textContent=pref[id]+' %';
+ }
+}
 function play(){
- const revision=++audioRevision;
- const track=state==='play'?music:menuMusic;
+ const revision=++audioRevision,track=state==='play'?music:menuMusic;
  (track===music?menuMusic:music).pause();
- blocked=false;
- if(state==='loading')return;
- $('#note').textContent='';
+ blocked=false;$('#note').textContent='';
  if(document.hidden||music.muted){track.pause();return}
  track.play().catch(err=>{
    if(revision!==audioRevision||err.name==='AbortError')return;
    blocked=err.name==='NotAllowedError';
-   $('#note').textContent=blocked?'Käynnistä musiikki napsauttamalla pelialuetta.':'Musiikin toisto ei onnistunut.';
+   $('#note').textContent=blocked?'Musiikki käynnistyy ensimmäisestä näppäinpainalluksesta tai valinnasta.':'Musiikin toisto ei onnistunut.';
  });
 }
-function unlockMusic(){if(blocked)play()}
-$('canvas').addEventListener('click',unlockMusic);
-addEventListener('keydown',unlockMusic);
-function start(){
+function unlockMusic(){if(blocked||(!music.muted&&(state==='play'?music:menuMusic).paused))play()}
+for(const event of ['pointerdown','keydown','click'])addEventListener(event,unlockMusic,true);
+volumes();play();
+const buttons=names.map((name,i)=>{
+ const b=document.createElement('button');b.append(name,document.createElement('b'));$('#binds').append(b);
+ b.onclick=()=>{capture=i;refresh();statusLine.textContent='Paina uutta näppäintä. Esc peruu.'};
+ return b;
+});
+function refresh(){
+ buttons.forEach((b,i)=>b.lastChild.textContent=capture===i?'…':pretty(pref.bind[i]));
+ $('#sync').textContent='V-sync  ·  '+(pref.sync?'Päällä':'Pois');
+ $('#sync').setAttribute('aria-pressed',String(pref.sync));
+ pause.title='Tauko ('+pretty(pref.bind[5])+')';
+ sound.title='Musiikki ('+pretty(pref.bind[6])+')';
+ $('#full').title='Koko näyttö ('+pretty(pref.bind[7])+')';
+ volumes();
+}
+function show(id,msg=''){
+ page=id;capture=-1;
+ for(const section of menu.querySelectorAll(':scope > div'))section.hidden=section.id!==page;
+ $('#resume').hidden=state!=='pause';$('#back').hidden=id==='home';
+ statusLine.textContent=msg;
+ if(id==='scores'){
+   $('#current').textContent=state==='pause'?'Nykyinen peli · '+Math.floor(elapsed)+' p':scores.length?'Parhaat tulokset':'Ei vielä tuloksia';
+   $('#top').replaceChildren(...scores.map(n=>{const li=document.createElement('li');li.textContent=n+' p';return li}));
+ }
+ refresh();
+}
+for(const b of menu.querySelectorAll('[data-page]'))b.onclick=()=>show(b.dataset.page);
+$('#back').onclick=()=>show(['video','audio','controls'].includes(page)?'settings':'home');
+$('#sync').onclick=()=>{pref.sync=!pref.sync;refresh()};
+$('#save').onclick=()=>statusLine.textContent=write(prefKey,pref)?'Asetukset tallennettu.':'Tallennus selaimeen epäonnistui.';
+$('#reset').onclick=()=>{
+ pref=defaults();music.muted=menuMusic.muted=false;sound.classList.toggle('muted',false);sound.setAttribute('aria-pressed','true');
+ refresh();play();statusLine.textContent='Oletukset palautettu. Tallenna säilyttääksesi ne.';
+};
+for(const id of ['bg','fx'])$('#'+id).oninput=e=>{
+ pref[id]=Number(e.target.value);volumes();
+ if(id==='bg'&&music.muted)sound.click();
+};
+$('#fx').onchange=()=>{if(pref.fx)laserSound()};
+function finish(){
+ if(state!=='pause')return '';
+ scores.push(Math.floor(elapsed));scores.sort((a,b)=>b-a);scores.length=Math.min(5,scores.length);
+ shots.length=0;keys.clear();state='title';
+ return write(scoreKey,scores)?'Peli päättyi · '+Math.floor(elapsed)+' p':'Peli päättyi. Tulos säilyy vain tämän istunnon.';
+}
+function start(fresh){
  if(state==='loading'||state==='play')return;
- state='play';menu.hidden=true;pause.hidden=false;go.blur();last=performance.now();play();
+ if(fresh){
+   finish();x=240;y=468;flight=fire=next=elapsed=0;shots.length=0;music.currentTime=0;
+ }
+ keys.clear();state='play';menu.hidden=true;pause.hidden=false;$('#points').hidden=false;
+ document.activeElement?.blur();last=performance.now();play();
 }
 function stop(){
  if(state!=='play')return;
- state='pause';keys.clear();play();menu.hidden=false;pause.hidden=true;go.textContent='JATKA';
+ state='pause';keys.clear();menu.hidden=false;pause.hidden=true;$('#points').hidden=true;show('home');play();
 }
-go.onclick=start;pause.onclick=stop;
+$('#quit').onclick=()=>show('home',finish()||'Ei käynnissä olevaa peliä.');
+go.onclick=()=>start(true);$('#resume').onclick=()=>start(false);pause.onclick=stop;
+show('home');
 sound.onclick=()=>{
  menuMusic.muted=music.muted=!music.muted;sound.classList.toggle('muted',music.muted);
  sound.setAttribute('aria-pressed',String(!music.muted));play();
@@ -109,17 +175,36 @@ function shoot(){
 }
 addEventListener('keydown',e=>{
  const k=e.code;
- if(e.altKey||e.ctrlKey||e.metaKey||!['ArrowUp','ArrowDown','ArrowRight','ArrowLeft','Space','KeyM','KeyP','KeyF','Enter','Escape'].includes(k))return;
- if(k==='Enter'&&e.target.matches('button'))return;
- e.preventDefault();if(e.repeat)return;
- if(k==='KeyM')return sound.click();
- if(k==='KeyF')return $('#full').click();
- if(k==='Escape')return stop();
- if(k==='KeyP'&&state==='play')return stop();
- if(state!=='play'&&['Enter','Space','KeyP'].includes(k))start();
- if(state!=='play')return;
- if(k==='Space'&&!keys.has(k)){fire=0;next=.105;shoot()}
- keys.add(k);
+ if(!k||e.altKey||e.ctrlKey||e.metaKey||state==='loading')return;
+ if(capture>=0){
+   e.preventDefault();if(e.repeat)return;
+   if(k==='Escape'){capture=-1;refresh();statusLine.textContent='';return}
+   if(/^(Shift|Alt|Control|Meta|Tab|CapsLock|Unidentified)/.test(k)){statusLine.textContent='Valitse toinen näppäin.';return}
+   if(pref.bind.some((key,i)=>i!==capture&&key===k)){statusLine.textContent='Näppäin on jo käytössä. Valitse toinen.';return}
+   pref.bind[capture]=k;capture=-1;refresh();statusLine.textContent='Muutos käytössä. Tallenna asetuksissa.';return;
+ }
+ const action=pref.bind.indexOf(k);
+ if(state!=='play'){
+   if(k==='Escape'){e.preventDefault();if(!e.repeat){if(page!=='home')$('#back').click();else if(state==='pause')start(false)}return}
+   if(e.target.matches('input')||(['Enter','Space'].includes(k)&&e.target.matches('button')))return;
+   if(page!=='home')return;
+   if(['ArrowUp','ArrowDown'].includes(k)){
+     e.preventDefault();const list=[...$('#home').querySelectorAll('button:not([hidden])')];
+     let n=list.indexOf(document.activeElement);
+     list[n<0?0:(n+(k==='ArrowDown'?1:-1)+list.length)%list.length].focus();return;
+   }
+   if(k==='Enter'||k==='Space'||(action===5&&state==='pause')){
+     e.preventDefault();if(!e.repeat)start(state!=='pause');return;
+   }
+   if(action<6)return;
+ }
+ if(k==='Escape'||action>=0)e.preventDefault();
+ if(e.repeat)return;
+ if(k==='Escape'||action===5)return stop();
+ if(action===6)return sound.click();
+ if(action===7)return $('#full').click();
+ if(action===4&&!keys.has(k)){fire=0;next=.105;shoot()}
+ if(action>=0)keys.add(k);
 });
 addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',stop);
@@ -127,13 +212,14 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='p
 function update(dt){
  time+=dt;flight+=dt;
  if(state!=='play')return;
- const dx=keys.has('ArrowRight')-keys.has('ArrowLeft'),dy=keys.has('ArrowDown')-keys.has('ArrowUp');
+ elapsed+=dt;$('#points').textContent=Math.floor(elapsed)+' p';
+ const dx=keys.has(pref.bind[3])-keys.has(pref.bind[2]),dy=keys.has(pref.bind[1])-keys.has(pref.bind[0]);
  const step=dt*670/(Math.hypot(dx,dy)||1);
  x=Math.max(0,Math.min(W-256,x+step*dx));y=Math.max(0,Math.min(H-144,y+step*dy));
  for(let i=shots.length-1;i>=0;i--){
    const s=shots[i];s.x+=dt*2580;s.age+=dt;if(s.x>W)shots.splice(i,1);
  }
- if(keys.has('Space')){
+ if(keys.has(pref.bind[4])){
    fire+=dt;next-=dt;
    if(next<=0){shoot();next+=.105}
  }
@@ -156,16 +242,16 @@ function draw(){
  }
  ctx.globalAlpha=1;
  scroll(city,12,0);scroll(middle.canvas,49,430);scroll(near.canvas,140,710);
- const title=state!=='play', shooting=keys.has('Space');
+ const title=state!=='play', shooting=keys.has(pref.bind[4]);
  if(title){
    ctx.fillStyle='#05022066';ctx.fillRect(0,0,W,H);
-   ctx.drawImage(logo.canvas,257,103);
-   sparkle(340,126,23);sparkle(1575,284,17);sparkle(1060,125,14);
+   ctx.drawImage(logo.canvas,45,190,1152,192);
+   sparkle(111,208,23);sparkle(1100,335,17);sparkle(687,209,14);
  }
  const frame=shooting?Math.floor(fire*15)%3:Math.floor(flight*12)%8;
  const size=title?3:1;
  ctx.drawImage(shooting?attack:normal,frame%4*256,Math.floor(frame/4)*144,256,144,
-   title?576:Math.round(x),title?Math.round(310+10*Math.sin(time*3)):Math.round(y),256*size,144*size);
+   title?215:Math.round(x),title?Math.round(400+10*Math.sin(time*3)):Math.round(y),256*size,144*size);
  if(!title)for(const s of shots){
    ctx.drawImage(laser,Math.floor(s.age*24)%4*104,0,104,64,Math.round(s.x)-6,Math.round(s.y)-32,104,64);
  }
@@ -173,13 +259,15 @@ function draw(){
 function tick(now){
  const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
  if(state!=='pause')update(dt);
- draw();requestAnimationFrame(tick);
+ draw();
+ if(pref.sync||document.hidden)requestAnimationFrame(tick);
+ else setTimeout(()=>tick(performance.now()),8);
 }
 Promise.all(['tausta1.webp','tausta1_kaukainen.webp','lento_normaali.png','lento_ammunta.png','laser1.png'].map(file=>new Promise((resolve,reject)=>{
  const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(file);img.src='assets/'+file;
 }))).then(images=>{
  [sky,city,normal,attack,laser]=images;
  const extended=layer(W,H);extended.drawImage(city,0,700,W,1,0,700,W,380);extended.drawImage(city,0,0);city=extended.canvas;
- state='title';go.textContent='ALOITA';go.disabled=false;play();
+ state='title';go.disabled=false;if(page==='home')show('home');
  requestAnimationFrame(tick);
 }).catch(file=>{go.textContent='LATAUSVIRHE';$('#note').textContent='Tarkista assets/'+file});
