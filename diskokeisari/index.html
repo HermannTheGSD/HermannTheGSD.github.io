@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diskokeisari</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#030313;display:grid;place-items:center;height:100dvh;color:white;font-family:Arial,sans-serif;overflow:hidden}
+main{width:min(100vw,177.77778dvh);aspect-ratio:16/9;position:relative;container-type:inline-size;user-select:none;touch-action:none}
+canvas{width:100%;height:100%;display:block}
+button{color:white;cursor:pointer;background:none;border:none;padding:0;touch-action:manipulation}
+button:hover,button:focus-visible{filter:brightness(1.25);color:#ffdc56}
+#menu{position:absolute;top:66%;width:100%;text-align:center}
+#go{background:#d81281;border:.22cqw solid #fff3f9;box-shadow:inset 0 .35cqw #ff63c0,0 .42cqw #8e075d,0 0 0 .34cqw #100826,0 .68cqw 0 .33cqw #100826;padding:1.04cqw 3.2cqw;font:1000 2cqw Arial,sans-serif;letter-spacing:.14em;text-shadow:0 .2cqw #730955}
+#go:before{content:'';display:inline-block;border:.83cqw solid transparent;border-left:1.23cqw solid #ffe95b;vertical-align:-.05em}
+#go:active{transform:translateY(.3cqw)}
+p{display:flex;align-items:center;justify-content:center;gap:.35cqw;margin:3.1cqw auto 0;font:bold 1.24cqw Arial;letter-spacing:.03em;text-shadow:0 2px 3px black}
+kbd{font:bold 1.22cqw monospace;padding:.25cqw .48cqw;background:#151536;border:.12cqw solid #c1c1eb;border-radius:.32cqw;box-shadow:0 .17cqw #7574a4}
+span{margin-left:.5cqw}span+kbd{margin-left:2cqw}
+nav{display:flex;position:absolute;right:1.5%;top:2.5%;gap:.6cqw}
+nav button{width:3.4cqw;height:3.4cqw;background:#05062c80;border:1px solid #ffffff50;border-radius:.5cqw}
+svg{width:58%;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:2.3}
+#sound.muted .waves,#sound:not(.muted) .cross{display:none}
+[hidden]{display:none!important}
+#note{position:absolute;bottom:2%;text-align:center;width:100%;font:bold 1.2cqw Arial}
+</style>
+<main>
+<canvas width="1920" height="1080" aria-label="Diskokeisari – liiku nuolinäppäimillä ja ammu välilyönnillä"></canvas>
+<section id="menu"><button disabled id="go">LADATAAN</button>
+<p><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd><span>Liiku</span><kbd>Välilyönti</kbd><span>Ammu</span></p></section>
+<nav>
+<button id="pause" hidden title="Tauko (P)" aria-label="Tauko"><svg viewBox="0 0 24 24"><path stroke-width="5" d="M8 4v16M16 4v16"/></svg></button>
+<button id="sound" title="Musiikki (M)" aria-label="Musiikki" aria-pressed="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3Z"/><path class="waves" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="cross" d="m15 9 6 6m0-6-6 6"/></svg></button>
+<button id="full" title="Koko näyttö (F)" aria-label="Koko näyttö"><svg viewBox="0 0 24 24"><path d="M3 10V3h7m4 0h7v7m0 4v7h-7m-4 0H3v-7"/></svg></button>
+</nav>
+<div id="note" role="status"></div>
+<audio loop preload="auto" src="assets/octosound-speed-of-light-173725.mp3"></audio>
+</main>
+<script src="peli.js"></script>
+</html>
