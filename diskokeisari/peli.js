@@ -1,7 +1,21 @@
 'use strict';
 const $=s=>document.querySelector(s), ctx=$('canvas').getContext('2d',{alpha:false});
-const go=$('#go'), menu=$('#menu'), pause=$('#pause'), sound=$('#sound'), music=$('audio');
-music.volume=.55;
+const go=$('#go'), menu=$('#menu'), pause=$('#pause'), sound=$('#sound'), music=$('#gameMusic'), menuMusic=$('#menuMusic');
+music.volume=menuMusic.volume=.55;
+let audioRevision=0, blocked=false;
+const laserPath='assets/Laser1.mp3';
+// Separate voices keep the tail of each shot audible during bursts and local file playback.
+const voices=Array.from({length:6},()=>{
+ const a=new Audio(laserPath);a.preload='auto';a.volume=.32;return a;
+});
+let voice=0;
+function laserSound(){
+ const a=voices[voice];voice=(voice+1)%voices.length;
+ a.currentTime=0;
+ a.play().catch(err=>{
+   if(err.name!=='AbortError'&&state==='play')$('#note').textContent='Laukausäänen toisto ei onnistunut.';
+ });
+}
 const W=1920,H=1080,keys=new Set(), shots=[];
 let state='loading',x=240,y=468,time=0,flight=0,fire=0,next=0,last=0;
 let sky,city,normal,attack,laser;
@@ -55,20 +69,34 @@ function lettering(){
 }
 lettering();
 function play(){
- if(!music.muted)music.play().then(()=>$('#note').textContent='').catch(()=>{if(state==='play')$('#note').textContent='Musiikin toisto ei onnistunut.'});
+ const revision=++audioRevision;
+ const track=state==='play'?music:menuMusic;
+ (track===music?menuMusic:music).pause();
+ blocked=false;
+ if(state==='loading')return;
+ $('#note').textContent='';
+ if(document.hidden||music.muted){track.pause();return}
+ track.play().catch(err=>{
+   if(revision!==audioRevision||err.name==='AbortError')return;
+   blocked=err.name==='NotAllowedError';
+   $('#note').textContent=blocked?'Käynnistä musiikki napsauttamalla pelialuetta.':'Musiikin toisto ei onnistunut.';
+ });
 }
+function unlockMusic(){if(blocked)play()}
+$('canvas').addEventListener('click',unlockMusic);
+addEventListener('keydown',unlockMusic);
 function start(){
  if(state==='loading'||state==='play')return;
  state='play';menu.hidden=true;pause.hidden=false;go.blur();last=performance.now();play();
 }
 function stop(){
  if(state!=='play')return;
- state='pause';keys.clear();music.pause();menu.hidden=false;pause.hidden=true;go.textContent='JATKA';
+ state='pause';keys.clear();play();menu.hidden=false;pause.hidden=true;go.textContent='JATKA';
 }
 go.onclick=start;pause.onclick=stop;
 sound.onclick=()=>{
- music.muted=!music.muted;sound.classList.toggle('muted',music.muted);
- sound.setAttribute('aria-pressed',String(!music.muted));if(state==='play')play();
+ menuMusic.muted=music.muted=!music.muted;sound.classList.toggle('muted',music.muted);
+ sound.setAttribute('aria-pressed',String(!music.muted));play();
 };
 $('#full').onclick=async()=>{
  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
@@ -76,6 +104,7 @@ $('#full').onclick=async()=>{
 };
 if(!document.fullscreenEnabled)$('#full').hidden=true;
 function shoot(){
+ laserSound();
  shots.push({x:x+229,y:y+70,age:0});
 }
 addEventListener('keydown',e=>{
@@ -94,7 +123,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',stop);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')stop();else play()});
 function update(dt){
  time+=dt;flight+=dt;
  if(state!=='play')return;
@@ -151,6 +180,6 @@ Promise.all(['tausta1.webp','tausta1_kaukainen.webp','lento_normaali.png','lento
 }))).then(images=>{
  [sky,city,normal,attack,laser]=images;
  const extended=layer(W,H);extended.drawImage(city,0,700,W,1,0,700,W,380);extended.drawImage(city,0,0);city=extended.canvas;
- state='title';go.textContent='ALOITA';go.disabled=false;
+ state='title';go.textContent='ALOITA';go.disabled=false;play();
  requestAnimationFrame(tick);
 }).catch(file=>{go.textContent='LATAUSVIRHE';$('#note').textContent='Tarkista assets/'+file});
