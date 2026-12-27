@@ -7,7 +7,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:#030313;display:grid;place-items:center;height:100dvh;color:white;font-family:Arial,sans-serif;overflow:hidden}
 main{width:min(100vw,177.77778dvh);aspect-ratio:16/9;position:relative;container-type:inline-size;user-select:none;touch-action:none}
-canvas{width:100%;height:100%;display:block}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;width:100%;height:100%;display:block}
 html,body,main,main *{cursor:none!important}
 main *{pointer-events:none;user-select:none}
 button{display:block;width:21cqw;margin:.52cqw auto;padding:0;border:none;background:none;outline:none}
@@ -32,7 +32,9 @@ p,small{font:1.2cqw/1.4 Arial;color:#cdc9f7;margin:1cqw 0 .4cqw}
 small:not(:empty){display:block;color:#89edff}
 label{display:block;text-align:left;margin:1.8cqw 0}
 output{float:right;color:#7ff6ff}
-input{display:block;width:100%;margin:1cqw 0;height:1.6cqw;accent-color:#ff409f;cursor:none}
+.rail{display:block;position:relative;margin:1cqw 0;height:4.65cqw;background:linear-gradient(#ff00ff 0 16%,#ff9700 16% 78%,#05031a 78%) center/100% .85cqw no-repeat}
+.rail::after{content:"";position:absolute;inset:0;background:url("assets/Slideri.png") var(--value) center/2.45cqw 4.65cqw no-repeat;image-rendering:pixelated;image-rendering:crisp-edges}
+.rail input{display:block;opacity:0;width:100%;height:100%;margin:0}
 ol{font:bold 1.5cqw/1.6 monospace;color:#8eeaff;padding:0;list-style-position:inside}
 ol li:first-child{color:#ffe565}
 [hidden]{display:none!important}
@@ -61,8 +63,8 @@ main:not(.intro) #intro{opacity:0;pointer-events:none}
 <button id="sync"><img src="assets/VSYNC.png" alt="V-sync"><b id="syncValue"></b></button>
 <p>Päällä piirto seuraa näytön virkistystä. Pois päältä peli piirtää omalla ajastimella. Selain voi silti tahdistaa kuvan.</p></div>
 <div id="audio" hidden><h2>Äänet</h2>
-<label>Musiikki <output id="mv"></output><input type="range" id="bg" min="0" max="100"></label>
-<label>Äänitehosteet <output id="sv"></output><input type="range" id="fx" min="0" max="100"></label></div>
+<label>Musiikki <output id="mv"></output><span id="bgRail" class="rail"><input type="range" id="bg" min="0" max="100"></span></label>
+<label>Äänitehosteet <output id="sv"></output><span id="fxRail" class="rail"><input type="range" id="fx" min="0" max="100"></span></label></div>
 <div id="controls" hidden><h2>Kontrollit</h2><div id="binds"></div></div>
 <div id="scores" hidden><h2>Pisteet</h2><p id="current"></p><ol id="top"></ol><p>Yksi piste pelisekunnista. Viisi parasta tulosta säilyvät tässä selaimessa.</p></div>
 
