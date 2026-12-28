@@ -24,6 +24,9 @@ const peliAsetukset = {
  tolkki:{valiMin:25, valiMax:45, nopeus:355, osuus:0.25},
  varaelamat:3, energia:100, hattuVahinko:20, tormaysVahinko:35,
  paluuSuoja:3, osumaSuoja:0.85, // sekuntia
+ tasoSekunnit:120, yhteenvetoSekunnit:6, vihollisPisteet:10,
+ ennakkoHeitto:0.35, // todennäköisyys vihollista kohti
+ silmukka:0.18, // enintään yksi ehdokas ryhmää kohti
  ryhmaMin:3, ryhmaMax:6, ryhmaValiMin:2.6, ryhmaValiMax:3.8,
  vihollisNopeusMin:510, vihollisNopeusMax:720, hattuNopeus:930
 };

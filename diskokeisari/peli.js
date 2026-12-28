@@ -26,7 +26,7 @@ function layer(w,h){
 const {near,middle,stars,parkingRoofs,roofCar,pixelLogo,glyph}=createScenery(W,layer,cfg);
 const defaults=()=>({sync:true,bg:55,fx:32,bind:['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyP','KeyM','KeyF']});
 const names=['Ylös','Alas','Vasemmalle','Oikealle','Ammu','Tauko','Musiikki','Koko näyttö'];
-const prefKey='diskokeisari.settings.1',scoreKey='diskokeisari.scores.1';
+const prefKey='diskokeisari.settings.1',scoreKey='diskokeisari.scores.kills.1';
 function read(key){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
 function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}}
 let pref=read(prefKey),scores=read(scoreKey),page='home',capture=-1,elapsed=0;
@@ -201,7 +201,7 @@ function show(id,msg=''){
  $('#resume').hidden=state!=='pause';$('#back').hidden=id==='home';
  statusLine.textContent=msg;
  if(id==='scores'){
-   $('#current').textContent=state==='pause'?'Nykyinen peli · '+Math.floor(elapsed)+' p':scores.length?'Parhaat tulokset':'Ei vielä tuloksia';
+   $('#current').textContent=state==='pause'?'Nykyinen peli · '+score+' p':scores.length?'Parhaat tulokset':'Ei vielä tuloksia';
    $('#top').replaceChildren(...scores.map(n=>{const li=document.createElement('li');li.textContent=n+' p';return li}));
  }
  refresh();
@@ -228,15 +228,37 @@ for(const id of ['bg','fx'])$('#'+id).oninput=e=>{
  if(id==='bg'&&music.muted)toggleMusic();
 };
 $('#fx').onchange=()=>{if(pref.fx)laserSound()};
+let level=1,score=0,levelKills=0;
+$('#unitScore').textContent=cfg.vihollisPisteet;
+function completeLevel(){
+ state='results';sceneTime=0;keys.clear();shots.length=0;fire=0;
+ $('#points').hidden=true;
+ $('#stageName').textContent='Diskokaupunki · Taso '+level;
+ $('#stageTitle').textContent=level===2?'PELI LÄPÄISTY':'TASO LÄPÄISTY';
+ $('#kills').textContent='Tuhotut viholliset: '+levelKills;
+ $('#earned').textContent='Tason pisteet: '+levelKills*cfg.vihollisPisteet;
+ $('#total').textContent='Yhteensä '+score+' p';
+ $('#continue').textContent=level===1?'Seuraavaksi Diskokaupunki · Taso 2':'Enter · Päävalikko';
+ if(level===2&&!recordScore())$('#continue').textContent='Tallennus epäonnistui · Enter päävalikkoon';
+ $('#results').hidden=false;
+ play();
+}
+function nextLevel(){
+ if(state!=='results')return;
+ $('#results').hidden=true;keys.clear();sceneTime=0;
+ if(level===2){state='title';show('home');play();return}
+ level=2;levelKills=0;elapsed=0;x=240;y=468;resetBattle(true);
+ state='level';music.currentTime=0;play();
+}
 function recordScore(){
- scores.push(Math.floor(elapsed));scores.sort((a,b)=>b-a);scores.length=Math.min(5,scores.length);
+ scores.push(score);scores.sort((a,b)=>b-a);scores.length=Math.min(5,scores.length);
  return write(scoreKey,scores);
 }
 function finish(){
  if(state!=='pause')return '';
  for(const effect of effectList)effect.stop();
  shots.length=0;keys.clear();state='title';
- return recordScore()?'Peli päättyi · '+Math.floor(elapsed)+' p':'Peli päättyi. Tulos säilyy vain tämän istunnon.';
+ return recordScore()?'Peli päättyi · '+score+' p':'Peli päättyi. Tulos säilyy vain tämän istunnon.';
 }
 // Timeline in seconds of visible, unpaused game time.
 const exitTime=.60, returnTime=exitTime+2, flyEnd=returnTime+1.12;
@@ -251,7 +273,7 @@ function advanceScene(dt){
    state='level';sceneTime-=darkTime;play();
  }
  if(state==='level'&&sceneTime>=levelTime){
-   state='play';keys.clear();$('#points').textContent='0 p';$('#points').hidden=false;
+   state='play';keys.clear();$('#points').textContent=score+' p';$('#points').hidden=false;
  }
 }
 function dim(amount){
@@ -284,6 +306,7 @@ Object.assign(glyph,{
  P:[126,127,99,99,127,126,96,96,96],
  N:[99,115,123,123,111,111,103,99,99],
  T:[127,127,28,28,28,28,28,28,28],
+ '2':[126,127,3,3,63,126,96,127,127],
  '1':[12,28,60,12,12,12,12,63,63]
 });
 function pixelLine(text,top,unit,ink){
@@ -305,7 +328,7 @@ function levelCard(){
  dim(.35);
  ctx.globalAlpha=Math.min(1,sceneTime/.28,(levelTime-sceneTime)/.35);
  pixelLine('DISKOKAUPUNKI',405,13,'#ffdf45');
- pixelLine('TASO 1',579,9,'#ffffff');
+ pixelLine('TASO '+level,579,9,'#ffffff');
  ctx.globalAlpha=1;
  dim(1-sceneTime/.36);
 }
@@ -313,7 +336,7 @@ function levelCard(){
 function start(fresh){
  if(state!=='title'&&state!=='pause')return;
  if(fresh){
-   finish();x=240;y=468;sceneTime=fire=elapsed=0;resetBattle();shots.length=0;music.currentTime=0;
+   finish();level=1;score=0;levelKills=0;x=240;y=468;sceneTime=fire=elapsed=0;resetBattle();shots.length=0;music.currentTime=0;
  }
  keys.clear();state=fresh?'fly':resumeState;menu.hidden=true;$('#authors').hidden=true;
  $('#points').hidden=state!=='play';
@@ -349,6 +372,11 @@ addEventListener('keydown',e=>{
    return;
  }
  if(!k||e.altKey||e.ctrlKey||e.metaKey||state==='loading')return;
+ if(state==='results'){
+   e.preventDefault();
+   if(!e.repeat&&level===2&&sceneTime>=.5&&['Enter','NumpadEnter','Escape'].includes(k))nextLevel();
+   return;
+ }
  if(state==='over'){
    e.preventDefault();
    if(!e.repeat&&overAge>=.5&&['Enter','NumpadEnter','Escape'].includes(k)){
@@ -417,20 +445,31 @@ addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',stop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();last=performance.now();play()});
 function update(dt){
+ if(state==='results'){
+   sceneTime+=dt;
+   if(level===1&&sceneTime>=cfg.yhteenvetoSekunnit)nextLevel();
+   return;
+ }
  if(state==='over'){overAge+=dt;return}
  if(state==='fly'||state==='level'){time+=dt;flight+=dt;advanceScene(dt);return}
  if(state!=='play'){time+=dt;flight+=dt;return}
  if(fall){crashStep(dt);return}
+ if(elapsed>=cfg.tasoSekunnit){completeLevel();return}
  // Small substeps prevent fast lasers crossing an enemy between frames.
  while(dt>0&&!fall){
-   const stepTime=Math.min(dt,1/120);dt-=stepTime;
+   const stepTime=Math.min(dt,1/120,cfg.tasoSekunnit-elapsed);dt-=stepTime;
    time+=stepTime;flight+=stepTime;elapsed+=stepTime;
    const dx=keys.has(pref.bind[3])-keys.has(pref.bind[2]),dy=keys.has(pref.bind[1])-keys.has(pref.bind[0]);
    const step=stepTime*670/(Math.hypot(dx,dy)||1);
    x=Math.max(0,Math.min(W-256,x+step*dx));y=Math.max(0,Math.min(H-144,y+step*dy));
    combatStep(stepTime);
+   if(elapsed>=cfg.tasoSekunnit-1e-8){
+     elapsed=cfg.tasoSekunnit;
+     if(!fall)completeLevel();
+     return;
+   }
  }
- $('#points').textContent=Math.floor(elapsed)+' p';
+ $('#points').textContent=score+' p';
 }
 function scroll(img,speed,top){
  const offset=Math.floor(time*speed)%W;
@@ -474,7 +513,7 @@ function draw(){
  scroll(middle.canvas,49,430);foreground();
  if(state==='fly'){launch();return}
  const title=state==='title'||state==='pause', shooting=state==='play'&&fire>0;
- if(state==='over'){dim(.74);return}
+ if(state==='over'||state==='results'){dim(.74);return}
  if(state==='play'){drawPickup();drawEnemies()}
  if(title){
    ctx.fillStyle='#05022066';ctx.fillRect(0,0,W,H);
@@ -496,7 +535,7 @@ function draw(){
 }
 function tick(now){
  const delta=Math.max(0,(now-last)/1000);last=now;
- const dt=state==='fly'||state==='level'?delta:Math.min(.05,delta);
+ const dt=['fly','level','results'].includes(state)?delta:Math.min(.25,delta);
  if(introActive||document.hidden){requestAnimationFrame(tick);return}
  if(state!=='pause')update(dt);
  draw();

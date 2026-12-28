@@ -45,6 +45,10 @@ main:not(.intro) #intro{opacity:0;pointer-events:none}
 #over{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:1.6cqw;font:bold 1.4cqw monospace}
 #over h2{font-size:5.2cqw;text-shadow:.22cqw .35cqw #a8156f;margin:0}
 #finalScore{font-size:2.6cqw;color:#74efff}
+#results{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:1cqw;font:bold 1.65cqw monospace}
+#results h2{color:#ffdc41;font-size:3.7cqw;text-shadow:.22cqw .35cqw #a8156f;margin:0 0 .6cqw}
+#results strong{color:#73f7ff;font-size:2.4cqw;border-block:.14cqw solid #7940ad;padding:.85cqw 2cqw}
+#results small{color:#ffd3ec}
 </style>
 <main class="intro">
 <video id="intro" playsinline preload="auto" src="assets/Intro.mp4" disablepictureinpicture></video>
@@ -69,10 +73,15 @@ main:not(.intro) #intro{opacity:0;pointer-events:none}
 <label>Musiikki <output id="mv"></output><span id="bgRail" class="rail"><input type="range" id="bg" min="0" max="100"></span></label>
 <label>Äänitehosteet <output id="sv"></output><span id="fxRail" class="rail"><input type="range" id="fx" min="0" max="100"></span></label></div>
 <div id="controls" hidden><h2>Kontrollit</h2><div id="binds"></div></div>
-<div id="scores" hidden><h2>Pisteet</h2><p id="current"></p><ol id="top"></ol><p>Yksi piste pelisekunnista. Viisi parasta tulosta säilyvät tässä selaimessa.</p></div>
+<div id="scores" hidden><h2>Pisteet</h2><p id="current"></p><ol id="top"></ol><p>Perusvihollisen ampumisesta saa <span id="unitScore">10</span> pistettä. Viisi parasta tulosta säilyvät tässä selaimessa.</p></div>
 
 <button id="back" hidden><img src="assets/TAKAISIN.png" alt="Takaisin"></button>
 <small id="status" role="status"></small>
+</section>
+<section id="results" hidden>
+<div id="stageName"></div><h2 id="stageTitle"></h2>
+<div id="kills"></div><div id="earned"></div>
+<strong id="total"></strong><small id="continue"></small>
 </section>
 <section id="over" hidden><h2>PELI PÄÄTTYI</h2><div id="finalScore"></div>Enter · Päävalikko</section>
 <div id="points"  hidden></div>

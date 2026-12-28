@@ -41,10 +41,11 @@ function drawPickup(){
  ctx.drawImage(healthPic,cx-28,cy-50,56,100);
  ctx.restore();
 }
-function resetBattle(){
+function resetBattle(keepPlayer=false){
  pickup=null;pickupDelay=pickupInterval();healFlash=0;
  foes.length=hats.length=sparks.length=smoke.length=0;
- lives=cfg.varaelamat;energy=cfg.energia;shield=0;fall=null;
+ if(!keepPlayer){lives=cfg.varaelamat;energy=cfg.energia}
+ shield=0;fall=null;
  waveDelay=.65;previousRoute=-1;overAge=0;fire=0;
 }
 function spawnWave(){
@@ -55,14 +56,37 @@ function spawnWave(){
  const amp=between(105,245),base=between(amp+110,H-amp-110);
  const phase=between(0,Math.PI*2),period=between(690,1250);
  const route={type,speed,base,amp,phase,period,sign:Math.random()<.5?1:-1};
+ const looper=Math.random()<cfg.silmukka?Math.floor(Math.random()*count):-1;
  for(let i=0;i<count;i++){
-   const distance=-i*180;
+   const distance=-330-i*180;
    foes.push({route,distance,x:W+82-distance,y:base,frame:Math.random()*5,
-     fireAt:between(320,930),fired:false});
+     fireAt:Math.random()<cfg.ennakkoHeitto?between(-290,-155):between(320,930),
+     fired:false,seen:false,canLoop:i===looper});
  }
  waveDelay=between(cfg.ryhmaValiMin,cfg.ryhmaValiMax);
 }
+// A returning rider traces two half circles connected by a straight pass.
+function turnBack(f,dt){
+ const l=f.loop;
+ l.distance+=dt*f.route.speed;
+ const d=l.distance,r=l.radius,arc=Math.PI*r,span=l.front-l.left;
+ if(d<arc){
+   f.x=l.left-r*Math.sin(d/r);
+   f.y=l.y+l.side*r*(1-Math.cos(d/r));
+   f.right=d>arc/2;
+ }else if(d<arc+span){
+   f.x=l.left+d-arc;f.y=l.y+l.side*2*r;f.right=true;
+ }else if(d<2*arc+span){
+   const t=(d-arc-span)/r;
+   f.x=l.front+r*Math.sin(t);
+   f.y=l.y+l.side*r*(1+Math.cos(t));
+   f.right=t<Math.PI/2;
+ }else{
+   f.x=l.front-(d-2*arc-span);f.y=l.y;f.right=false;
+ }
+}
 function moveFoe(f,dt){
+ if(f.loop){f.frame+=dt*10;turnBack(f,dt);return}
  const r=f.route;
  f.distance+=dt*r.speed;
  const d=f.distance,t=d/r.period*2*Math.PI+r.phase;
@@ -75,6 +99,11 @@ function moveFoe(f,dt){
    default:z=Math.cos(t*.8);f.x+=65*Math.sin(t*.8);break;
  }
  f.y=r.base+r.sign*r.amp*z;f.frame+=dt*10;
+ if(f.canLoop&&f.seen&&f.x<x+65&&f.x>50&&x<W-380){
+   f.canLoop=false;
+   f.loop={left:f.x,radius:Math.min(106,f.x-10),front:Math.min(W-180,x+between(385,570)),
+           y:f.y,side:f.y<H/2?1:-1,distance:0};
+ }
  // Aim once at release. The group stays on its own course.
  if(!f.fired&&d>=f.fireAt&&f.x>x+345){
    f.fired=true;
@@ -107,7 +136,7 @@ function endFlight(){
  }else{
    state='over';overAge=0;keys.clear();$('#points').hidden=true;
    const saved=recordScore();
-   $('#finalScore').textContent=Math.floor(elapsed)+' p'+(saved?'':' · Tallennus epäonnistui');
+   $('#finalScore').textContent=score+' p'+(saved?'':' · Tallennus epäonnistui');
    $('#over').hidden=false;play();
  }
 }
@@ -137,11 +166,33 @@ function combatStep(dt){
  for(let i=shots.length-1;i>=0;i--){
    const s=shots[i],tail=s.x;
    s.x+=dt*2580;s.age+=dt;
-   let hit=null;
+   // Only the visible part of the laser can hit. Resolve the closest target first.
+   const tip=Math.min(W,s.x+88);
+   let hit=null,edge=Infinity,projectile=false;
    for(const f of foes){
-     if(f.x-43<=s.x+88&&f.x+43>=tail&&Math.abs(f.y-s.y)<72&&(!hit||f.x<hit.x))hit=f;
+     const left=f.x-43;
+     if(f.seen&&left<edge&&left<tip&&f.x+43>=tail&&Math.abs(f.y-s.y)<72){
+       hit=f;edge=left;
+     }
    }
-   if(hit){burst(hit.x,hit.y);foes.splice(foes.indexOf(hit),1)}
+   for(const a of hats){
+     const left=a.x-23;
+     if(left<edge&&left<tip&&a.x+23>=tail&&Math.abs(a.y-s.y)<24){
+       hit=a;edge=left;projectile=true;
+     }
+   }
+   if(hit){
+     if(projectile){
+       hats.splice(hats.indexOf(hit),1);
+       for(let j=0;j<7;j++){
+         const angle=j*2*Math.PI/7;
+         sparks.push({x:hit.x,y:hit.y,vx:150*Math.cos(angle),vy:150*Math.sin(angle),life:.16,color:'#88faff'});
+       }
+     }else{
+       burst(hit.x,hit.y);foes.splice(foes.indexOf(hit),1);
+       levelKills++;score+=cfg.vihollisPisteet;
+     }
+   }
    if(hit||s.x>W)shots.splice(i,1);
  }
  for(let i=foes.length-1;i>=0;i--){
@@ -184,7 +235,12 @@ function outlinedHat(frame){
 }
 function drawEnemies(){
  if(!hatTiles)hatTiles=Array.from({length:cfg.hattuRuutuja},(_,i)=>outlinedHat(i));
- for(const f of foes)strip(enemyPic,cfg.vihollisRuutuja,f.frame,f.x,f.y,126,210);
+ for(const f of foes){
+   if(f.x-43<W&&f.x+43>0)f.seen=true;
+   if(f.right){ctx.save();ctx.translate(Math.round(f.x),0);ctx.scale(-1,1)}
+   strip(enemyPic,cfg.vihollisRuutuja,f.frame,f.right?0:f.x,f.y,126,210);
+   if(f.right)ctx.restore();
+ }
  for(const a of hats){
 
    const frame=Math.floor(a.age*15)%hatTiles.length;

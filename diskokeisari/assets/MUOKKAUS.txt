@@ -32,3 +32,12 @@ Tölkkejä ilmestyy 25–45 pelisekunnin välein. health_item1.png on kerättäv
 peliasetukset.js sisältää asetukset kohdassa tolkki. valiMin ja valiMax ovat
 pelisekunteja, nopeus on pikseleitä sekunnissa ja osuus 0.25 palauttaa
 neljänneksen enimmäisenergiasta. Keräysäänen voi vaihtaa kohdasta aanet.juoma.
+
+Tasot ja pisteet
+Diskokaupungissa on kaksi tasoa. Molempien kesto on tasoSekunnit (120 s).
+yhteenvetoSekunnit määrää tasojen välisen tulosruudun keston.
+vihollisPisteet määrää laserilla tuhotun perusvihollisen pistemäärän.
+Aikaan perustuvat vanhat ennätykset jäävät erilleen selaimen muistiin.
+ennakkoHeitto on todennäköisyys, jolla vihollinen heittää hatun ennen ruutuun tuloa.
+silmukka määrää todennäköisyyden, jolla yksi ryhmän jäsen voi kääntyä takaisin.
+Todennäköisyyksissä 0 tarkoittaa ei koskaan ja 1 aina, kun liikkeelle on tilaa.
