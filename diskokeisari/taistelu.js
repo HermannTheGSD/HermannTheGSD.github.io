@@ -39,12 +39,14 @@ function moveFoe(f,dt){
  // Aim once at release. The group stays on its own course.
  if(!f.fired&&d>=f.fireAt&&f.x>x+345){
    f.fired=true;
+   effects.whip.trigger();
    const angle=Math.atan2(y+79-(f.y-42),x+137-(f.x-35));
    hats.push({x:f.x-35,y:f.y-42,vx:cfg.hattuNopeus*Math.cos(angle),
      vy:cfg.hattuNopeus*Math.sin(angle),age:0});
  }
 }
 function burst(cx,cy){
+ effects.explosion.trigger();
  for(let i=0;i<16;i++){
    const a=between(0,6.284),speed=between(45,305);
    sparks.push({x:cx,y:cy,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,
@@ -55,6 +57,7 @@ function hurt(amount){
  if(shield>0||fall||state!=='play')return;
  energy=Math.max(0,energy-amount);
  if(energy){shield=cfg.osumaSuoja;return}
+ effects.crash.trigger();
  keys.clear();fire=0;
  fall={age:0,px:x,py:y,angle:0,puff:0};
 }

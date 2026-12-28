@@ -35,7 +35,52 @@ if(!pref||typeof pref.sync!=='boolean'||![pref.bg,pref.fx].every(v=>Number.isInt
 scores=Array.isArray(scores)?scores.filter(v=>Number.isSafeInteger(v)&&v>=0).slice(0,5):[];
 const statusLine=$('#status');
 const pretty=k=>({ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'Välilyönti'}[k]||k.replace(/^(Key|Digit)/,''));
+// Separate voices let simultaneous throws and hits play independently.
+function makeEffect([file,gain,offset,size]){
+ const pool=Array.from({length:size},()=>{
+   const audio=new Audio('assets/'+file);
+   audio.preload='auto';
+   return audio;
+ });
+ let cursor=0,fade=1;
+ const suspended=new Set();
+ function volume(scale=fade){
+   fade=scale;
+   for(const audio of pool)audio.volume=Math.min(1,Math.max(0,gain*fade*pref.fx/100));
+ }
+ function playVoice(audio){
+   audio.play().catch(err=>{
+     if(err.name!=='AbortError')console.warn('Äänitehoste:',file,err);
+   });
+ }
+ function stop(){
+   suspended.clear();
+   for(const audio of pool)audio.pause();
+ }
+ return {
+   trigger(){
+     if(!pref.fx)return;
+     const audio=pool[cursor++%pool.length];
+     volume(1);
+     if(audio.readyState||offset)audio.currentTime=offset;
+     playVoice(audio);
+   },
+   volume,stop,
+   pause(){
+     for(const audio of pool)if(!audio.paused&&!audio.ended){
+       audio.pause();suspended.add(audio);
+     }
+   },
+   resume(){
+     if(pref.fx)for(const audio of suspended)playVoice(audio);
+     suspended.clear();
+   }
+ };
+}
+const effects=Object.fromEntries(Object.entries(cfg.aanet).map(([id,spec])=>[id,makeEffect(spec)]));
+const effectList=Object.values(effects);
 function volumes(){
+ for(const effect of effectList)effect.volume();
  music.volume=menuMusic.volume=pref.bg/100;
  for(const a of voices)a.volume=pref.fx/100;
  for(const [id,out] of [['bg','mv'],['fx','sv']]){
@@ -189,6 +234,7 @@ function recordScore(){
 }
 function finish(){
  if(state!=='pause')return '';
+ for(const effect of effectList)effect.stop();
  shots.length=0;keys.clear();state='title';
  return recordScore()?'Peli päättyi · '+Math.floor(elapsed)+' p':'Peli päättyi. Tulos säilyy vain tämän istunnon.';
 }
@@ -199,7 +245,9 @@ let sceneTime=0,resumeState='play';
 function gameTrack(){return state==='level'||state==='play'}
 function advanceScene(dt){
  sceneTime+=dt;
+ if(state==='fly'&&sceneTime>flyEnd)effects.rocket.volume(Math.max(0,(darkTime-sceneTime)/(darkTime-flyEnd)));
  if(state==='fly'&&sceneTime>=darkTime){
+   effects.rocket.stop();
    state='level';sceneTime-=darkTime;play();
  }
  if(state==='level'&&sceneTime>=levelTime){
@@ -269,10 +317,13 @@ function start(fresh){
  }
  keys.clear();state=fresh?'fly':resumeState;menu.hidden=true;$('#authors').hidden=true;
  $('#points').hidden=state!=='play';
+ if(fresh)effects.rocket.trigger();
+ else for(const effect of effectList)effect.resume();
  document.activeElement?.blur();last=performance.now();play();
 }
 function stop(){
  if(!['fly','level','play'].includes(state))return;
+ for(const effect of effectList)effect.pause();
  resumeState=state;state='pause';keys.clear();menu.hidden=false;$('#points').hidden=true;show('home');play();
 }
 $('#quit').activate=()=>show('home',finish()||'Ei käynnissä olevaa peliä.');
@@ -301,6 +352,7 @@ addEventListener('keydown',e=>{
  if(state==='over'){
    e.preventDefault();
    if(!e.repeat&&overAge>=.5&&['Enter','NumpadEnter','Escape'].includes(k)){
+     for(const effect of effectList)effect.stop();
      state='title';$('#over').hidden=true;show('home');play();
    }
    return;
