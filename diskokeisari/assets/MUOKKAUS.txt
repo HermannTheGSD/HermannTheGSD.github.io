@@ -1,0 +1,28 @@
+DISKOKEISARI • Grafiikan ja vaikeustason muokkaus
+
+Pelin voi käynnistää avaamalla diskokeisari-kansion index.html-tiedoston.
+Julkaise koko kansio samalla rakenteella. Säilytä tiedostonimien kirjainkoko.
+Päivitä selain Ctrl+F5-näppäimillä tiedostojen vaihdon jälkeen.
+
+Kuvat ja äänet
+Korvaa tiedosto samannimisellä. Käytä läpinäkyvää taustaa spriteissä.
+• elkut.png on elämämittarin neliönmuotoinen kuva.
+• vihu1.png on vihollinen. Viisi yhtä leveää ruutua vasemmalta oikealle.
+• vihu_ammus1.png on heitettävä hattu. Neljä ruutua vasemmalta oikealle.
+• savu.svg on yksittäinen savupilvi. Myös PNG käy, jos muutat tiedostonimen peliasetukset.js:ssä.
+• lento_normaali.png sisältää 8 ruutua kahdella rivillä, 256 × 144 px per ruutu.
+  Säilytä ensimmäisen ruudun liekin sijainti. Peli peittää sen syöksyssä.
+• lento_ammunta.png sisältää kolme 256 × 144 px ruutua yhdellä rivillä.
+• laser1.png sisältää neljä 104 × 64 px ruutua yhdellä rivillä.
+• Valikkopainikkeet ovat erillisiä PNG-kuvia. Musiikkitiedostot ovat alikansioissa.
+  Päävalikko käyttää kansiota 1 ja pelitaso kansiota 3. Säilytä tekijätiedot.
+
+Asetukset
+Avaa peliasetukset.js tekstieditorilla. Muuta numeroarvoja, säilytä pilkut ja käytä
+desimaalierottimena pistettä. Suoja-ajat ja ryhmien välit ovat sekunteja.
+Nopeudet ovat pikseleitä sekunnissa 1920 × 1080 -pelialueella.
+Kolme varaelämää tarkoittaa kolmea paluuta. Nollalla seuraava putoaminen päättää pelin.
+Jos haluat yhteensä kolme lentoa, aseta varaelamat arvoksi 2.
+
+maisema.js sisältää ohjelmallisesti piirretyt rakennukset, tähtikentän ja pikseliotsikon.
+taistelu.js sijaitsee peli.js:n vieressä. Se sisältää lentoradat, osumat ja savuanimaation.

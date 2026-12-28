@@ -18,67 +18,12 @@ function laserSound(){
  });
 }
 const W=1920,H=1080,keys=new Set(), shots=[];
-let state='loading',x=240,y=468,time=0,flight=0,fire=0,next=0,last=0;
-let sky,city,normal,attack,laser;
+let state='loading',x=240,y=468,time=0,flight=0,fire=0,last=0;
+let sky,city,normal,attack,laser,lifePic,enemyPic,hatPic,smokePic;
 function layer(w,h){
   const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d');
 }
-const near=layer(W,370), middle=layer(W,650), logo=layer(1440,240);
-const parkingRoofs=[];
-const roofCar=new Image();
-roofCar.src='assets/auto1.png';
-let seed=53;
-function random(){seed=(seed*16807)%2147483647;return seed/2147483647}
-const stars=Array.from({length:155},()=>[random()*W,random()*780,random()*6]);
-function buildings(g,count,front){
-  const w=W/count,h=g.canvas.height;
-  for(let i=0;i<count;i++){
-    const a=i*w,b=Math.floor(random()*(h-90)), base=front?'#030414':'#100d32';
-    g.fillStyle=base;g.fillRect(a,b,w,h-b);
-    g.fillRect(a+10,b-13,w/2,15);
-    if(random()<.37){
-      g.fillRect(a+17,b-54,4,50);g.fillStyle='#ff377d';g.fillRect(a+17,b-55,4,5);
-    }
-    else if(front&&b>=145&&b<=240){
-      parkingRoofs.push({left:a,top:b,width:w});
-    }
-    const hue=['#7061ff','#22cbff','#ff4186','#ffc252'][Math.floor(random()*4)];
-    g.fillStyle=hue;g.globalAlpha=.52;g.fillRect(a,b,w,3);
-    for(let j=b+14;j<h;j+=18)for(let k=a+7;k<a+w-10;k+=15){
-      g.globalAlpha=random()<.22?.28+random()*.57:.07;g.fillRect(k,j,9,7);
-    }
-    g.globalAlpha=1;
-  }
-}
-buildings(middle,32,false);buildings(near,20,true);
-// Hand-set arcade lettering. Each row is a seven-bit mask.
-const glyph={
- D:[126,127,99,99,99,99,99,127,126],I:[31,31,14,14,14,14,14,31,31],
- S:[63,127,96,126,63,3,3,127,126],K:[99,103,110,124,120,124,110,103,99],
- O:[62,127,99,99,99,99,99,127,62],E:[127,127,96,126,126,96,96,127,127],
- A:[28,62,119,99,99,127,127,99,99],R:[126,127,99,99,127,126,108,102,99]
-};
-function lettering(){
- const g=logo,mask=layer(1440,240);let a=49;
- for(const c of 'DISKOKEISARI'){
-   const width=c==='I'?5:7;
-   glyph[c].forEach((bits,j)=>{for(let k=0;k<width;k++)if(bits&(1<<(width-k-1)))
-     mask.fillRect(a+k*14+(8-j)*3,20+j*19,14,19)});
-   a+=(width+1)*14;
- }
- for(const [color,r,dy] of [['#07041e',10,26],['#07041e',10,12],['#ff47a7',6,24],['#921057',4,18],['#470f40',4,6],['#190727',5,0]]){
-   g.fillStyle=color;mask.globalCompositeOperation='source-in';mask.fillStyle=color;mask.fillRect(0,0,1440,240);
-   for(const dx of [-r,0,r])for(const v of [-r,0,r])g.drawImage(mask.canvas,dx,dy+v);
- }
- const gradient=mask.createLinearGradient(0,20,0,191);
- ['#fffdeb','#fff085','#ffd029','#ffad0a','#ff6c17','#ffcf33'].forEach((c,i)=>gradient.addColorStop([0,.09,.43,.49,.5,1][i],c));
- mask.fillStyle=gradient;mask.fillRect(0,0,1440,240);g.drawImage(mask.canvas,0,0);
-}
-lettering();
-// Quantize the logo to a 4x pixel grid before the final nearest-neighbour blit.
-const pixelLogo=layer(288,48);
-pixelLogo.imageSmoothingEnabled=false;
-pixelLogo.drawImage(logo.canvas,0,0,288,48);
+const {near,middle,stars,parkingRoofs,roofCar,pixelLogo,glyph}=createScenery(W,layer,cfg);
 const defaults=()=>({sync:true,bg:55,fx:32,bind:['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyP','KeyM','KeyF']});
 const names=['Ylös','Alas','Vasemmalle','Oikealle','Ammu','Tauko','Musiikki','Koko näyttö'];
 const prefKey='diskokeisari.settings.1',scoreKey='diskokeisari.scores.1';
@@ -238,11 +183,14 @@ for(const id of ['bg','fx'])$('#'+id).oninput=e=>{
  if(id==='bg'&&music.muted)toggleMusic();
 };
 $('#fx').onchange=()=>{if(pref.fx)laserSound()};
+function recordScore(){
+ scores.push(Math.floor(elapsed));scores.sort((a,b)=>b-a);scores.length=Math.min(5,scores.length);
+ return write(scoreKey,scores);
+}
 function finish(){
  if(state!=='pause')return '';
- scores.push(Math.floor(elapsed));scores.sort((a,b)=>b-a);scores.length=Math.min(5,scores.length);
  shots.length=0;keys.clear();state='title';
- return write(scoreKey,scores)?'Peli päättyi · '+Math.floor(elapsed)+' p':'Peli päättyi. Tulos säilyy vain tämän istunnon.';
+ return recordScore()?'Peli päättyi · '+Math.floor(elapsed)+' p':'Peli päättyi. Tulos säilyy vain tämän istunnon.';
 }
 // Timeline in seconds of visible, unpaused game time.
 const exitTime=.60, returnTime=exitTime+2, flyEnd=returnTime+1.12;
@@ -317,7 +265,7 @@ function levelCard(){
 function start(fresh){
  if(state!=='title'&&state!=='pause')return;
  if(fresh){
-   finish();x=240;y=468;sceneTime=fire=next=elapsed=0;shots.length=0;music.currentTime=0;
+   finish();x=240;y=468;sceneTime=fire=elapsed=0;resetBattle();shots.length=0;music.currentTime=0;
  }
  keys.clear();state=fresh?'fly':resumeState;menu.hidden=true;$('#authors').hidden=true;
  $('#points').hidden=state!=='play';
@@ -350,6 +298,13 @@ addEventListener('keydown',e=>{
    return;
  }
  if(!k||e.altKey||e.ctrlKey||e.metaKey||state==='loading')return;
+ if(state==='over'){
+   e.preventDefault();
+   if(!e.repeat&&overAge>=.5&&['Enter','NumpadEnter','Escape'].includes(k)){
+     state='title';$('#over').hidden=true;show('home');play();
+   }
+   return;
+ }
  if(k==='Tab'){e.preventDefault();return}
  if(capture>=0){
    e.preventDefault();if(e.repeat)return;
@@ -402,27 +357,28 @@ addEventListener('keydown',e=>{
  if(k==='Escape'||action===5)return stop();
  if(action===6)return toggleMusic();
  if(action===7)return toggleFull();
- if(action===4&&!keys.has(k)){fire=0;next=.105;shoot()}
+ if(fall)return;
+ if(action===4&&!keys.has(k)){fire=.2;shoot()}
  if(action>=0)keys.add(k);
 });
 addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',stop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();last=performance.now();play()});
 function update(dt){
- time+=dt;flight+=dt;
- if(state==='fly'||state==='level'){advanceScene(dt);return}
- if(state!=='play')return;
- elapsed+=dt;$('#points').textContent=Math.floor(elapsed)+' p';
- const dx=keys.has(pref.bind[3])-keys.has(pref.bind[2]),dy=keys.has(pref.bind[1])-keys.has(pref.bind[0]);
- const step=dt*670/(Math.hypot(dx,dy)||1);
- x=Math.max(0,Math.min(W-256,x+step*dx));y=Math.max(0,Math.min(H-144,y+step*dy));
- for(let i=shots.length-1;i>=0;i--){
-   const s=shots[i];s.x+=dt*2580;s.age+=dt;if(s.x>W)shots.splice(i,1);
+ if(state==='over'){overAge+=dt;return}
+ if(state==='fly'||state==='level'){time+=dt;flight+=dt;advanceScene(dt);return}
+ if(state!=='play'){time+=dt;flight+=dt;return}
+ if(fall){crashStep(dt);return}
+ // Small substeps prevent fast lasers crossing an enemy between frames.
+ while(dt>0&&!fall){
+   const stepTime=Math.min(dt,1/120);dt-=stepTime;
+   time+=stepTime;flight+=stepTime;elapsed+=stepTime;
+   const dx=keys.has(pref.bind[3])-keys.has(pref.bind[2]),dy=keys.has(pref.bind[1])-keys.has(pref.bind[0]);
+   const step=stepTime*670/(Math.hypot(dx,dy)||1);
+   x=Math.max(0,Math.min(W-256,x+step*dx));y=Math.max(0,Math.min(H-144,y+step*dy));
+   combatStep(stepTime);
  }
- if(keys.has(pref.bind[4])){
-   fire+=dt;next-=dt;
-   if(next<=0){shoot();next+=.105}
- }
+ $('#points').textContent=Math.floor(elapsed)+' p';
 }
 function scroll(img,speed,top){
  const offset=Math.floor(time*speed)%W;
@@ -465,20 +421,26 @@ function draw(){
  if(state==='fly')distantFlight();
  scroll(middle.canvas,49,430);foreground();
  if(state==='fly'){launch();return}
- const title=state==='title'||state==='pause', shooting=keys.has(pref.bind[4]);
+ const title=state==='title'||state==='pause', shooting=state==='play'&&fire>0;
+ if(state==='over'){dim(.74);return}
+ if(state==='play')drawEnemies();
  if(title){
    ctx.fillStyle='#05022066';ctx.fillRect(0,0,W,H);
    ctx.drawImage(pixelLogo.canvas,45,190,1152,192);
    sparkle(111,208,23);sparkle(1100,335,17);sparkle(687,209,14);
  }
- const frame=shooting?Math.floor(fire*15)%3:Math.floor(flight*12)%8;
+ if(state==='play'&&fall){drawCrash();drawVitals();return}
+ if(state==='play'&&shield>0&&Math.floor(shield*8)%2)ctx.globalAlpha=.24;
+ const frame=shooting?Math.min(2,Math.floor((.2-fire)*15)):Math.floor(flight*12)%8;
  const size=title?3:1;
  ctx.drawImage(shooting?attack:normal,frame%4*256,Math.floor(frame/4)*144,256,144,
    title?215:Math.round(x),title?Math.round(400+10*Math.sin(time*3)):Math.round(y),256*size,144*size);
+ ctx.globalAlpha=1;
  if(state==='level'){levelCard();return}
  if(!title)for(const s of shots){
    ctx.drawImage(laser,Math.floor(s.age*24)%4*104,0,104,64,Math.round(s.x)-6,Math.round(s.y)-32,104,64);
  }
+ if(state==='play')drawVitals();
 }
 function tick(now){
  const delta=Math.max(0,(now-last)/1000);last=now;
@@ -489,10 +451,11 @@ function tick(now){
  if(pref.sync||document.hidden)requestAnimationFrame(tick);
  else setTimeout(()=>tick(performance.now()),8);
 }
-Promise.all(['tausta1.webp','tausta1_kaukainen.webp','lento_normaali.png','lento_ammunta.png','laser1.png'].map(file=>new Promise((resolve,reject)=>{
+const art=cfg.kuvat;
+Promise.all([art.taivas,art.kaupunki,art.lento,art.ammunta,art.laser,art.elamat,art.vihollinen,art.hattu,art.savu].map(file=>new Promise((resolve,reject)=>{
  const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(file);img.src='assets/'+file;
 }))).then(images=>{
- [sky,city,normal,attack,laser]=images;
+ [sky,city,normal,attack,laser,lifePic,enemyPic,hatPic,smokePic]=images;
  const extended=layer(W,H);extended.drawImage(city,0,700,W,1,0,700,W,380);extended.drawImage(city,0,0);city=extended.canvas;
  state='title';go.disabled=false;if(page==='home')show('home');draw();
  requestAnimationFrame(tick);

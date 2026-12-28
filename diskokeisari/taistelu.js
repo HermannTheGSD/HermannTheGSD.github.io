@@ -1,0 +1,180 @@
+'use strict';
+const cfg=peliAsetukset;
+const foes=[], hats=[], sparks=[], smoke=[];
+let lives,energy,shield,fall,waveDelay,previousRoute,overAge;
+const between=(lo,hi)=>lo+Math.random()*(hi-lo);
+function resetBattle(){
+ foes.length=hats.length=sparks.length=smoke.length=0;
+ lives=cfg.varaelamat;energy=cfg.energia;shield=0;fall=null;
+ waveDelay=.65;previousRoute=-1;overAge=0;fire=0;
+}
+function spawnWave(){
+ const count=Math.floor(between(cfg.ryhmaMin,cfg.ryhmaMax+1));
+ const type=(previousRoute+1+Math.floor(Math.random()*(previousRoute<0?4:3)))%4;
+ previousRoute=type;
+ const speed=between(cfg.vihollisNopeusMin,cfg.vihollisNopeusMax);
+ const amp=between(105,245),base=between(amp+110,H-amp-110);
+ const phase=between(0,Math.PI*2),period=between(690,1250);
+ const route={type,speed,base,amp,phase,period,sign:Math.random()<.5?1:-1};
+ for(let i=0;i<count;i++){
+   const distance=-i*180;
+   foes.push({route,distance,x:W+82-distance,y:base,frame:Math.random()*5,
+     fireAt:between(320,930),fired:false});
+ }
+ waveDelay=between(cfg.ryhmaValiMin,cfg.ryhmaValiMax);
+}
+function moveFoe(f,dt){
+ const r=f.route;
+ f.distance+=dt*r.speed;
+ const d=f.distance,t=d/r.period*2*Math.PI+r.phase;
+ f.x=W+82-d;
+ let z;
+ switch(r.type){
+   case 0:z=Math.sin(t);break;
+   case 1:z=.7*Math.sin(t*.64)+.30*Math.sin(t*1.6);break;
+   case 2:z=Math.tanh(2.1*Math.sin(t*.71));break;
+   default:z=Math.cos(t*.8);f.x+=65*Math.sin(t*.8);break;
+ }
+ f.y=r.base+r.sign*r.amp*z;f.frame+=dt*10;
+ // Aim once at release. The group stays on its own course.
+ if(!f.fired&&d>=f.fireAt&&f.x>x+345){
+   f.fired=true;
+   const angle=Math.atan2(y+79-(f.y-42),x+137-(f.x-35));
+   hats.push({x:f.x-35,y:f.y-42,vx:cfg.hattuNopeus*Math.cos(angle),
+     vy:cfg.hattuNopeus*Math.sin(angle),age:0});
+ }
+}
+function burst(cx,cy){
+ for(let i=0;i<16;i++){
+   const a=between(0,6.284),speed=between(45,305);
+   sparks.push({x:cx,y:cy,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,
+     color:['#ffea54','#91faff','#ff54cf','#fff'][i%4],life:between(.16,.42)});
+ }
+}
+function hurt(amount){
+ if(shield>0||fall||state!=='play')return;
+ energy=Math.max(0,energy-amount);
+ if(energy){shield=cfg.osumaSuoja;return}
+ keys.clear();fire=0;
+ fall={age:0,px:x,py:y,angle:0,puff:0};
+}
+function endFlight(){
+ if(lives>0){
+   lives--;energy=cfg.energia;shield=cfg.paluuSuoja;keys.clear();
+   fall=null;smoke.length=0;
+ }else{
+   state='over';overAge=0;keys.clear();$('#points').hidden=true;
+   const saved=recordScore();
+   $('#finalScore').textContent=Math.floor(elapsed)+' p'+(saved?'':' · Tallennus epäonnistui');
+   $('#over').hidden=false;play();
+ }
+}
+function crashStep(dt){
+ // Freeze the world and retain x/y for the exact return position.
+ const c=fall;
+ c.age+=dt;
+ c.angle=Math.min(1.38,c.age*2.35);
+ c.px=x+Math.min(135,W-256-x)*(1-Math.exp(-4*c.age));
+ c.py=y-175*c.age+1060*c.age*c.age;
+ c.puff-=dt;
+ if(c.puff<=0){
+   c.puff+=.026;
+   smoke.push({x:c.px+128-49*Math.cos(c.angle)-36*Math.sin(c.angle),
+    y:c.py+72-49*Math.sin(c.angle)+36*Math.cos(c.angle),age:0,drift:between(-90,-25)});
+ }
+ for(const p of smoke){p.age+=dt;p.x+=p.drift*dt;p.y-=95*dt}
+ while(smoke.length&&smoke[0].age>.7)smoke.shift();
+ if(c.py>=H+70)endFlight();
+}
+function combatStep(dt){
+ shield=Math.max(0,shield-dt);
+ fire=Math.max(0,fire-dt);
+ waveDelay-=dt;if(waveDelay<=0)spawnWave();
+ for(const f of foes)moveFoe(f,dt);
+ for(let i=shots.length-1;i>=0;i--){
+   const s=shots[i],tail=s.x;
+   s.x+=dt*2580;s.age+=dt;
+   let hit=null;
+   for(const f of foes){
+     if(f.x-43<=s.x+88&&f.x+43>=tail&&Math.abs(f.y-s.y)<72&&(!hit||f.x<hit.x))hit=f;
+   }
+   if(hit){burst(hit.x,hit.y);foes.splice(foes.indexOf(hit),1)}
+   if(hit||s.x>W)shots.splice(i,1);
+ }
+ for(let i=foes.length-1;i>=0;i--){
+   const f=foes[i];
+   if(f.x < -90){foes.splice(i,1);continue}
+   if(!shield&&Math.abs(f.x-x-141)<107&&Math.abs(f.y-y-74)<112){
+     burst(f.x,f.y);foes.splice(i,1);hurt(cfg.tormaysVahinko);if(fall)return;
+   }
+ }
+ for(let i=hats.length-1;i>=0;i--){
+   const a=hats[i];a.age+=dt;a.x+=dt*a.vx;a.y+=dt*a.vy;
+   // Only the rider and the can are vulnerable. Exclude flame and sceptre.
+   const dx=a.x-x,dy=a.y-y;
+   const hit=(dx>78&&dx<221&&dy>78&&dy<139)||(dx>90&&dx<185&&dy>9&&dy<=78);
+   if(hit||a.x< -40||a.y< -40||a.y>H+40)hats.splice(i,1);
+   if(hit){hurt(cfg.hattuVahinko);if(fall)return}
+ }
+ for(let i=sparks.length-1;i>=0;i--){
+   const a=sparks[i];a.life-=dt;a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=380*dt;
+   if(a.life<=0)sparks.splice(i,1);
+ }
+}
+function strip(img,n,frame,cx,cy,w,h){
+ const j=Math.floor(frame)%n,left=Math.round(img.naturalWidth*j/n);
+ const right=Math.round(img.naturalWidth*(j+1)/n);
+ ctx.drawImage(img,left,0,right-left,img.naturalHeight,Math.round(cx-w/2),Math.round(cy-h/2),w,h);
+}
+// Cache a contrasting silhouette once per hat frame, without editing the PNG.
+let hatTiles;
+function outlinedHat(frame){
+ const g=layer(76,76);
+ const left=Math.round(hatPic.naturalWidth*frame/cfg.hattuRuutuja);
+ const right=Math.round(hatPic.naturalWidth*(frame+1)/cfg.hattuRuutuja);
+ g.imageSmoothingEnabled=false;
+ const blit=(dx,dy)=>g.drawImage(hatPic,left,0,right-left,hatPic.naturalHeight,5+dx,5+dy,66,66);
+ for(const [dx,dy] of [[-3,0],[3,0],[0,-3],[0,3],[-2,-2],[-2,2],[2,-2],[2,2]])blit(dx,dy);
+ g.globalCompositeOperation='source-in';g.fillStyle='#ff88df';g.fillRect(0,0,76,76);
+ g.globalCompositeOperation='source-over';blit(0,0);
+ return g.canvas;
+}
+function drawEnemies(){
+ if(!hatTiles)hatTiles=Array.from({length:cfg.hattuRuutuja},(_,i)=>outlinedHat(i));
+ for(const f of foes)strip(enemyPic,cfg.vihollisRuutuja,f.frame,f.x,f.y,126,210);
+ for(const a of hats){
+
+   const frame=Math.floor(a.age*15)%hatTiles.length;
+   ctx.drawImage(hatTiles[frame],Math.round(a.x)-38,Math.round(a.y)-38);
+ }
+ for(const p of sparks){ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x),Math.round(p.y),6,6)}
+}
+function drawCrash(){
+ for(const p of smoke){
+   const w=Math.round(34+p.age*90);
+   ctx.globalAlpha=Math.min(1,(.7-p.age)*3);
+   ctx.drawImage(smokePic,Math.round(p.x-w/2),Math.round(p.y-w/2),w,w);
+ }
+ ctx.globalAlpha=1;
+ ctx.save();ctx.translate(fall.px+128,fall.py+72);ctx.rotate(fall.angle);
+ ctx.translate(-128,-72);
+ // Use frame zero, clipping away the flame below the cape.
+ ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(256,0);ctx.lineTo(256,144);
+ ctx.lineTo(84,144);ctx.lineTo(77,111);ctx.lineTo(83,88);ctx.lineTo(0,88);ctx.closePath();ctx.clip();
+ ctx.drawImage(normal,0,0,256,144,0,0,256,144);ctx.restore();
+}
+function drawVitals(){
+ ctx.save();
+ ctx.globalAlpha=x<270&&y>800&&!fall?0.6:1;
+ ctx.fillStyle='#06031cdd';ctx.fillRect(22,920,254,138);
+ ctx.drawImage(lifePic,32,925,84,84);
+ ctx.font='900 58px monospace';ctx.fillStyle='#ff54bc';ctx.fillText(String(lives),127,997);
+ ctx.fillStyle='#fff';ctx.fillText(String(lives),124,994);
+ const ratio=energy/cfg.energia;
+ ctx.fillStyle='#cbd3ff';ctx.fillRect(34,1016,230,30);
+ ctx.fillStyle='#150c24';ctx.fillRect(37,1019,224,24);
+ ctx.fillStyle='hsl('+Math.round(120*ratio)+',95%,51%)';
+ ctx.fillRect(40,1022,Math.round(218*ratio),18);
+ ctx.fillStyle='#ffffff55';ctx.fillRect(40,1022,Math.round(218*ratio),4);
+ ctx.restore();
+}

@@ -42,6 +42,9 @@ ol li:first-child{color:#ffe565}
 #intro{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:black;z-index:10;pointer-events:none}
 main.intro>:not(#intro){visibility:hidden}
 main:not(.intro) #intro{opacity:0;pointer-events:none}
+#over{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:1.6cqw;font:bold 1.4cqw monospace}
+#over h2{font-size:5.2cqw;text-shadow:.22cqw .35cqw #a8156f;margin:0}
+#finalScore{font-size:2.6cqw;color:#74efff}
 </style>
 <main class="intro">
 <video id="intro" playsinline preload="auto" src="assets/Intro.mp4" disablepictureinpicture></video>
@@ -71,11 +74,15 @@ main:not(.intro) #intro{opacity:0;pointer-events:none}
 <button id="back" hidden><img src="assets/TAKAISIN.png" alt="Takaisin"></button>
 <small id="status" role="status"></small>
 </section>
-<div id="points" hidden></div>
+<section id="over" hidden><h2>PELI PÄÄTTYI</h2><div id="finalScore"></div>Enter · Päävalikko</section>
+<div id="points"  hidden></div>
 <footer id="authors" hidden>HermannGSDsoftware<br>Mikko Virtanen (Aurec) · OctoSound · AtlasAudio</footer>
 <div id="note" role="status"></div>
 <audio id="menuMusic" loop preload="auto" src="assets/1/aurec-italo-disco-590519.mp3"></audio>
 <audio id="gameMusic" loop preload="auto" src="assets/3/octosound-speed-of-light-173725.mp3"></audio>
 </main>
+<script src="assets/peliasetukset.js"></script>
+<script src="assets/maisema.js"></script>
+<script src="taistelu.js"></script>
 <script src="peli.js"></script>
 </html>
