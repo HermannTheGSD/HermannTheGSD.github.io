@@ -20,6 +20,6 @@ const peliAsetukset = {
  vihollisRuutuja:5, hattuRuutuja:4, // yksi vaakarivi
  varaelamat:3, energia:100, hattuVahinko:20, tormaysVahinko:35,
  paluuSuoja:3, osumaSuoja:0.85, // sekuntia
- ryhmaMin:3, ryhmaMax:6, ryhmaValiMin:4.7, ryhmaValiMax:7.2,
- vihollisNopeusMin:294, vihollisNopeusMax:444, hattuNopeus:450
+ ryhmaMin:3, ryhmaMax:6, ryhmaValiMin:2.6, ryhmaValiMax:3.8,
+ vihollisNopeusMin:510, vihollisNopeusMax:720, hattuNopeus:930
 };
