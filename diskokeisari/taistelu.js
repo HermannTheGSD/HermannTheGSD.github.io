@@ -34,10 +34,11 @@ function drawPickup(){
  if(!pickup)return;
  const cx=Math.round(pickup.x),cy=Math.round(pickup.y);
  ctx.save();
- ctx.shadowColor='#62ff80';ctx.shadowBlur=10+4*Math.sin(pickup.age*5);
+ // A smooth 1.5-second pulse, always fully visible.
+ const pulse=.5-.5*Math.cos(pickup.age*2*Math.PI/1.5);
+ ctx.shadowColor='#62ff80';ctx.shadowBlur=8+4*pulse;
+ ctx.filter='brightness('+(1+.09*pulse)+')';
  ctx.drawImage(healthPic,cx-28,cy-50,56,100);
- ctx.fillStyle='#73ff7c';
- ctx.fillRect(cx-4,cy-86,8,26);ctx.fillRect(cx-13,cy-77,26,8);
  ctx.restore();
 }
 function resetBattle(){
