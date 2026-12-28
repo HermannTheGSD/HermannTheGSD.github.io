@@ -24,6 +24,9 @@ function layer(w,h){
   const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d');
 }
 const near=layer(W,370), middle=layer(W,650), logo=layer(1440,240);
+const parkingRoofs=[];
+const roofCar=new Image();
+roofCar.src='assets/auto1.png';
 let seed=53;
 function random(){seed=(seed*16807)%2147483647;return seed/2147483647}
 const stars=Array.from({length:155},()=>[random()*W,random()*780,random()*6]);
@@ -35,6 +38,9 @@ function buildings(g,count,front){
     g.fillRect(a+10,b-13,w/2,15);
     if(random()<.37){
       g.fillRect(a+17,b-54,4,50);g.fillStyle='#ff377d';g.fillRect(a+17,b-55,4,5);
+    }
+    else if(front&&b>=145&&b<=240){
+      parkingRoofs.push({left:a,top:b,width:w});
     }
     const hue=['#7061ff','#22cbff','#ff4186','#ffc252'][Math.floor(random()*4)];
     g.fillStyle=hue;g.globalAlpha=.52;g.fillRect(a,b,w,3);
@@ -422,6 +428,26 @@ function scroll(img,speed,top){
  const offset=Math.floor(time*speed)%W;
  ctx.drawImage(img,-offset,top);ctx.drawImage(img,W-offset,top);
 }
+function foreground(){
+ const distance=Math.floor(time*140),top=710;
+ const first=Math.floor(distance/W);
+ for(let tile=first;tile<=first+1;tile++){
+   const origin=tile*W-distance;
+   ctx.drawImage(near.canvas,origin,top);
+   // One car per seven repeats of the 20-building strip. Keep the same
+   // physical roof when a strip crosses the wrapping boundary.
+   if(state!=='title'||page!=='home'||introActive||tile%7!==1||
+      !parkingRoofs.length||!roofCar.naturalWidth)continue;
+   const roof=parkingRoofs[Math.floor(tile/7)%parkingRoofs.length];
+   const left=origin+roof.left,deck=top+roof.top-13;
+   if(left>=W||left+roof.width<=0)continue;
+   const w=roof.width-16,h=Math.round(w*roofCar.naturalHeight/roofCar.naturalWidth);
+   // Extend the raised rooftop to support both wheels.
+   ctx.fillStyle='#030414';ctx.fillRect(left+4,deck,roof.width-8,13);
+   ctx.fillStyle='#59489c';ctx.fillRect(left+4,deck,roof.width-8,2);
+   ctx.drawImage(roofCar,left+8,deck-h+1,w,h);
+ }
+}
 function sparkle(a,b,r){
  ctx.fillStyle='#fff';ctx.fillRect(a-r,b-2,r*2,4);ctx.fillRect(a-2,b-r,4,r*2);
  ctx.fillRect(a-5,b-5,10,10);
@@ -437,7 +463,7 @@ function draw(){
  ctx.globalAlpha=1;
  scroll(city,12,0);
  if(state==='fly')distantFlight();
- scroll(middle.canvas,49,430);scroll(near.canvas,140,710);
+ scroll(middle.canvas,49,430);foreground();
  if(state==='fly'){launch();return}
  const title=state==='title'||state==='pause', shooting=keys.has(pref.bind[4]);
  if(title){
