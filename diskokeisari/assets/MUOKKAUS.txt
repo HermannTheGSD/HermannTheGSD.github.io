@@ -26,3 +26,9 @@ Jos haluat yhteensä kolme lentoa, aseta varaelamat arvoksi 2.
 
 maisema.js sisältää ohjelmallisesti piirretyt rakennukset, tähtikentän ja pikseliotsikon.
 taistelu.js sijaitsee peli.js:n vieressä. Se sisältää lentoradat, osumat ja savuanimaation.
+
+Energiatölkki
+Tölkkejä ilmestyy 25–45 pelisekunnin välein. health_item1.png on kerättävä tölkki. Säilytä kuvasuhde 117 × 209.
+peliasetukset.js sisältää asetukset kohdassa tolkki. valiMin ja valiMax ovat
+pelisekunteja, nopeus on pikseleitä sekunnissa ja osuus 0.25 palauttaa
+neljänneksen enimmäisenergiasta. Keräysäänen voi vaihtaa kohdasta aanet.juoma.

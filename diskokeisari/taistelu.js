@@ -3,7 +3,45 @@ const cfg=peliAsetukset;
 const foes=[], hats=[], sparks=[], smoke=[];
 let lives,energy,shield,fall,waveDelay,previousRoute,overAge;
 const between=(lo,hi)=>lo+Math.random()*(hi-lo);
+let pickup,pickupDelay,healFlash;
+function pickupInterval(){
+ return between(cfg.tolkki.valiMin,cfg.tolkki.valiMax);
+}
+function updatePickup(dt){
+ healFlash=Math.max(0,healFlash-dt);
+ pickupDelay-=dt;
+ if(!pickup&&pickupDelay<=0){
+   const base=between(115,H-140);
+   pickup={x:W+30,y:base,base,age:0};
+   pickupDelay=pickupInterval();
+ }
+ if(!pickup)return;
+ const item=pickup;
+ item.x-=cfg.tolkki.nopeus*dt;
+ item.age+=dt;
+ item.y=item.base+24*Math.sin(item.age*3);
+ if(item.x < -30){pickup=null;return}
+ // Collect with the rider or can, excluding the rocket flame and laser.
+ const dx=item.x-x,dy=item.y-y;
+ if((dx>=60&&dx<=236&&dy>=36&&dy<=180)||(dx>=70&&dx<=203&&dy>=-35&&dy<=120)){
+   pickup=null;
+   energy=Math.min(cfg.energia,energy+cfg.energia*cfg.tolkki.osuus);
+   healFlash=.45;
+   effects.juoma.trigger();
+ }
+}
+function drawPickup(){
+ if(!pickup)return;
+ const cx=Math.round(pickup.x),cy=Math.round(pickup.y);
+ ctx.save();
+ ctx.shadowColor='#62ff80';ctx.shadowBlur=10+4*Math.sin(pickup.age*5);
+ ctx.drawImage(healthPic,cx-28,cy-50,56,100);
+ ctx.fillStyle='#73ff7c';
+ ctx.fillRect(cx-4,cy-86,8,26);ctx.fillRect(cx-13,cy-77,26,8);
+ ctx.restore();
+}
 function resetBattle(){
+ pickup=null;pickupDelay=pickupInterval();healFlash=0;
  foes.length=hats.length=sparks.length=smoke.length=0;
  lives=cfg.varaelamat;energy=cfg.energia;shield=0;fall=null;
  waveDelay=.65;previousRoute=-1;overAge=0;fire=0;
@@ -90,6 +128,7 @@ function crashStep(dt){
  if(c.py>=H+70)endFlight();
 }
 function combatStep(dt){
+ updatePickup(dt);
  shield=Math.max(0,shield-dt);
  fire=Math.max(0,fire-dt);
  waveDelay-=dt;if(waveDelay<=0)spawnWave();
@@ -174,7 +213,7 @@ function drawVitals(){
  ctx.font='900 58px monospace';ctx.fillStyle='#ff54bc';ctx.fillText(String(lives),127,997);
  ctx.fillStyle='#fff';ctx.fillText(String(lives),124,994);
  const ratio=energy/cfg.energia;
- ctx.fillStyle='#cbd3ff';ctx.fillRect(34,1016,230,30);
+ ctx.fillStyle=healFlash>0?'#64ff84':'#cbd3ff';ctx.fillRect(34,1016,230,30);
  ctx.fillStyle='#150c24';ctx.fillRect(37,1019,224,24);
  ctx.fillStyle='hsl('+Math.round(120*ratio)+',95%,51%)';
  ctx.fillRect(40,1022,Math.round(218*ratio),18);
