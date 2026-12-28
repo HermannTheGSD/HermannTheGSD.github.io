@@ -1,4 +1,4 @@
-/* Standalone editors. The site link and ad occupy their own rows. */
+/* Standalone editors. The site link has its own row. */
 html:root { scrollbar-gutter:auto; }
 body.online-tool {
   margin:0; padding:0; width:100%; max-width:none; min-width:0;
@@ -16,11 +16,6 @@ body.online-tool {
 .tool-site-bar img { width:34px; height:34px; object-fit:contain; }
 .tool-site-bar a:hover { text-decoration:underline; }
 .tool-site-bar a:focus-visible { outline:2px solid #1bff00; }
-.online-tool > #hgsd-banner {
-  position:static; background:#000; padding:3px 0 8px;
-  width:100%; height:auto; min-width:0;
-}
-.online-tool #hgsd-banner .hgsd-display { max-width:100%; }
 body.online-tool > :is(header,main,footer,#dock,.hgsd-online-header) {
   box-sizing:border-box; width:100%; max-width:none; min-width:0; margin-inline:0;
 }

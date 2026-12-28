@@ -2,12 +2,6 @@ body.tool-music > header,
 .editorhead, .edtools, .racktop, footer { flex-wrap: wrap; }
 .brand, .files, .edtools, .editorhead > div, .notefoot > * { min-width: 0; }
 .studio-name { margin: 0; }
-body.tool-music > #hgsd-banner {
-  position: relative;
-  inset: auto;
-  max-width: 100%;
-  text-align: center;
-}
 #desktop { container-type: inline-size; }
 #transportWin, #instrumentWin { width: 100%; }
 #desktop > .window.custom-sized {
