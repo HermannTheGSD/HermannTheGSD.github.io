@@ -159,6 +159,31 @@ function crashStep(dt){
  if(c.py>=H+70)endFlight();
 }
 const impactDuration=.48;
+function createImpact(hit,projectile){
+ const count=projectile?7:11, size=projectile?75:125;
+ const rotation=between(0,2*Math.PI);
+ // Pick directions once so pausing and redrawing never shuffle the sparks.
+ const rays=Array.from({length:count},(_,i)=>{
+   const angle=rotation+(i+between(-.18,.18))*2*Math.PI/count;
+   const radius=size*between(.7,1.04);
+   return {dx:radius*Math.cos(angle),dy:radius*Math.sin(angle),phase:i*3%8};
+ });
+ impacts.push({x:Math.min(W-1,hit.x),y:hit.y,age:0,size,rays});
+}
+function drawImpact(p){
+ const t=p.age/impactDuration,frame=t*24;
+ const fade=Math.min(1,(1-t)*1.8);
+ // Fast initial expansion, gradually slowing with a slight downward arc.
+ const spread=t*(2-t),drop=p.size*.18*t*t;
+ const width=Math.round(p.size*(.29-.14*t));
+ for(const ray of p.rays){
+   const cx=p.x+ray.dx*spread,cy=p.y+ray.dy*spread+drop;
+   ctx.globalAlpha=fade*.85;
+   strip(particlePic,8,frame+ray.phase,cx,cy,width,width);
+ }
+ ctx.globalAlpha=fade;
+ strip(particlePic,8,frame,p.x,p.y,p.size,p.size);
+}
 function combatStep(dt){
  for(let i=impacts.length-1;i>=0;i--){
    if((impacts[i].age+=dt)>=impactDuration)impacts.splice(i,1);
@@ -187,7 +212,7 @@ function combatStep(dt){
      }
    }
    if(hit){
-     impacts.push({x:Math.min(W-1,hit.x),y:hit.y,age:0,size:projectile?75:125});
+     createImpact(hit,projectile);
      if(projectile){
        hats.splice(hats.indexOf(hit),1);
        for(let j=0;j<7;j++){
@@ -252,11 +277,7 @@ function drawEnemies(){
    const frame=Math.floor(a.age*15)%hatTiles.length;
    ctx.drawImage(hatTiles[frame],Math.round(a.x)-38,Math.round(a.y)-38);
  }
- for(const p of impacts){
-   const t=p.age/impactDuration;
-   ctx.globalAlpha=Math.min(1,(1-t)*1.8);
-   strip(particlePic,8,t*24,p.x,p.y,p.size,p.size);
- }
+ for(const p of impacts)drawImpact(p);
  ctx.globalAlpha=1;
  for(const p of sparks){ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x),Math.round(p.y),6,6)}
 }

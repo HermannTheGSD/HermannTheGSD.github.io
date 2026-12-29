@@ -48,7 +48,9 @@ Intro ja osumat
   toistetaan erikseen myös Enter-ohituksessa. Jos selain estää äänen,
   välilyönti ottaa sen käyttöön.
 • Particle1.png sisältää 8 ruutua yhdellä rivillä, 25 × 25 px per ruutu.
-  Osuma toistaa sarjan kolme kertaa 0,48 sekunnissa.
+  Osuma toistaa sarjan kolme kertaa 0,48 sekunnissa. Partikkelit leviävät
+  säteittäin. Leviämistä voi säätää taistelu.js-tiedoston createImpact-funktiossa.
+• Laukausten vähimmäisväli on 150 ms (peli.js, shoot).
 • aanet.hero on vahinkoääni. aanet.gem on esineiden keräysääni, joka
   soi tölkin kohdalla yhdessä aanet.juoma-äänen kanssa.
 • Tauon ja lopetusvahvistuksen painikkeet piirretään peli.js-tiedostossa.

@@ -417,7 +417,7 @@ let nextShot=0;
 function shoot(){
  const now=performance.now();
  if(now<nextShot)return;
- nextShot=now+250;fire=.2;
+ nextShot=now+150;fire=.2;
  laserSound();
  shots.push({x:x+229,y:y+70,age:0});
 }
