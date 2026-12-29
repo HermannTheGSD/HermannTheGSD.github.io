@@ -41,3 +41,14 @@ Aikaan perustuvat vanhat ennätykset jäävät erilleen selaimen muistiin.
 ennakkoHeitto on todennäköisyys, jolla vihollinen heittää hatun ennen ruutuun tuloa.
 silmukka määrää todennäköisyyden, jolla yksi ryhmän jäsen voi kääntyä takaisin.
 Todennäköisyyksissä 0 tarkoittaa ei koskaan ja 1 aina, kun liikkeelle on tilaa.
+
+Intro ja osumat
+• intro1.mp4 (H.264/AAC) ja intro1.webm (VP9/Opus) ovat saman videon
+  selainversiot. Vaihda molemmat, jos muutat introa. Olutta-huudahdus
+  toistetaan erikseen myös Enter-ohituksessa. Jos selain estää äänen,
+  välilyönti ottaa sen käyttöön.
+• Particle1.png sisältää 8 ruutua yhdellä rivillä, 25 × 25 px per ruutu.
+  Osuma toistaa sarjan kolme kertaa 0,48 sekunnissa.
+• aanet.hero on vahinkoääni. aanet.gem on esineiden keräysääni, joka
+  soi tölkin kohdalla yhdessä aanet.juoma-äänen kanssa.
+• Tauon ja lopetusvahvistuksen painikkeet piirretään peli.js-tiedostossa.

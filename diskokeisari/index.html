@@ -13,7 +13,7 @@ main *{pointer-events:none;user-select:none}
 button{display:block;width:21cqw;margin:.52cqw auto;padding:0;border:none;background:none;outline:none}
 button img{display:block;width:100%;height:auto;image-rendering:pixelated}
 #home button{width:24cqw;margin:.65cqw auto}
-#menu{position:absolute;right:6%;top:50%;transform:translateY(-50%);width:32%;text-align:center;font:bold 1.34cqw Arial;text-shadow:0 .14cqw .15cqw #000}
+#menu{position:absolute;right:6%;top:53%;transform:translateY(-50%);width:32%;text-align:center;font:bold 1.34cqw Arial;text-shadow:0 .14cqw .15cqw #000}
 #menu button:disabled{opacity:.55}
 #back{margin-top:1cqw}
 #menu .chosen{position:relative}
@@ -40,7 +40,7 @@ ol li:first-child{color:#ffe565}
 [hidden]{display:none!important}
 #note{position:absolute;bottom:2%;text-align:center;width:100%;font:bold 1.2cqw Arial}
 #intro{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:black;z-index:10;pointer-events:none}
-main.intro>:not(#intro){visibility:hidden}
+main.intro>:not(#intro):not(#audioAlert){visibility:hidden}
 main:not(.intro) #intro{opacity:0;pointer-events:none}
 #over{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:1.6cqw;font:bold 1.4cqw monospace}
 #over h2{font-size:5.2cqw;text-shadow:.22cqw .35cqw #a8156f;margin:0}
@@ -49,14 +49,28 @@ main:not(.intro) #intro{opacity:0;pointer-events:none}
 #results h2{color:#ffdc41;font-size:3.7cqw;text-shadow:.22cqw .35cqw #a8156f;margin:0 0 .6cqw}
 #results strong{color:#73f7ff;font-size:2.4cqw;border-block:.14cqw solid #7940ad;padding:.85cqw 2cqw}
 #results small{color:#ffd3ec}
+#menu{padding:1cqw 0;background:#10082cdb;border:.3cqw solid #b351ff;box-shadow:0 0 0 .19cqw #310c69,inset 0 0 0 .18cqw #6823b7,0 0 1.25cqw #751cdf99}
+#pause button,#confirm button{width:24cqw;margin:.85cqw auto}
+#confirm h2{font-size:2cqw}
+#audioAlert{position:absolute;z-index:20;bottom:5%;left:50%;transform:translateX(-50%);background:#100728f5;border:.18cqw solid #c479ff;padding:.65cqw 1cqw;font:bold 1.35cqw/1.4 Arial;text-align:center;width:max-content;max-width:85%}
 </style>
 <main class="intro">
-<video id="intro" playsinline preload="auto" src="assets/Intro.mp4" disablepictureinpicture></video>
+<aside id="audioAlert" role="alert" hidden></aside>
+<video id="intro" playsinline preload="auto" disablepictureinpicture></video>
 <audio id="shout" preload="auto" src="assets/olutta.mp3"></audio>
 <canvas width="1920" height="1080" aria-label="Diskokeisari – liiku nuolinäppäimillä ja ammu välilyönnillä"></canvas>
 <section id="menu">
+<div id="pause" hidden>
+<button id="resume">Palaa peliin</button>
+<button id="endRun">Lopeta peli</button>
+</div>
+<div id="confirm" hidden>
+<h2>Lopetetaanko peli?</h2>
+<button id="yes">Kyllä</button>
+<button id="no">Ei</button>
+</div>
 <div id="home">
-<button id="resume" hidden><img src="assets/JATKA.png" alt="Jatka"></button>
+
 <button id="go" disabled class="art"><img src="assets/ALOITA.png" alt="Aloita" draggable="false"></button>
 <button data-page="settings" class="art"><img src="assets/ASETUKSET.png" alt="Asetukset" draggable="false"></button>
 <button data-page="scores" class="art"><img src="assets/PISTEET.png" alt="Pisteet" draggable="false"></button>

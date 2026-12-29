@@ -1,6 +1,6 @@
 'use strict';
 const cfg=peliAsetukset;
-const foes=[], hats=[], sparks=[], smoke=[];
+const foes=[], hats=[], sparks=[], impacts=[], smoke=[];
 let lives,energy,shield,fall,waveDelay,previousRoute,overAge;
 const between=(lo,hi)=>lo+Math.random()*(hi-lo);
 let pickup,pickupDelay,healFlash;
@@ -27,7 +27,7 @@ function updatePickup(dt){
    pickup=null;
    energy=Math.min(cfg.energia,energy+cfg.energia*cfg.tolkki.osuus);
    healFlash=.45;
-   effects.juoma.trigger();
+   effects.juoma.trigger();effects.gem.trigger();
  }
 }
 function drawPickup(){
@@ -43,7 +43,7 @@ function drawPickup(){
 }
 function resetBattle(keepPlayer=false){
  pickup=null;pickupDelay=pickupInterval();healFlash=0;
- foes.length=hats.length=sparks.length=smoke.length=0;
+ foes.length=hats.length=sparks.length=impacts.length=smoke.length=0;
  if(!keepPlayer){lives=cfg.varaelamat;energy=cfg.energia}
  shield=0;fall=null;
  waveDelay=.65;previousRoute=-1;overAge=0;fire=0;
@@ -123,6 +123,7 @@ function burst(cx,cy){
 }
 function hurt(amount){
  if(shield>0||fall||state!=='play')return;
+ effects.hero.trigger();
  energy=Math.max(0,energy-amount);
  if(energy){shield=cfg.osumaSuoja;return}
  effects.crash.trigger();
@@ -157,7 +158,11 @@ function crashStep(dt){
  while(smoke.length&&smoke[0].age>.7)smoke.shift();
  if(c.py>=H+70)endFlight();
 }
+const impactDuration=.48;
 function combatStep(dt){
+ for(let i=impacts.length-1;i>=0;i--){
+   if((impacts[i].age+=dt)>=impactDuration)impacts.splice(i,1);
+ }
  updatePickup(dt);
  shield=Math.max(0,shield-dt);
  fire=Math.max(0,fire-dt);
@@ -182,6 +187,7 @@ function combatStep(dt){
      }
    }
    if(hit){
+     impacts.push({x:Math.min(W-1,hit.x),y:hit.y,age:0,size:projectile?75:125});
      if(projectile){
        hats.splice(hats.indexOf(hit),1);
        for(let j=0;j<7;j++){
@@ -246,6 +252,12 @@ function drawEnemies(){
    const frame=Math.floor(a.age*15)%hatTiles.length;
    ctx.drawImage(hatTiles[frame],Math.round(a.x)-38,Math.round(a.y)-38);
  }
+ for(const p of impacts){
+   const t=p.age/impactDuration;
+   ctx.globalAlpha=Math.min(1,(1-t)*1.8);
+   strip(particlePic,8,t*24,p.x,p.y,p.size,p.size);
+ }
+ ctx.globalAlpha=1;
  for(const p of sparks){ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x),Math.round(p.y),6,6)}
 }
 function drawCrash(){

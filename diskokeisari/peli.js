@@ -14,16 +14,16 @@ function laserSound(){
  const a=voices[voice];voice=(voice+1)%voices.length;
  a.currentTime=0;
  a.play().catch(err=>{
-   if(err.name!=='AbortError'&&state==='play')$('#note').textContent='Laukausäänen toisto ei onnistunut.';
+   audioFailure(err);
  });
 }
 const W=1920,H=1080,keys=new Set(), shots=[];
 let state='loading',x=240,y=468,time=0,flight=0,fire=0,last=0;
-let sky,city,normal,attack,laser,lifePic,enemyPic,hatPic,smokePic,healthPic;
+let sky,city,normal,attack,laser,lifePic,enemyPic,hatPic,smokePic,healthPic,particlePic;
 function layer(w,h){
   const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d');
 }
-const {near,middle,stars,parkingRoofs,roofCar,pixelLogo,glyph}=createScenery(W,layer,cfg);
+const {near,middle,stars,parkingRoofs,midRoofs,roofCar,pixelLogo,glyph}=createScenery(W,layer,cfg);
 const defaults=()=>({sync:true,bg:55,fx:32,bind:['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyP','KeyM','KeyF']});
 const names=['Ylös','Alas','Vasemmalle','Oikealle','Ammu','Tauko','Musiikki','Koko näyttö'];
 const prefKey='diskokeisari.settings.1',scoreKey='diskokeisari.scores.kills.1';
@@ -50,7 +50,7 @@ function makeEffect([file,gain,offset,size]){
  }
  function playVoice(audio){
    audio.play().catch(err=>{
-     if(err.name!=='AbortError')console.warn('Äänitehoste:',file,err);
+     audioFailure(err);
    });
  }
  function stop(){
@@ -97,17 +97,24 @@ function play(){
  track.play().catch(err=>{
    if(revision!==audioRevision||err.name==='AbortError')return;
    blocked=err.name==='NotAllowedError';
-   $('#note').textContent=blocked?'':'Musiikin toisto ei onnistunut.';
+   audioFailure(err);
  });
 }
-const film=$('#intro'),shout=$('#shout'),stage=$('main'),cue=260;
-let introActive=true,shoutPending=false,filmFrame=0;
+const film=$('#intro'),shout=$('#shout'),stage=$('main'),alertBox=$('#audioAlert');
+function audioFailure(err){
+ if(err.name==='AbortError')return;
+ const policy=err.name==='NotAllowedError';
+ alertBox.textContent=policy?'Äänet eivät toimi oikein. Ota äänet käyttöön painamalla välilyöntiä.':'Äänet eivät toimi oikein. Tarkista ääniasetukset ja lataa sivu uudelleen.';
+ alertBox.hidden=false;
+}
+function audible(){alertBox.hidden=true}
+let introActive=true,shoutPending=false;
 const clicks=Array.from({length:5},()=>new Audio('assets/select.mp3'));
 let clickIndex=0,selected=null;
 function selectSound(){
  if(!pref.fx)return;
  const a=clicks[clickIndex++%clicks.length];
- a.volume=pref.fx/100;a.currentTime=0;a.play().catch(()=>{});
+ a.volume=pref.fx/100;a.currentTime=0;a.play().catch(audioFailure);
 }
 function menuEffect(file){
  const pool=Array.from({length:4},()=>new Audio(file));
@@ -117,7 +124,7 @@ function menuEffect(file){
    const a=pool[index++%pool.length];
    a.volume=pref.fx/100;
    a.currentTime=0;
-   a.play().catch(()=>{});
+   a.play().catch(audioFailure);
  };
 }
 const ping=menuEffect('assets/ping.wav');
@@ -139,45 +146,57 @@ stage.addEventListener('click',e=>{if(e.detail){e.preventDefault();e.stopImmedia
 function soundTail(){
  if(!shoutPending)return;
  shoutPending=false;
- shout.play().catch(err=>{if(err.name==='NotAllowedError')shoutPending=true});
+ shout.play().catch(err=>{shoutPending=err.name==='NotAllowedError';audioFailure(err)});
 }
-function enterMenu(skip){
+function enterMenu(){
  if(!introActive)return;
- introActive=false;cancelAnimationFrame(filmFrame);
- // Keep the original audio running through the echo on normal playback.
- if(skip||film.muted){
-   film.pause();film.removeAttribute('src');film.load();
-   shoutPending=true;soundTail();
- }
+ introActive=false;
+ film.onerror=null;film.pause();film.removeAttribute('src');film.load();
  if(state==='title')draw();
  stage.classList.remove('intro');menu.inert=false;
- show('home');play();
+ show('home');audible();shoutPending=true;soundTail();play();
 }
-function checkCue(){
- if(!introActive)return;
- if(film.currentTime>=cue)return enterMenu(false);
- filmFrame=requestAnimationFrame(checkCue);
+function tryFilm(){
+ film.play().then(()=>{
+   if(introActive&&!film.muted)audible();
+ }).catch(err=>{
+   if(!introActive||err.name==='AbortError'||err.name==='NotSupportedError')return;
+   audioFailure(err);
+   if(err.name==='NotAllowedError'){
+     film.muted=true;
+     film.play().catch(e=>{if(introActive&&e.name!=='AbortError')enterMenu()});
+   }else enterMenu();
+ });
 }
 function runIntro(){
  menu.inert=true;
- film.onended=()=>enterMenu(false);
- film.onerror=()=>enterMenu(true);
- if(film.error)return enterMenu(true);
- film.play().catch(err=>{
-   if(!introActive||err.name==='AbortError')return;
-   if(err.name!=='NotAllowedError')return enterMenu(true);
-   film.muted=true;
-   film.play().catch(()=>{if(introActive)enterMenu(true)});
- });
- checkCue();
+ film.onended=enterMenu;
+ const sources=['assets/intro1.mp4','assets/intro1.webm'];
+ if(!film.canPlayType('video/mp4; codecs="avc1.64001f, mp4a.40.2"'))sources.reverse();
+ function loadNext(){
+   if(!introActive)return;
+   if(!sources.length){
+     enterMenu();audioFailure({name:'MediaError'});return;
+   }
+   film.src=sources.shift();tryFilm();
+ }
+ film.onerror=loadNext;
+ loadNext();
 }
 function unlockMusic(e){
  if(introActive){
    if(film.muted&&!['Enter','NumpadEnter'].includes(e.code)){
-     film.muted=false;film.play().catch(()=>{if(introActive){film.muted=true;film.play().catch(()=>enterMenu(true))}});
+     film.muted=false;tryFilm();
    }
    return;
  }
+ if(!alertBox.hidden&&e.code==='Space'){
+   e.preventDefault();e.stopImmediatePropagation();
+   if(e.repeat)return;
+   audible();
+   if(!shoutPending)ping();
+ }
+ if(blocked||shoutPending)audible();
  soundTail();
  if(blocked||(!music.muted&&(gameTrack()?music:menuMusic).paused))play();
 }
@@ -198,14 +217,14 @@ function refresh(){
 function show(id,msg=''){
  page=id;capture=-1;$('#authors').hidden=id!=='home'||state!=='title'||introActive;
  for(const section of menu.querySelectorAll(':scope > div'))section.hidden=section.id!==page;
- $('#resume').hidden=state!=='pause';$('#back').hidden=id==='home';
+ $('#back').hidden=id==='home'||state==='pause';
  statusLine.textContent=msg;
  if(id==='scores'){
    $('#current').textContent=state==='pause'?'Nykyinen peli · '+score+' p':scores.length?'Parhaat tulokset':'Ei vielä tuloksia';
-   $('#top').replaceChildren(...scores.map(n=>{const li=document.createElement('li');li.textContent=n+' p';return li}));
+   $('#top').textContent='';$('#top').append(...scores.map(n=>{const li=document.createElement('li');li.textContent=n+' p';return li}));
  }
  refresh();
- choose(choices()[0]);
+ choose(id==='confirm'?$('#no'):choices()[0]);
 }
 for(const b of menu.querySelectorAll('[data-page]'))b.activate=()=>{show(b.dataset.page);ping()};
 $('#back').activate=()=>{
@@ -296,7 +315,7 @@ function launch(){
  if(p<1){
    const f=Math.floor(flight*16)%8;
    ctx.drawImage(normal,f%4*256,Math.floor(f/4)*144,256,144,
-    Math.round(215+(W-215)*(.28*p+.72*p*p)),Math.round(400+10*Math.sin(time*3)-134*p*p),768,432);
+    Math.round(215+(W-215)*(.28*p+.72*p*p)),Math.round(400+10*Math.sin(flight*3)-134*p*p),768,432);
  }
  if(sceneTime>flyEnd)dim((sceneTime-flyEnd)/(darkTime-flyEnd));
 }
@@ -309,6 +328,36 @@ Object.assign(glyph,{
  '2':[126,127,3,3,63,126,96,127,127],
  '1':[12,28,60,12,12,12,12,63,63]
 });
+// Match the 343 × 93 menu artwork using the game's own pixel alphabet.
+Object.assign(glyph,{
+ L:[96,96,96,96,96,96,96,127,127],
+ Y:[99,99,99,54,28,28,28,28,28],
+ Ä:[54,0,62,99,99,127,127,99,99]
+});
+for(const id of ['resume','endRun','yes','no']){
+ const button=$('#'+id),label=button.textContent;
+ const g=layer(343,93);
+ g.fillStyle='#000';g.fillRect(10,10,333,83);
+ g.fillStyle='#ff00ff';g.fillRect(0,0,333,83);
+ g.fillStyle='#ff9700';g.fillRect(5,5,323,73);
+ const chars=[...label.toUpperCase()];
+ const width=c=>c===' '?3:c==='I'?5:7;
+ const units=chars.reduce((sum,c)=>sum+width(c)+1,0)-1;
+ const scale=Math.min(4,Math.floor(290/units));
+ for(const [offset,color] of [[3,'#ff00ff'],[0,'#000']]){
+   g.fillStyle=color;
+   let left=Math.floor((333-units*scale)/2)+offset;
+   for(const c of chars){
+     const n=width(c);
+     if(c!==' ')glyph[c].forEach((bits,j)=>{
+       for(let i=0;i<n;i++)if(bits&(1<<(n-i-1)))g.fillRect(left+i*scale+Math.min(0,j*4-8),17+j*5,scale,5);
+     });
+     left+=(n+1)*scale;
+   }
+ }
+ button.setAttribute('aria-label',label);
+ button.textContent='';button.append(g.canvas);
+}
 function pixelLine(text,top,unit,ink){
  const width=c=>c===' '?3:c==='I'?5:7;
  const start=Math.round((W-unit*([...text].reduce((n,c)=>n+width(c)+1,0)-1))/2);
@@ -336,7 +385,7 @@ function levelCard(){
 function start(fresh){
  if(state!=='title'&&state!=='pause')return;
  if(fresh){
-   finish();level=1;score=0;levelKills=0;x=240;y=468;sceneTime=fire=elapsed=0;resetBattle();shots.length=0;music.currentTime=0;
+   finish();nextShot=0;level=1;score=0;levelKills=0;x=240;y=468;sceneTime=fire=elapsed=0;resetBattle();shots.length=0;music.currentTime=0;
  }
  keys.clear();state=fresh?'fly':resumeState;menu.hidden=true;$('#authors').hidden=true;
  $('#points').hidden=state!=='play';
@@ -347,8 +396,11 @@ function start(fresh){
 function stop(){
  if(!['fly','level','play'].includes(state))return;
  for(const effect of effectList)effect.pause();
- resumeState=state;state='pause';keys.clear();menu.hidden=false;$('#points').hidden=true;show('home');play();
+ resumeState=state;state='pause';keys.clear();menu.hidden=false;$('#points').hidden=true;show('pause');play();
 }
+$('#endRun').activate=()=>{show('confirm');ping()};
+$('#no').activate=()=>{show('pause');backSound()};
+$('#yes').activate=()=>{const result=finish();show('home',result);play();ping()};
 $('#quit').activate=()=>show('home',finish()||'Ei käynnissä olevaa peliä.');
 go.activate=()=>start(true);$('#resume').activate=()=>start(false);
 show('home');
@@ -361,14 +413,18 @@ async function toggleFull(){
  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
  catch{ /* The browser may decline a fullscreen request. */ }
 }
+let nextShot=0;
 function shoot(){
+ const now=performance.now();
+ if(now<nextShot)return;
+ nextShot=now+250;fire=.2;
  laserSound();
  shots.push({x:x+229,y:y+70,age:0});
 }
 addEventListener('keydown',e=>{
  const k=e.code;
  if(introActive){
-   if(['Enter','NumpadEnter'].includes(k)){e.preventDefault();if(!e.repeat)enterMenu(film.currentTime<cue)}
+   if(['Enter','NumpadEnter'].includes(k)){e.preventDefault();if(!e.repeat)enterMenu()}
    return;
  }
  if(!k||e.altKey||e.ctrlKey||e.metaKey||state==='loading')return;
@@ -403,7 +459,7 @@ addEventListener('keydown',e=>{
    return;
  }
  if(state!=='play'){
-   if(k==='Escape'){e.preventDefault();if(!e.repeat){if(page!=='home')$('#back').activate();else if(state==='pause')start(false)}return}
+   if(k==='Escape'){e.preventDefault();if(!e.repeat){if(page==='confirm')$('#no').activate();else if(page==='pause')start(false);else if(page!=='home')$('#back').activate()}return}
    const list=choices();
    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)){
      e.preventDefault();
@@ -427,9 +483,8 @@ addEventListener('keydown',e=>{
      return;
    }
    if(action===6||action===7){e.preventDefault();if(!e.repeat)(action===6?toggleMusic:toggleFull)();return}
-   if(page!=='home')return;
-   if(action===5&&state==='pause'){e.preventDefault();if(!e.repeat)start(false);return}
-   if(action<6)return;
+   if(action===5&&page==='pause'){e.preventDefault();if(!e.repeat)start(false);return}
+   return;
 
  }
  if(k==='Escape'||action>=0)e.preventDefault();
@@ -438,7 +493,7 @@ addEventListener('keydown',e=>{
  if(action===6)return toggleMusic();
  if(action===7)return toggleFull();
  if(fall)return;
- if(action===4&&!keys.has(k)){fire=.2;shoot()}
+ if(action===4&&!keys.has(k))shoot();
  if(action>=0)keys.add(k);
 });
 addEventListener('keyup',e=>keys.delete(e.code));
@@ -475,24 +530,20 @@ function scroll(img,speed,top){
  const offset=Math.floor(time*speed)%W;
  ctx.drawImage(img,-offset,top);ctx.drawImage(img,W-offset,top);
 }
-function foreground(){
- const distance=Math.floor(time*140),top=710;
- const first=Math.floor(distance/W);
+function rooftops(layer,speed,top,roofs,period,phase){
+ const distance=Math.floor(time*speed),first=Math.floor(distance/W);
  for(let tile=first;tile<=first+1;tile++){
    const origin=tile*W-distance;
-   ctx.drawImage(near.canvas,origin,top);
-   // One car per seven repeats of the 20-building strip. Keep the same
-   // physical roof when a strip crosses the wrapping boundary.
-   if(state!=='title'||page!=='home'||introActive||tile%7!==1||
-      !parkingRoofs.length||!roofCar.naturalWidth)continue;
-   const roof=parkingRoofs[Math.floor(tile/7)%parkingRoofs.length];
+   ctx.drawImage(layer.canvas,origin,top);
+   if(state!=='title'||page!=='home'||introActive||tile%period!==phase||
+      !roofs.length||!roofCar.naturalWidth)continue;
+   const roof=roofs[Math.floor(tile/period)%roofs.length];
    const left=origin+roof.left,deck=top+roof.top-13;
    if(left>=W||left+roof.width<=0)continue;
-   const w=roof.width-16,h=Math.round(w*roofCar.naturalHeight/roofCar.naturalWidth);
-   // Extend the raised rooftop to support both wheels.
-   ctx.fillStyle='#030414';ctx.fillRect(left+4,deck,roof.width-8,13);
+   const w=Math.round(roof.width*5/6),h=Math.round(w*roofCar.naturalHeight/roofCar.naturalWidth);
+   ctx.fillStyle=layer===near?'#030414':'#100d32';ctx.fillRect(left+4,deck,roof.width-8,13);
    ctx.fillStyle='#59489c';ctx.fillRect(left+4,deck,roof.width-8,2);
-   ctx.drawImage(roofCar,left+8,deck-h+1,w,h);
+   ctx.drawImage(roofCar,left+Math.round((roof.width-w)/2),deck-h+1,w,h);
  }
 }
 function sparkle(a,b,r){
@@ -510,22 +561,22 @@ function draw(){
  ctx.globalAlpha=1;
  scroll(city,12,0);
  if(state==='fly')distantFlight();
- scroll(middle.canvas,49,430);foreground();
+ rooftops(middle,49,430,midRoofs,3,0);rooftops(near,140,710,parkingRoofs,5,1);
  if(state==='fly'){launch();return}
  const title=state==='title'||state==='pause', shooting=state==='play'&&fire>0;
  if(state==='over'||state==='results'){dim(.74);return}
  if(state==='play'){drawPickup();drawEnemies()}
  if(title){
    ctx.fillStyle='#05022066';ctx.fillRect(0,0,W,H);
-   ctx.drawImage(pixelLogo.canvas,45,190,1152,192);
-   sparkle(111,208,23);sparkle(1100,335,17);sparkle(687,209,14);
+   ctx.drawImage(pixelLogo.canvas,130,62,1152,192);
+   sparkle(196,80,23);sparkle(1185,207,17);sparkle(772,81,14);
  }
  if(state==='play'&&fall){drawCrash();drawVitals();return}
  if(state==='play'&&shield>0&&Math.floor(shield*8)%2)ctx.globalAlpha=.24;
  const frame=shooting?Math.min(2,Math.floor((.2-fire)*15)):Math.floor(flight*12)%8;
  const size=title?3:1;
  ctx.drawImage(shooting?attack:normal,frame%4*256,Math.floor(frame/4)*144,256,144,
-   title?215:Math.round(x),title?Math.round(400+10*Math.sin(time*3)):Math.round(y),256*size,144*size);
+   title?215:Math.round(x),title?Math.round(400+10*Math.sin(flight*3)):Math.round(y),256*size,144*size);
  ctx.globalAlpha=1;
  if(state==='level'){levelCard();return}
  if(!title)for(const s of shots){
@@ -537,17 +588,17 @@ function tick(now){
  const delta=Math.max(0,(now-last)/1000);last=now;
  const dt=['fly','level','results'].includes(state)?delta:Math.min(.25,delta);
  if(introActive||document.hidden){requestAnimationFrame(tick);return}
- if(state!=='pause')update(dt);
+ if(state==='pause')flight+=dt;else update(dt);
  draw();
  if(pref.sync||document.hidden)requestAnimationFrame(tick);
  else setTimeout(()=>tick(performance.now()),8);
 }
 const art=cfg.kuvat;
-Promise.all([art.taivas,art.kaupunki,art.lento,art.ammunta,art.laser,art.elamat,art.vihollinen,art.hattu,art.savu,art.terveys].map(file=>new Promise((resolve,reject)=>{
+Promise.all([art.taivas,art.kaupunki,art.lento,art.ammunta,art.laser,art.elamat,art.vihollinen,art.hattu,art.savu,art.terveys,art.partikkelit].map(file=>new Promise((resolve,reject)=>{
  const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(file);img.src='assets/'+file;
 }))).then(images=>{
- [sky,city,normal,attack,laser,lifePic,enemyPic,hatPic,smokePic,healthPic]=images;
+ [sky,city,normal,attack,laser,lifePic,enemyPic,hatPic,smokePic,healthPic,particlePic]=images;
  const extended=layer(W,H);extended.drawImage(city,0,700,W,1,0,700,W,380);extended.drawImage(city,0,0);city=extended.canvas;
  state='title';go.disabled=false;if(page==='home')show('home');draw();
  requestAnimationFrame(tick);
-}).catch(file=>{enterMenu(true);go.textContent='LATAUSVIRHE';$('#note').textContent='Tarkista assets/'+file});
+}).catch(file=>{enterMenu();go.textContent='LATAUSVIRHE';$('#note').textContent='Tarkista assets/'+file});

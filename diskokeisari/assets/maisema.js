@@ -2,7 +2,7 @@
 // Talot, tähdet, kattopaikat ja pikseliotsikko. 
 function createScenery(W,layer,cfg){
 const near=layer(W,370), middle=layer(W,650), logo=layer(1440,240);
-const parkingRoofs=[];
+const parkingRoofs=[],midRoofs=[];
 const roofCar=new Image();
 roofCar.src='assets/'+cfg.kuvat.auto;
 let seed=53;
@@ -16,6 +16,9 @@ function buildings(g,count,front){
     g.fillRect(a+10,b-13,w/2,15);
     if(random()<.37){
       g.fillRect(a+17,b-54,4,50);g.fillStyle='#ff377d';g.fillRect(a+17,b-55,4,5);
+    }
+    else if(!front&&b>64&&b<249){
+      midRoofs.push({left:a,top:b,width:w});
     }
     else if(front&&b>=145&&b<=240){
       parkingRoofs.push({left:a,top:b,width:w});
@@ -57,5 +60,5 @@ lettering();
 const pixelLogo=layer(288,48);
 pixelLogo.imageSmoothingEnabled=false;
 pixelLogo.drawImage(logo.canvas,0,0,288,48);
-return {near,middle,stars,parkingRoofs,roofCar,pixelLogo,glyph};
+return {near,middle,stars,parkingRoofs,midRoofs,roofCar,pixelLogo,glyph};
 }
