@@ -18,7 +18,13 @@ button img{display:block;width:100%;height:auto;image-rendering:pixelated}
 #back{margin-top:1cqw}
 #menu .chosen{position:relative}
 #menu .chosen:before{content:"";position:absolute;top:50%;right:calc(100% + .65cqw);transform:translateY(-50%);width:9cqw;aspect-ratio:628/172;background:url(assets/valtikka.webp) center/contain no-repeat;image-rendering:pixelated}
-.chosen img{filter:brightness(1.15)}
+/* Clip only the image so the selection pointer stays outside the button. */
+#menu .sprite>span{display:block;width:100%;overflow:hidden}
+#menu .sprite img{position:relative;left:0;width:300%;max-width:none;height:auto}
+#menu .sprite.chosen img{left:-100%}
+#menu .sprite.pressed img{left:-200%}
+#menu .chosen:not(.sprite) img{filter:brightness(1.15)}
+#menu button.pressed:not(.sprite){filter:brightness(.83);transform:translateY(.12cqw)}
 #binds button,#sync{display:flex;align-items:center;justify-content:space-between;width:24cqw}
 #binds button{margin:.46cqw auto}
 #binds img{width:13.8cqw}
@@ -35,8 +41,6 @@ output{float:right;color:#7ff6ff}
 .rail{display:block;position:relative;margin:1cqw 0;height:4.65cqw;background:linear-gradient(#ff00ff 0 16%,#ff9700 16% 78%,#05031a 78%) center/100% .85cqw no-repeat}
 .rail::after{content:"";position:absolute;inset:0;background:url("assets/Slideri.png") var(--value) center/2.45cqw 4.65cqw no-repeat;image-rendering:pixelated;image-rendering:crisp-edges}
 .rail input{display:block;opacity:0;width:100%;height:100%;margin:0}
-ol{font:bold 1.5cqw/1.6 monospace;color:#8eeaff;padding:0;list-style-position:inside}
-ol li:first-child{color:#ffe565}
 [hidden]{display:none!important}
 #note{position:absolute;bottom:2%;text-align:center;width:100%;font:bold 1.2cqw Arial}
 #intro{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:black;z-index:10;pointer-events:none}
@@ -67,6 +71,21 @@ main:not(.intro) #intro{opacity:0;pointer-events:none}
 #menu.hangar #status:empty{display:none}
 #garageProgress{display:block;width:51cqw;margin:auto;height:.6cqw;background:#442065}
 #garageProgress i{display:block;height:100%;background:#ffcf32}
+#menu.archive{width:53%;right:23.5%;top:50%;padding:1.35cqw 3cqw}
+.archive h2{margin-bottom:1.2cqw}
+#slotList button{width:100%;height:5.25cqw;margin:.72cqw auto;padding:0 1.15cqw;display:grid;grid-template-columns:4cqw 1fr auto;align-items:center;text-align:left;background:#221349;color:#fff;border:.18cqw solid #7439b6;font:bold 1.36cqw monospace}
+#slotList button.chosen{border-color:#ffcf32;background:#40206a}
+#slotList b{grid-row:1/3;color:#ffbe28;font-size:2cqw}
+#slotList strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:28cqw}
+#slotList em{font:normal 1.18cqw monospace;color:#85eeff;text-align:right}
+#slotList span{grid-column:2/4;color:#dfccff;font:1.08cqw monospace}
+#slotList button[aria-disabled=true]{color:#b4a1cf}
+#menu.archive .chosen:before{width:7cqw}
+#slotBack,#overwrite button{width:17cqw}
+#saveName{display:block;width:100%;font:bold 1.65cqw monospace;background:#25124b;color:#fff;padding:.85cqw;border:.2cqw solid #ffcc32;outline:none;user-select:text;caret-color:#fff}
+#saveName::placeholder{color:#d8bceb}
+.archive p{font:1.25cqw/1.5 monospace;color:white;overflow-wrap:anywhere}
+.archive #status{margin:.5cqw 0 0}
 </style>
 <main class="intro">
 <aside id="audioAlert" role="alert" hidden></aside>
@@ -76,6 +95,7 @@ main:not(.intro) #intro{opacity:0;pointer-events:none}
 <section id="menu">
 <div id="pause" hidden>
 <button id="resume">Palaa peliin</button>
+<button id="saveRun">Tallenna peli</button>
 <button id="endRun">Lopeta peli</button>
 </div>
 <div id="confirm" hidden>
@@ -84,17 +104,34 @@ main:not(.intro) #intro{opacity:0;pointer-events:none}
 <button id="no">Ei</button>
 </div>
 <div id="home">
-
-<button id="go" disabled class="art"><img src="assets/ALOITA.png" alt="Aloita" draggable="false"></button>
-<button data-page="settings" class="art"><img src="assets/ASETUKSET.png" alt="Asetukset" draggable="false"></button>
-<button data-page="scores" class="art"><img src="assets/PISTEET.png" alt="Pisteet" draggable="false"></button>
-<button id="quit" class="art"><img src="assets/LOPETA.png" alt="Lopeta" draggable="false"></button>
+<button id="go" disabled class="sprite"><span><img src="assets/PAINIKE_UUSIPELI.png" alt="Uusi peli" draggable="false"></span></button>
+<button data-page="settings" class="sprite"><span><img src="assets/PAINIKE_ASETUKSET.png" alt="Asetukset" draggable="false"></span></button>
+<button id="loadRun" class="sprite"><span><img src="assets/PAINIKE_LATAA.png" alt="Lataa peli" draggable="false"></span></button>
+<button id="quit" class="sprite"><span><img src="assets/PAINIKE_LOPETA.png" alt="Lopeta" draggable="false"></span></button>
+</div>
+<div id="slots" hidden>
+<h2 id="slotTitle"></h2>
+<section id="slotList"></section>
+<button id="slotBack" class="sprite"><span><img src="assets/PAINIKE_TAKAISIN.png" alt="Takaisin" draggable="false"></span></button>
+</div>
+<div id="naming" hidden>
+<h2>Tallenna peli</h2>
+<label for="saveName" id="nameLabel"></label>
+<input id="saveName" type="text" maxlength="32" autocomplete="off" spellcheck="false">
+<p>Tyhjä nimi käyttää oletusnimeä.</p>
+<p>Enter · Tallenna　 Esc · Peruuta</p>
+</div>
+<div id="overwrite" hidden>
+<h2>Korvaa tallennus?</h2>
+<p id="oldSave"></p>
+<button id="replaceSave">Kyllä</button>
+<button id="keepSave">Ei</button>
 </div>
 <div id="prepare" hidden>
-<button id="launchGame"><img src="assets/ALOITA.png" alt="Aloita"></button>
-<button id="pickShip" data-page="ships">Alukset</button>
-<button id="pickMode" data-page="difficulty">Vaikeustaso</button>
-<button id="returnHome">Palaa</button>
+<button id="launchGame" class="sprite"><span><img src="assets/PAINIKE_ALOITA.png" alt="Aloita" draggable="false"></span></button>
+<button id="pickShip" data-page="ships" class="sprite"><span><img src="assets/PAINIKE_ALUKSET.png" alt="Alukset" draggable="false"></span></button>
+<button id="pickMode" data-page="difficulty" class="sprite"><span><img src="assets/PAINIKE_VAIKEUSTASO.png" alt="Vaikeustaso" draggable="false"></span></button>
+<button id="returnHome" class="sprite"><span><img src="assets/PAINIKE_TAKAISIN.png" alt="Takaisin" draggable="false"></span></button>
 <p id="setupInfo"></p>
 </div>
 <div id="ships" hidden>
@@ -104,16 +141,24 @@ main:not(.intro) #intro{opacity:0;pointer-events:none}
 <button id="carShip"><canvas width="256" height="144"></canvas>It Getz It!<span></span></button>
 </div>
 <div id="garageProgress"><i></i></div><p id="balance"></p>
-<button id="cancelShip">Peruuta</button>
+<button id="cancelShip" class="sprite"><span><img src="assets/PAINIKE_TAKAISIN.png" alt="Takaisin" draggable="false"></span></button>
 </div>
-<div id="difficulty" hidden><h2>Vaikeustaso</h2>
-<button id="mode0">Helppo</button><button id="mode1">Normaali</button>
-<button id="mode2">Vaikea</button><button id="mode3">Diskokeisari</button>
+<div id="difficulty" hidden>
+<h2>Vaikeustaso</h2>
+<button id="mode0" class="sprite"><span><img src="assets/PAINIKE_HELPPO.png" alt="Helppo" draggable="false"></span></button>
+<button id="mode1" class="sprite"><span><img src="assets/PAINIKE_NORMAALI.png" alt="Normaali" draggable="false"></span></button>
+<button id="mode2" class="sprite"><span><img src="assets/PAINIKE_VAIKEA.png" alt="Vaikea" draggable="false"></span></button>
+<button id="mode3" class="sprite"><span><img src="assets/PAINIKE_KEISARI.png" alt="Diskokeisari" draggable="false"></span></button>
 <p id="modeInfo"></p>
-<button id="cancelMode">Palaa</button></div>
-<div id="settings" hidden><h2>Asetukset</h2>
-<button data-page="video"><img src="assets/VIDEO.png" alt="Video"></button><button data-page="audio"><img src="assets/AANET.png" alt="Äänet"></button><button data-page="controls"><img src="assets/KONTROLLIT.png" alt="Kontrollit"></button>
-<button id="save"><img src="assets/TALLENNA.png" alt="Tallenna muutokset"></button><button id="reset"><img src="assets/OLETUKSET.png" alt="Palauta oletukset"></button>
+<button id="cancelMode" class="sprite"><span><img src="assets/PAINIKE_TAKAISIN.png" alt="Takaisin" draggable="false"></span></button>
+</div>
+<div id="settings" hidden>
+<h2>Asetukset</h2>
+<button data-page="video" class="sprite"><span><img src="assets/PAINIKE_VIDEO.png" alt="Video" draggable="false"></span></button>
+<button data-page="audio" class="sprite"><span><img src="assets/PAINIKE_ÄÄNET.png" alt="Äänet" draggable="false"></span></button>
+<button data-page="controls" class="sprite"><span><img src="assets/PAINIKE_KONTROLLIT.png" alt="Kontrollit" draggable="false"></span></button>
+<button id="save" class="sprite"><span><img src="assets/PAINIKE_TALLENNA_ASETUKSET.png" alt="Tallenna asetukset" draggable="false"></span></button>
+<button id="reset" class="sprite"><span><img src="assets/PAINIKE_PALAUTA_ASETUKSET.png" alt="Palauta oletusasetukset" draggable="false"></span></button>
 </div>
 <div id="video" hidden><h2>Video</h2>
 <button id="sync"><img src="assets/VSYNC.png" alt="V-sync"><b id="syncValue"></b></button>
@@ -122,9 +167,8 @@ main:not(.intro) #intro{opacity:0;pointer-events:none}
 <label>Musiikki <output id="mv"></output><span id="bgRail" class="rail"><input type="range" id="bg" min="0" max="100"></span></label>
 <label>Äänitehosteet <output id="sv"></output><span id="fxRail" class="rail"><input type="range" id="fx" min="0" max="100"></span></label></div>
 <div id="controls" hidden><h2>Kontrollit</h2><div id="binds"></div></div>
-<div id="scores" hidden><h2>Pisteet</h2><p id="current"></p><ol id="top"></ol><p>Perusvihollisen ampumisesta saa <span id="unitScore">10</span> pistettä. Viisi parasta tulosta säilyvät tässä selaimessa.</p></div>
 
-<button id="back" hidden><img src="assets/TAKAISIN.png" alt="Takaisin"></button>
+<button id="back" hidden class="sprite"><span><img src="assets/PAINIKE_TAKAISIN.png" alt="Takaisin" draggable="false"></span></button>
 <small id="status" role="status"></small>
 </section>
 <section id="results" hidden>
@@ -142,5 +186,6 @@ main:not(.intro) #intro{opacity:0;pointer-events:none}
 <script src="assets/peliasetukset.js"></script>
 <script src="assets/maisema.js"></script>
 <script src="taistelu.js"></script>
+<script src="tallennukset.js"></script>
 <script src="peli.js"></script>
 </html>

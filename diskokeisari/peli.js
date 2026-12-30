@@ -35,7 +35,7 @@ if(!pref||typeof pref.sync!=='boolean'||![pref.bg,pref.fx].every(v=>Number.isInt
 scores=Array.isArray(scores)?scores.filter(v=>Number.isSafeInteger(v)&&v>=0).slice(0,5):[];
 const lifetimeKey='diskokeisari.total.1',savedTotal=read(lifetimeKey);
 let lifetime=Number.isSafeInteger(savedTotal)&&savedTotal>=0?savedTotal:scores.reduce((a,b)=>a+b,0);
-let ship=0,difficulty=0,carNormal,carAttack,carCrash;
+let ship=0,difficulty=0,carNormal,carAttack,carCrash,garageCar;
 const pointsText=n=>n.toLocaleString('fi-FI');
 function creditPoints(amount){
  const stored=read(lifetimeKey);
@@ -152,6 +152,21 @@ function menuEffect(file){
 }
 const ping=menuEffect('assets/ping.wav');
 const backSound=menuEffect('assets/Laser2.wav');
+// A button can only be released on the same screen and with the original key.
+let heldButton=null;
+function cancelPress(){
+ if(!heldButton)return;
+ heldButton.el.classList.remove('pressed');
+ heldButton=null;
+}
+function releaseButton(e){
+ keys.delete(e.code);
+ if(!heldButton||heldButton.code!==e.code)return;
+ e.preventDefault();
+ const {el,screen}=heldButton;
+ cancelPress();
+ if(!document.hidden&&!menu.hidden&&page===screen&&selected===el&&choices().includes(el))el.activate();
+}
 function choices(){
  return [...menu.querySelectorAll('button,input')].filter(el=>!el.closest('[hidden]')&&!el.disabled);
 }
@@ -207,6 +222,7 @@ function runIntro(){
  loadNext();
 }
 function unlockMusic(e){
+ if(page==='naming')return;
  if(introActive){
    if(film.muted&&!['Enter','NumpadEnter'].includes(e.code)){
      film.muted=false;tryFilm();
@@ -238,17 +254,21 @@ function refresh(){
  volumes();
 }
 function show(id,msg=''){
+ cancelPress();
  page=id;capture=-1;$('#authors').hidden=id!=='home'||state!=='title'||introActive;
  for(const section of menu.querySelectorAll(':scope > div'))section.hidden=section.id!==page;
+ menu.classList.toggle('archive',isArchive(id));
  menu.classList.toggle('hangar',id==='ships');
- $('#back').hidden=['home','prepare','ships','difficulty'].includes(id)||state==='pause';
+ $('#back').hidden=isArchive(id)||['home','prepare','ships','difficulty'].includes(id)||state==='pause';
  if(['prepare','ships','difficulty'].includes(id))setupLabels();
  statusLine.textContent=msg;
- if(id==='scores'){
-   $('#current').textContent=state==='pause'?'Nykyinen peli · '+score+' p':scores.length?'Parhaat tulokset':'Ei vielä tuloksia';
-   $('#top').textContent='';$('#top').append(...scores.map(n=>{const li=document.createElement('li');li.textContent=n+' p';return li}));
- }
  refresh();
+ if(id==='naming'){
+   selected=null;
+   $('#saveName').focus({preventScroll:true});
+   return;
+ }
+ if(id==='overwrite'){choose($('#keepSave'));return}
  const first=id==='confirm'?$('#no'):id==='ships'?$(ship?'#carShip':'#canShip'):
    id==='difficulty'?$('#mode'+difficulty):choices()[0];
  choose(first);
@@ -256,6 +276,7 @@ function show(id,msg=''){
 for(const b of menu.querySelectorAll('[data-page]'))b.activate=()=>{show(b.dataset.page);ping()};
 $('#back').activate=()=>{
  if(page==='home')return;
+ if(isArchive(page))return archiveBack();
  const from=page;
  show(['ships','difficulty'].includes(from)?'prepare':['video','audio','controls'].includes(from)?'settings':'home');
  if(from==='ships'||from==='difficulty')choose($(from==='ships'?'#pickShip':'#pickMode'));
@@ -277,7 +298,7 @@ for(const id of ['bg','fx'])$('#'+id).oninput=e=>{
 };
 $('#fx').onchange=()=>{if(pref.fx)laserSound()};
 let level=1,score=0,levelKills=0;
-$('#unitScore').textContent=cfg.vihollisPisteet;
+
 function completeLevel(){
  state='results';sceneTime=0;keys.clear();shots.length=0;fire=0;
  $('#points').hidden=true;
@@ -366,7 +387,7 @@ Object.assign(glyph,{
  Y:[99,99,99,54,28,28,28,28,28],
  Ä:[54,0,62,99,99,127,127,99,99]
 });
-for(const id of ['resume','endRun','yes','no','pickShip','pickMode','returnHome','cancelShip','cancelMode','mode0','mode1','mode2','mode3']){
+for(const id of ['saveRun','replaceSave','keepSave','resume','endRun','yes','no']){
  const button=$('#'+id),label=button.textContent;
  const g=layer(343,93);
  g.fillStyle='#000';g.fillRect(10,10,333,83);
@@ -422,12 +443,13 @@ function start(fresh){
  keys.clear();state=fresh?'fly':resumeState;menu.hidden=true;$('#authors').hidden=true;
  $('#points').hidden=state!=='play';
  if(fresh)effects.rocket.trigger();
- else for(const effect of effectList)effect.resume();
+ else {flight=pausedFlight;nextShot=performance.now()+pausedCooldown;for(const effect of effectList)effect.resume()}
  document.activeElement?.blur();last=performance.now();play();
 }
 function stop(){
  if(!['fly','level','play'].includes(state))return;
  for(const effect of effectList)effect.pause();
+ pausedCooldown=Math.max(0,nextShot-performance.now());pausedFlight=flight;
  resumeState=state;state='pause';keys.clear();menu.hidden=false;$('#points').hidden=true;show('pause');play();
 }
 $('#endRun').activate=()=>{show('confirm');ping()};
@@ -450,6 +472,7 @@ cfg.vaikeudet.forEach((mode,i)=>{
  $('#mode'+i).activate=()=>{difficulty=i;show('prepare');ping()};
 });
 $('#resume').activate=()=>start(false);
+initArchive();
 show('home');
 runIntro();
 function toggleMusic(){
@@ -460,7 +483,7 @@ async function toggleFull(){
  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
  catch{ /* The browser may decline a fullscreen request. */ }
 }
-let nextShot=0;
+let nextShot=0,pausedCooldown=0,pausedFlight=0;
 function shoot(){
  const now=performance.now();
  if(now<nextShot)return;
@@ -474,6 +497,7 @@ addEventListener('keydown',e=>{
    if(['Enter','NumpadEnter'].includes(k)){e.preventDefault();if(!e.repeat)enterMenu()}
    return;
  }
+ if(page==='naming'&&state==='pause')return editName(e);
  if(!k||e.altKey||e.ctrlKey||e.metaKey||state==='loading')return;
  if(state==='results'){
    e.preventDefault();
@@ -506,6 +530,11 @@ addEventListener('keydown',e=>{
    return;
  }
  if(state!=='play'){
+   if(heldButton){
+     e.preventDefault();
+     if(k==='Escape'&&!e.repeat)cancelPress();
+     return;
+   }
    if(k==='Escape'){e.preventDefault();if(!e.repeat){if(page==='confirm')$('#no').activate();else if(page==='pause')start(false);else if(page!=='home')$('#back').activate()}return}
    const list=choices();
    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)){
@@ -526,7 +555,10 @@ addEventListener('keydown',e=>{
      e.preventDefault();if(e.repeat)return;
 
      if(selected?.matches('input'))return selected.focus();
-     if(list.includes(selected))selected.activate();
+     if(list.includes(selected)){
+       heldButton={code:k,el:selected,screen:page};
+       selected.classList.add('pressed');
+     }
      return;
    }
    if(action===6||action===7){e.preventDefault();if(!e.repeat)(action===6?toggleMusic:toggleFull)();return}
@@ -543,9 +575,9 @@ addEventListener('keydown',e=>{
  if(action===4&&!keys.has(k))shoot();
  if(action>=0)keys.add(k);
 });
-addEventListener('keyup',e=>keys.delete(e.code));
-addEventListener('blur',stop);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();last=performance.now();play()});
+addEventListener('keyup',releaseButton);
+addEventListener('blur',()=>{cancelPress();stop()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelPress();stop()}last=performance.now();play()});
 function update(dt){
  if(state==='results'){
    sceneTime+=dt;
@@ -613,13 +645,18 @@ function draw(){
  const title=state==='title'||state==='pause', shooting=state==='play'&&fire>0;
  if(state==='over'||state==='results'){dim(.74);return}
  if(state==='play'){drawPickup();drawEnemies()}
+ if(title&&isArchive(page)){dim(.64);return}
  if(title&&page==='ships'){
    dim(.55);
    const f=Math.floor(flight*12)%8;
-   for(const [id,pic] of [['canShip',normal],['carShip',carNormal]]){
+   for(const [id,pic] of [['canShip',normal],['carShip',garageCar]]){
      const g=$('#'+id+' canvas').getContext('2d');
      g.clearRect(0,0,256,144);
-     g.drawImage(pic,f%4*256,Math.floor(f/4)*144,256,144,0,0,256,144);
+     if(pic===garageCar){
+       g.imageSmoothingEnabled=false;
+       const frame=Math.floor(flight*10)%5;
+       g.drawImage(pic,frame*436,0,436,724,79,-16,98,163);
+     }else g.drawImage(pic,f%4*256,Math.floor(f/4)*144,256,144,0,0,256,144);
    }
    return;
  }
@@ -667,11 +704,11 @@ function makeCarSheet(pic,count,car,exhaust=true){
  return g.canvas;
 }
 const art=cfg.kuvat;
-Promise.all([art.taivas,art.kaupunki,art.lento,art.ammunta,art.laser,art.elamat,art.vihollinen,art.hattu,art.vihollinen2,art.ammus2,art.savu,art.terveys,art.partikkelit,art.auto].map(file=>new Promise((resolve,reject)=>{
+Promise.all([art.taivas,art.kaupunki,art.lento,art.ammunta,art.laser,art.elamat,art.vihollinen,art.hattu,art.vihollinen2,art.ammus2,art.savu,art.terveys,art.partikkelit,art.auto,art.autoValikko].map(file=>new Promise((resolve,reject)=>{
  const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(file);img.src='assets/'+file;
 }))).then(images=>{
  [sky,city,normal,attack,laser,lifePic,enemyPic,hatPic,enemy2Pic,shot2Pic,smokePic,healthPic,particlePic]=images;
- const car=images[images.length-1];
+ const car=images[images.length-2];garageCar=images[images.length-1];
  carNormal=makeCarSheet(normal,8,car);
  carAttack=makeCarSheet(attack,3,car);
  carCrash=makeCarSheet(normal,1,car,false);

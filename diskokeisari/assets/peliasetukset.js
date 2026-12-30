@@ -1,5 +1,5 @@
 'use strict';
-// Tiedostonimet ovat suhteessa assets-kansioon. Kirjainkoolla on merkitystä.
+
 // Samankokoiset kuvat voi korvata suoraan. Säilytä spritejen ruutujako.
 const peliAsetukset = {
  // Tiedosto, suhteellinen voimakkuus, ohitettava alkuhiljaisuus (s), samanaikaiset toistot
@@ -20,7 +20,7 @@ const peliAsetukset = {
    terveys:'health_item1.png', partikkelit:'Particle1.png',
    elamat:'elkut.png', vihollinen:'vihu1.png', hattu:'vihu_ammus1.png',
    vihollinen2:'vihu2.png', ammus2:'vihu_ammus2.png',
-   savu:'savu.svg', auto:'auto1.png'
+   savu:'savu.svg', auto:'auto1.png', autoValikko:'Itgetz_normaali.png'
  },
  vihollisRuutuja:5, hattuRuutuja:4, ammus2Ruutuja:8, // yksi vaakarivi
  // Uusi tölkki 25–45 pelisekunnin välein. Osuus täydestä energiasta.

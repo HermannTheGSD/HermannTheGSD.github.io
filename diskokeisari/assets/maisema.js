@@ -1,5 +1,5 @@
 'use strict';
-// Talot, tähdet, kattopaikat ja pikseliotsikko. 
+// Talot, tähdet, kattopaikat ja otsikko. 
 function createScenery(W,layer,cfg){
 const near=layer(W,370), middle=layer(W,650), logo=layer(1440,240);
 const parkingRoofs=[],midRoofs=[];
