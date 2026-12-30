@@ -125,7 +125,7 @@ function burst(cx,cy){
  for(let i=0;i<16;i++){
    const a=between(0,6.284),speed=between(45,305);
    sparks.push({x:cx,y:cy,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,
-     color:['#ffea54','#91faff','#ff54cf','#fff'][i%4],life:between(.16,.42)});
+     color:['#ffea54','#91faff','#ff54cf','#fff'][i%4],enemy:true,life:between(.66,.92)});
  }
 }
 function hurt(amount){
@@ -165,20 +165,22 @@ function crashStep(dt){
  while(smoke.length&&smoke[0].age>.7)smoke.shift();
  if(c.py>=H+70)endFlight();
 }
-const impactDuration=.48;
+const impactDuration=.48, enemyImpactDuration=impactDuration+.5;
+// Older saves have no duration and retain their original timing.
+function impactLifetime(p){return p.duration||impactDuration}
 function createImpact(hit,projectile){
  const count=projectile?7:11, size=projectile?75:125;
  const rotation=between(0,2*Math.PI);
  // Pick directions once so pausing and redrawing never shuffle the sparks.
  const rays=Array.from({length:count},(_,i)=>{
    const angle=rotation+(i+between(-.18,.18))*2*Math.PI/count;
-   const radius=size*between(.7,1.04);
+   const radius=size*between(.7,1.04)*(projectile?1:2);
    return {dx:radius*Math.cos(angle),dy:radius*Math.sin(angle),phase:i*3%8};
  });
- impacts.push({x:Math.min(W-1,hit.x),y:hit.y,age:0,size,rays});
+ impacts.push({x:Math.min(W-1,hit.x),y:hit.y,age:0,size,rays,duration:projectile?impactDuration:enemyImpactDuration});
 }
 function drawImpact(p){
- const t=p.age/impactDuration,frame=t*24;
+ const t=p.age/impactLifetime(p),frame=p.age*24/impactDuration;
  const fade=Math.min(1,(1-t)*1.8);
  // Fast initial expansion, gradually slowing with a slight downward arc.
  const spread=t*(2-t),drop=p.size*.18*t*t;
@@ -193,7 +195,7 @@ function drawImpact(p){
 }
 function combatStep(dt){
  for(let i=impacts.length-1;i>=0;i--){
-   if((impacts[i].age+=dt)>=impactDuration)impacts.splice(i,1);
+   if((impacts[i].age+=dt)>=impactLifetime(impacts[i]))impacts.splice(i,1);
  }
  updatePickup(dt);
  shield=Math.max(0,shield-dt);
@@ -252,7 +254,7 @@ function combatStep(dt){
    if(hit){hurt(cfg.hattuVahinko);if(fall)return}
  }
  for(let i=sparks.length-1;i>=0;i--){
-   const a=sparks[i];a.life-=dt;a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=380*dt;
+   const a=sparks[i];a.life-=dt;a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=(a.enemy?200:380)*dt;
    if(a.life<=0)sparks.splice(i,1);
  }
 }
@@ -297,7 +299,11 @@ function drawEnemies(){
  }
  for(const p of impacts)drawImpact(p);
  ctx.globalAlpha=1;
- for(const p of sparks){ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x),Math.round(p.y),6,6)}
+ for(const p of sparks){
+   ctx.globalAlpha=p.enemy?Math.min(1,p.life/.4):1;
+   ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x),Math.round(p.y),6,6);
+ }
+ ctx.globalAlpha=1;
 }
 function drawCrash(){
  for(const p of smoke){
