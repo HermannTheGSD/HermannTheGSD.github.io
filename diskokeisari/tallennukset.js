@@ -95,10 +95,10 @@ function archiveBack(){
 function openSlot(i){
  const {data,raw,error}=getSlot(i);
  if(state==='title'){
-   if(!data){numberText(statusLine,error||'Tämä paikka on tyhjä.');return}
+   if(!data){unavailable(error||'Tämä paikka on tyhjä.');return}
    restoreGame(data);ping();return;
  }
- if(state!=='pause'||raw===undefined){numberText(statusLine,error);return}
+ if(state!=='pause'||raw===undefined){unavailable(error);return}
  slotIndex=i;previousData=raw;
  const input=$('#saveName');
  input.value='';input.placeholder=slotDefault();
@@ -120,9 +120,9 @@ function editName(e){
 function storeGame(){
  if(state!=='pause')return;
  const s=snapshot($('#saveName').value.trim()||slotDefault());
- if(previousData!==getSlot(slotIndex).raw)return showSlots(slotIndex,'Paikka muuttui. Valitse se uudelleen.');
+ if(previousData!==getSlot(slotIndex).raw){errorSound();return showSlots(slotIndex,'Paikka muuttui. Valitse se uudelleen.')}
  if(!validGame(s)||!write(slotKey(slotIndex),s)){
-   showSlots(slotIndex,'Tallennus epäonnistui. Tarkista selaimen tallennustila.');return;
+   errorSound();showSlots(slotIndex,'Tallennus epäonnistui. Tarkista selaimen tallennustila.');return;
  }
  show('pause','Tallennettu paikkaan 0'+(slotIndex+1)+'.');ping();
 }

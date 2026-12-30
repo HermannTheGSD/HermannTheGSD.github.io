@@ -70,10 +70,10 @@ function setupLabels(){
  $('#canShip').setAttribute('aria-pressed',String(!ship));
  $('#carShip').setAttribute('aria-pressed',String(!!ship));
  $('#carShip').setAttribute('aria-disabled',String(!available));
- $('#canShip span').textContent=ship?'Valitse':'Valittu';
- numberText($('#carShip span'),!available?'Lukittu · '+pointsText(cfg.autoRaja)+' p':ship?'Valittu':'Valitse');
- numberText($('#balance'),'Kerätyt pisteet '+pointsText(lifetime)+' / '+pointsText(cfg.autoRaja));
- $('#garageProgress i').style.width=Math.min(100,lifetime/cfg.autoRaja*100)+'%';
+ numberText($('#carShip .target'),pointsText(cfg.autoRaja));
+ numberText($('#balance'),pointsText(lifetime));
+ $('#balance').setAttribute('aria-label','Pistesaldo '+pointsText(lifetime));
+ $('#carShip').setAttribute('aria-label','It Getz It! · Avausraja '+pointsText(cfg.autoRaja));
  cfg.vaikeudet.forEach((mode,i)=>$('#mode'+i).setAttribute('aria-pressed',String(i===difficulty)));
  $('#modeInfo').textContent='Valittu · '+cfg.vaikeudet[difficulty].nimi;
 }
@@ -173,6 +173,11 @@ function menuEffect(file){
 }
 const ping=menuEffect('assets/ping.wav');
 const backSound=menuEffect('assets/Laser2.wav');
+const errorSound=menuEffect('assets/u_31vnwfmzt6-error-126627.mp3');
+function unavailable(message=''){
+ numberText(statusLine,message);
+ errorSound();
+}
 // A button can only be released on the same screen and with the original key.
 let heldButton=null;
 function cancelPress(){
@@ -308,7 +313,7 @@ $('#sync').activate=()=>{pref.sync=!pref.sync;refresh()};
 $('#save').activate=()=>{
  const saved=write(prefKey,pref);
  numberText(statusLine,saved?'Asetukset tallennettu.':'Tallennus selaimeen epäonnistui.');
- if(saved)ping();
+ if(saved)ping();else errorSound();
 };
 $('#reset').activate=()=>{
  pref=defaults();music.muted=menuMusic.muted=false;
@@ -483,16 +488,16 @@ function stop(){
 $('#endRun').activate=()=>{show('confirm');ping()};
 $('#no').activate=()=>{show('pause');backSound()};
 $('#yes').activate=()=>{const result=finish();show('home',result);play();ping()};
-$('#quit').activate=()=>show('home',finish()||'Ei käynnissä olevaa peliä.');
+$('#quit').activate=()=>{
+ if(state!=='pause'){show('home');unavailable('Ei käynnissä olevaa peliä.');return}
+ show('home',finish());
+};
 go.activate=()=>{show('prepare');ping()};
 $('#launchGame').activate=()=>start(true);
 for(const id of ['returnHome','cancelShip','cancelMode'])$('#'+id).activate=()=>$('#back').activate();
 for(const [i,id] of ['canShip','carShip'].entries()){
  $('#'+id).activate=()=>{
-   if(i===1&&lifetime<cfg.autoRaja){
-     numberText(statusLine,'Tarvitset vielä '+pointsText(cfg.autoRaja-lifetime)+' pistettä.');
-     backSound();return;
-   }
+   if(i===1&&lifetime<cfg.autoRaja)return unavailable();
    ship=i;show('prepare');ping();
  };
 }
@@ -507,9 +512,9 @@ function toggleMusic(){
  menuMusic.muted=music.muted=!music.muted;play();
 }
 async function toggleFull(){
- if(!document.fullscreenEnabled)return;
+ if(!document.fullscreenEnabled)return errorSound();
  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
- catch{ /* The browser may decline a fullscreen request. */ }
+ catch{errorSound()}
 }
 let nextShot=0,pausedCooldown=0,pausedFlight=0;
 function shoot(){
@@ -540,12 +545,12 @@ addEventListener('keydown',e=>{
    }
    return;
  }
- if(k==='Tab'){e.preventDefault();return}
+ if(k==='Tab'&&capture<0){e.preventDefault();return}
  if(capture>=0){
    e.preventDefault();if(e.repeat)return;
    if(k==='Escape'){capture=-1;refresh();numberText(statusLine,'');return}
-   if(/^(Shift|Alt|Control|Meta|Tab|CapsLock|Unidentified)/.test(k)){numberText(statusLine,'Valitse toinen näppäin.');return}
-   if(pref.bind.some((key,i)=>i!==capture&&key===k)){numberText(statusLine,'Näppäin on jo käytössä. Valitse toinen.');return}
+   if(/^(Shift|Alt|Control|Meta|Tab|CapsLock|Unidentified)/.test(k)){unavailable('Valitse toinen näppäin.');return}
+   if(pref.bind.some((key,i)=>i!==capture&&key===k)){unavailable('Näppäin on jo käytössä. Valitse toinen.');return}
    pref.bind[capture]=k;capture=-1;refresh();numberText(statusLine,'Muutos käytössä. Tallenna asetuksissa.');return;
  }
  const action=pref.bind.indexOf(k);
