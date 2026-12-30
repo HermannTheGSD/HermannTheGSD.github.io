@@ -53,6 +53,20 @@ main:not(.intro) #intro{opacity:0;pointer-events:none}
 #pause button,#confirm button{width:24cqw;margin:.85cqw auto}
 #confirm h2{font-size:2cqw}
 #audioAlert{position:absolute;z-index:20;bottom:5%;left:50%;transform:translateX(-50%);background:#100728f5;border:.18cqw solid #c479ff;padding:.65cqw 1cqw;font:bold 1.35cqw/1.4 Arial;text-align:center;width:max-content;max-width:85%}
+#prepare button,#difficulty button{width:22cqw;margin:.63cqw auto}
+#prepare p,#difficulty p,#ships p{color:#fff;font:bold 1.22cqw monospace;margin:.8cqw 0}
+#difficulty button[aria-pressed=true]{outline:.18cqw solid #70ffff}
+#menu.hangar{width:62%;right:19%;top:52%;padding:1.8cqw 3cqw}
+.fleet{display:flex;justify-content:center;gap:3cqw;margin:1.3cqw auto}
+.fleet button{width:24cqw;margin:0;padding:1cqw;border:.24cqw solid #7836cf;background:#160e3e;color:white;font:900 1.9cqw monospace}
+.fleet canvas{width:100%;height:auto}
+.fleet button[aria-pressed=true]{border-color:#6bfaff;background:#201850}
+.fleet span{display:block;color:#ffdd52;font:bold 1.1cqw monospace;margin-top:.6cqw}
+#menu .fleet .chosen{outline:.2cqw solid #ffe040;outline-offset:.25cqw}
+#menu .fleet .chosen:before{width:5.8cqw;right:calc(50% - 2.9cqw);top:0;background-color:#180d36}
+#menu.hangar #status:empty{display:none}
+#garageProgress{display:block;width:51cqw;margin:auto;height:.6cqw;background:#442065}
+#garageProgress i{display:block;height:100%;background:#ffcf32}
 </style>
 <main class="intro">
 <aside id="audioAlert" role="alert" hidden></aside>
@@ -76,6 +90,27 @@ main:not(.intro) #intro{opacity:0;pointer-events:none}
 <button data-page="scores" class="art"><img src="assets/PISTEET.png" alt="Pisteet" draggable="false"></button>
 <button id="quit" class="art"><img src="assets/LOPETA.png" alt="Lopeta" draggable="false"></button>
 </div>
+<div id="prepare" hidden>
+<button id="launchGame"><img src="assets/ALOITA.png" alt="Aloita"></button>
+<button id="pickShip" data-page="ships">Alukset</button>
+<button id="pickMode" data-page="difficulty">Vaikeustaso</button>
+<button id="returnHome">Palaa</button>
+<p id="setupInfo"></p>
+</div>
+<div id="ships" hidden>
+<h2>Alukset</h2>
+<div class="fleet">
+<button id="canShip"><canvas width="256" height="144"></canvas>BEER<span></span></button>
+<button id="carShip"><canvas width="256" height="144"></canvas>It Getz It!<span></span></button>
+</div>
+<div id="garageProgress"><i></i></div><p id="balance"></p>
+<button id="cancelShip">Peruuta</button>
+</div>
+<div id="difficulty" hidden><h2>Vaikeustaso</h2>
+<button id="mode0">Helppo</button><button id="mode1">Normaali</button>
+<button id="mode2">Vaikea</button><button id="mode3">Diskokeisari</button>
+<p id="modeInfo"></p>
+<button id="cancelMode">Palaa</button></div>
 <div id="settings" hidden><h2>Asetukset</h2>
 <button data-page="video"><img src="assets/VIDEO.png" alt="Video"></button><button data-page="audio"><img src="assets/AANET.png" alt="Äänet"></button><button data-page="controls"><img src="assets/KONTROLLIT.png" alt="Kontrollit"></button>
 <button id="save"><img src="assets/TALLENNA.png" alt="Tallenna muutokset"></button><button id="reset"><img src="assets/OLETUKSET.png" alt="Palauta oletukset"></button>

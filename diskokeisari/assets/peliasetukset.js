@@ -31,6 +31,14 @@ const peliAsetukset = {
  vihu2Osuus:[0.15,0.25], // todennäköisyys vihollista kohti tasoilla 1 ja 2
  ennakkoHeitto:0.35, // todennäköisyys vihollista kohti
  silmukka:0.18, // enintään yksi ehdokas ryhmää kohti
+ autoRaja:1000000,
+ // Nopeuskerroin, lisälaukausten määrä ja väli, lisäsilmukan mahdollisuus per vihollinen.
+ vaikeudet:[
+   {nimi:'Helppo',nopeus:1,lisa:0,vali:0,paluu:0},
+   {nimi:'Normaali',nopeus:1.12,lisa:1,vali:1.05,paluu:.06},
+   {nimi:'Vaikea',nopeus:1.25,lisa:2,vali:.72,paluu:.14},
+   {nimi:'Diskokeisari',nopeus:1.4,lisa:3,vali:.48,paluu:.26}
+ ],
  ryhmaMin:3, ryhmaMax:6, ryhmaValiMin:2.6, ryhmaValiMax:3.8,
  vihollisNopeusMin:510, vihollisNopeusMax:720, hattuNopeus:930
 };

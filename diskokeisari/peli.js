@@ -33,6 +33,29 @@ let pref=read(prefKey),scores=read(scoreKey),page='home',capture=-1,elapsed=0;
 if(!pref||typeof pref.sync!=='boolean'||![pref.bg,pref.fx].every(v=>Number.isInteger(v)&&v>=0&&v<=100)||
  !Array.isArray(pref.bind)||pref.bind.length!==8||new Set(pref.bind).size!==8||!pref.bind.every(k=>typeof k==='string'&&k.length))pref=defaults();
 scores=Array.isArray(scores)?scores.filter(v=>Number.isSafeInteger(v)&&v>=0).slice(0,5):[];
+const lifetimeKey='diskokeisari.total.1',savedTotal=read(lifetimeKey);
+let lifetime=Number.isSafeInteger(savedTotal)&&savedTotal>=0?savedTotal:scores.reduce((a,b)=>a+b,0);
+let ship=0,difficulty=0,carNormal,carAttack,carCrash;
+const pointsText=n=>n.toLocaleString('fi-FI');
+function creditPoints(amount){
+ const stored=read(lifetimeKey);
+ if(Number.isSafeInteger(stored))lifetime=Math.max(lifetime,stored);
+ lifetime+=amount;
+ write(lifetimeKey,lifetime);
+}
+function setupLabels(){
+ const available=lifetime>=cfg.autoRaja;
+ $('#setupInfo').textContent=(ship?'It Getz It!':'BEER')+' · '+cfg.vaikeudet[difficulty].nimi;
+ $('#canShip').setAttribute('aria-pressed',String(!ship));
+ $('#carShip').setAttribute('aria-pressed',String(!!ship));
+ $('#carShip').setAttribute('aria-disabled',String(!available));
+ $('#canShip span').textContent=ship?'Valitse':'Valittu';
+ $('#carShip span').textContent=!available?'Lukittu · '+pointsText(cfg.autoRaja)+' p':ship?'Valittu':'Valitse';
+ $('#balance').textContent='Kerätyt pisteet '+pointsText(lifetime)+' / '+pointsText(cfg.autoRaja);
+ $('#garageProgress i').style.width=Math.min(100,lifetime/cfg.autoRaja*100)+'%';
+ cfg.vaikeudet.forEach((mode,i)=>$('#mode'+i).setAttribute('aria-pressed',String(i===difficulty)));
+ $('#modeInfo').textContent='Valittu · '+cfg.vaikeudet[difficulty].nimi;
+}
 const statusLine=$('#status');
 const pretty=k=>({ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'Välilyönti'}[k]||k.replace(/^(Key|Digit)/,''));
 // Separate voices let simultaneous throws and hits play independently.
@@ -217,19 +240,25 @@ function refresh(){
 function show(id,msg=''){
  page=id;capture=-1;$('#authors').hidden=id!=='home'||state!=='title'||introActive;
  for(const section of menu.querySelectorAll(':scope > div'))section.hidden=section.id!==page;
- $('#back').hidden=id==='home'||state==='pause';
+ menu.classList.toggle('hangar',id==='ships');
+ $('#back').hidden=['home','prepare','ships','difficulty'].includes(id)||state==='pause';
+ if(['prepare','ships','difficulty'].includes(id))setupLabels();
  statusLine.textContent=msg;
  if(id==='scores'){
    $('#current').textContent=state==='pause'?'Nykyinen peli · '+score+' p':scores.length?'Parhaat tulokset':'Ei vielä tuloksia';
    $('#top').textContent='';$('#top').append(...scores.map(n=>{const li=document.createElement('li');li.textContent=n+' p';return li}));
  }
  refresh();
- choose(id==='confirm'?$('#no'):choices()[0]);
+ const first=id==='confirm'?$('#no'):id==='ships'?$(ship?'#carShip':'#canShip'):
+   id==='difficulty'?$('#mode'+difficulty):choices()[0];
+ choose(first);
 }
 for(const b of menu.querySelectorAll('[data-page]'))b.activate=()=>{show(b.dataset.page);ping()};
 $('#back').activate=()=>{
  if(page==='home')return;
- show(['video','audio','controls'].includes(page)?'settings':'home');
+ const from=page;
+ show(['ships','difficulty'].includes(from)?'prepare':['video','audio','controls'].includes(from)?'settings':'home');
+ if(from==='ships'||from==='difficulty')choose($(from==='ships'?'#pickShip':'#pickMode'));
  backSound();
 };
 $('#sync').activate=()=>{pref.sync=!pref.sync;refresh()};
@@ -307,14 +336,14 @@ function distantFlight(){
  ctx.save();
  ctx.translate(Math.round(W+110-(W+220)*p),Math.round(-95+1270*p));
  ctx.rotate(-Math.atan2(1270,W+220));ctx.scale(-1,1);
- ctx.drawImage(normal,frame%4*256,Math.floor(frame/4)*144,256,144,-96,-54,192,108);
+ ctx.drawImage(ship?carNormal:normal,frame%4*256,Math.floor(frame/4)*144,256,144,-96,-54,192,108);
  ctx.restore();
 }
 function launch(){
  const p=Math.min(1,sceneTime/exitTime);
  if(p<1){
    const f=Math.floor(flight*16)%8;
-   ctx.drawImage(normal,f%4*256,Math.floor(f/4)*144,256,144,
+   ctx.drawImage(ship?carNormal:normal,f%4*256,Math.floor(f/4)*144,256,144,
     Math.round(215+(W-215)*(.28*p+.72*p*p)),Math.round(400+10*Math.sin(flight*3)-134*p*p),768,432);
  }
  if(sceneTime>flyEnd)dim((sceneTime-flyEnd)/(darkTime-flyEnd));
@@ -330,11 +359,14 @@ Object.assign(glyph,{
 });
 // Match the 343 × 93 menu artwork using the game's own pixel alphabet.
 Object.assign(glyph,{
+ H:[99,99,99,127,127,99,99,99,99],
+ V:[99,99,99,99,99,54,54,28,8],
+ M:[99,119,127,127,107,99,99,99,99],
  L:[96,96,96,96,96,96,96,127,127],
  Y:[99,99,99,54,28,28,28,28,28],
  Ä:[54,0,62,99,99,127,127,99,99]
 });
-for(const id of ['resume','endRun','yes','no']){
+for(const id of ['resume','endRun','yes','no','pickShip','pickMode','returnHome','cancelShip','cancelMode','mode0','mode1','mode2','mode3']){
  const button=$('#'+id),label=button.textContent;
  const g=layer(343,93);
  g.fillStyle='#000';g.fillRect(10,10,333,83);
@@ -402,7 +434,22 @@ $('#endRun').activate=()=>{show('confirm');ping()};
 $('#no').activate=()=>{show('pause');backSound()};
 $('#yes').activate=()=>{const result=finish();show('home',result);play();ping()};
 $('#quit').activate=()=>show('home',finish()||'Ei käynnissä olevaa peliä.');
-go.activate=()=>start(true);$('#resume').activate=()=>start(false);
+go.activate=()=>{show('prepare');ping()};
+$('#launchGame').activate=()=>start(true);
+for(const id of ['returnHome','cancelShip','cancelMode'])$('#'+id).activate=()=>$('#back').activate();
+for(const [i,id] of ['canShip','carShip'].entries()){
+ $('#'+id).activate=()=>{
+   if(i===1&&lifetime<cfg.autoRaja){
+     statusLine.textContent='Tarvitset vielä '+pointsText(cfg.autoRaja-lifetime)+' pistettä.';
+     backSound();return;
+   }
+   ship=i;show('prepare');ping();
+ };
+}
+cfg.vaikeudet.forEach((mode,i)=>{
+ $('#mode'+i).activate=()=>{difficulty=i;show('prepare');ping()};
+});
+$('#resume').activate=()=>start(false);
 show('home');
 runIntro();
 function toggleMusic(){
@@ -566,6 +613,16 @@ function draw(){
  const title=state==='title'||state==='pause', shooting=state==='play'&&fire>0;
  if(state==='over'||state==='results'){dim(.74);return}
  if(state==='play'){drawPickup();drawEnemies()}
+ if(title&&page==='ships'){
+   dim(.55);
+   const f=Math.floor(flight*12)%8;
+   for(const [id,pic] of [['canShip',normal],['carShip',carNormal]]){
+     const g=$('#'+id+' canvas').getContext('2d');
+     g.clearRect(0,0,256,144);
+     g.drawImage(pic,f%4*256,Math.floor(f/4)*144,256,144,0,0,256,144);
+   }
+   return;
+ }
  if(title){
    ctx.fillStyle='#05022066';ctx.fillRect(0,0,W,H);
    ctx.drawImage(pixelLogo.canvas,130,62,1152,192);
@@ -575,7 +632,7 @@ function draw(){
  if(state==='play'&&shield>0&&Math.floor(shield*8)%2)ctx.globalAlpha=.24;
  const frame=shooting?Math.min(2,Math.floor((.2-fire)*15)):Math.floor(flight*12)%8;
  const size=title?3:1;
- ctx.drawImage(shooting?attack:normal,frame%4*256,Math.floor(frame/4)*144,256,144,
+ ctx.drawImage(ship?(shooting?carAttack:carNormal):(shooting?attack:normal),frame%4*256,Math.floor(frame/4)*144,256,144,
    title?215:Math.round(x),title?Math.round(400+10*Math.sin(flight*3)):Math.round(y),256*size,144*size);
  ctx.globalAlpha=1;
  if(state==='level'){levelCard();return}
@@ -593,11 +650,31 @@ function tick(now){
  if(pref.sync||document.hidden)requestAnimationFrame(tick);
  else setTimeout(()=>tick(performance.now()),8);
 }
+// Build matching sheets once, retaining the original staff and its firing position.
+function makeCarSheet(pic,count,car,exhaust=true){
+ const g=layer(pic.naturalWidth,pic.naturalHeight);
+ g.imageSmoothingEnabled=false;
+ for(let i=0;i<count;i++){
+   const a=i%4*256,b=Math.floor(i/4)*144;
+   g.save();g.translate(a,b);
+   if(exhaust)g.drawImage(pic,a,b+91,76,41,33,92,72,34);
+   g.save();g.translate(211,0);g.scale(-1,1);
+   g.drawImage(car,0,72,116,69);
+   g.restore();
+   g.drawImage(pic,a,b,256,81,0,0,256,81);
+   g.restore();
+ }
+ return g.canvas;
+}
 const art=cfg.kuvat;
-Promise.all([art.taivas,art.kaupunki,art.lento,art.ammunta,art.laser,art.elamat,art.vihollinen,art.hattu,art.vihollinen2,art.ammus2,art.savu,art.terveys,art.partikkelit].map(file=>new Promise((resolve,reject)=>{
+Promise.all([art.taivas,art.kaupunki,art.lento,art.ammunta,art.laser,art.elamat,art.vihollinen,art.hattu,art.vihollinen2,art.ammus2,art.savu,art.terveys,art.partikkelit,art.auto].map(file=>new Promise((resolve,reject)=>{
  const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(file);img.src='assets/'+file;
 }))).then(images=>{
  [sky,city,normal,attack,laser,lifePic,enemyPic,hatPic,enemy2Pic,shot2Pic,smokePic,healthPic,particlePic]=images;
+ const car=images[images.length-1];
+ carNormal=makeCarSheet(normal,8,car);
+ carAttack=makeCarSheet(attack,3,car);
+ carCrash=makeCarSheet(normal,1,car,false);
  const extended=layer(W,H);extended.drawImage(city,0,700,W,1,0,700,W,380);extended.drawImage(city,0,0);city=extended.canvas;
  state='title';go.disabled=false;if(page==='home')show('home');draw();
  requestAnimationFrame(tick);

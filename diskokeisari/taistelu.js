@@ -52,7 +52,8 @@ function spawnWave(){
  const count=Math.floor(between(cfg.ryhmaMin,cfg.ryhmaMax+1));
  const type=(previousRoute+1+Math.floor(Math.random()*(previousRoute<0?4:3)))%4;
  previousRoute=type;
- const speed=between(cfg.vihollisNopeusMin,cfg.vihollisNopeusMax);
+ const mode=cfg.vaikeudet[difficulty];
+ const speed=between(cfg.vihollisNopeusMin,cfg.vihollisNopeusMax)*mode.nopeus;
  const amp=between(105,245),base=between(amp+110,H-amp-110);
  const phase=between(0,Math.PI*2),period=between(690,1250);
  const route={type,speed,base,amp,phase,period,sign:Math.random()<.5?1:-1};
@@ -61,7 +62,8 @@ function spawnWave(){
    const distance=-330-i*180;
    foes.push({variant:Math.random()<cfg.vihu2Osuus[level-1]?2:1,route,distance,x:W+82-distance,y:base,frame:Math.random()*5,
      fireAt:Math.random()<cfg.ennakkoHeitto?between(-290,-155):between(320,930),
-     fired:false,seen:false,canLoop:i===looper});
+     fired:false,extra:mode.lisa,interval:mode.vali,seen:false,
+     canLoop:i===looper||(mode.paluu>0&&Math.random()<mode.paluu)});
  }
  waveDelay=between(cfg.ryhmaValiMin,cfg.ryhmaValiMax);
 }
@@ -108,7 +110,10 @@ function moveFoe(f,dt){
  }
  // Aim once at release. The group stays on its own course.
  if(!f.fired&&d>=f.fireAt&&f.x>x+345){
-   f.fired=true;
+   if(f.extra>0){
+     f.extra--;
+     f.fireAt=d+f.interval*r.speed;
+   }else f.fired=true;
    effects.whip.trigger();
    const angle=Math.atan2(y+79-(f.y-42),x+137-(f.x-35));
    hats.push({variant:f.variant,x:f.x-35,y:f.y-42,vx:cfg.hattuNopeus*Math.cos(angle),
@@ -223,7 +228,7 @@ function combatStep(dt){
        }
      }else{
        burst(hit.x,hit.y);foes.splice(foes.indexOf(hit),1);
-       levelKills++;score+=cfg.vihollisPisteet;
+       levelKills++;score+=cfg.vihollisPisteet;creditPoints(cfg.vihollisPisteet);
      }
    }
    if(hit||s.x>W)shots.splice(i,1);
@@ -300,6 +305,7 @@ function drawCrash(){
  ctx.globalAlpha=1;
  ctx.save();ctx.translate(fall.px+128,fall.py+72);ctx.rotate(fall.angle);
  ctx.translate(-128,-72);
+ if(ship===1){ctx.drawImage(carCrash,0,0,256,144,0,0,256,144);ctx.restore();return}
  // Use frame zero, clipping away the flame below the cape.
  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(256,0);ctx.lineTo(256,144);
  ctx.lineTo(84,144);ctx.lineTo(77,111);ctx.lineTo(83,88);ctx.lineTo(0,88);ctx.closePath();ctx.clip();
