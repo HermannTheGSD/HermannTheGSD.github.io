@@ -632,6 +632,8 @@ function update(dt){
    combatStep(stepTime);
    if(state==='results')return;
  }
+ // Use the same cooldown as single presses. Never replay missed shots after a slow frame.
+ if(!fall&&keys.has(pref.bind[4]))shoot();
 }
 function scroll(img,speed,top){
  const offset=Math.floor(time*speed)%W;

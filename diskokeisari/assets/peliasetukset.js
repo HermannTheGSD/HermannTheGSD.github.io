@@ -40,5 +40,6 @@ const peliAsetukset = {
    {nimi:'Diskokeisari',nopeus:1.4,lisa:3,vali:.48,paluu:.26}
  ],
  ryhmaMin:3, ryhmaMax:6, ryhmaValiMin:2.6, ryhmaValiMax:3.8,
+ laserNopeus:2838, // pelaajan ammuksen nopeus pikseleinä sekunnissa
  vihollisNopeusMin:510, vihollisNopeusMax:720, hattuNopeus:930
 };

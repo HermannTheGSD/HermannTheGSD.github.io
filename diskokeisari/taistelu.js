@@ -202,7 +202,7 @@ function combatStep(dt){
  for(const f of foes)moveFoe(f,dt);
  for(let i=shots.length-1;i>=0;i--){
    const s=shots[i],tail=s.x;
-   s.x+=dt*2580;s.age+=dt;
+   s.x+=dt*cfg.laserNopeus;s.age+=dt;
    // Only the visible part of the laser can hit. Resolve the closest target first.
    const tip=Math.min(W,s.x+88);
    let hit=null,edge=Infinity,projectile=false;
