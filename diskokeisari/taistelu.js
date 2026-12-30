@@ -59,7 +59,7 @@ function spawnWave(){
  const looper=Math.random()<cfg.silmukka?Math.floor(Math.random()*count):-1;
  for(let i=0;i<count;i++){
    const distance=-330-i*180;
-   foes.push({route,distance,x:W+82-distance,y:base,frame:Math.random()*5,
+   foes.push({variant:Math.random()<cfg.vihu2Osuus[level-1]?2:1,route,distance,x:W+82-distance,y:base,frame:Math.random()*5,
      fireAt:Math.random()<cfg.ennakkoHeitto?between(-290,-155):between(320,930),
      fired:false,seen:false,canLoop:i===looper});
  }
@@ -98,6 +98,8 @@ function moveFoe(f,dt){
    case 2:z=Math.tanh(2.1*Math.sin(t*.71));break;
    default:z=Math.cos(t*.8);f.x+=65*Math.sin(t*.8);break;
  }
+ // Keep the formation's horizontal speed and vertical limits.
+ if(f.variant===2)z=.62*z+.38*Math.sin(1.35*t+Math.PI/2);
  f.y=r.base+r.sign*r.amp*z;f.frame+=dt*10;
  if(f.canLoop&&f.seen&&f.x<x+65&&f.x>50&&x<W-380){
    f.canLoop=false;
@@ -109,7 +111,7 @@ function moveFoe(f,dt){
    f.fired=true;
    effects.whip.trigger();
    const angle=Math.atan2(y+79-(f.y-42),x+137-(f.x-35));
-   hats.push({x:f.x-35,y:f.y-42,vx:cfg.hattuNopeus*Math.cos(angle),
+   hats.push({variant:f.variant,x:f.x-35,y:f.y-42,vx:cfg.hattuNopeus*Math.cos(angle),
      vy:cfg.hattuNopeus*Math.sin(angle),age:0});
  }
 }
@@ -251,29 +253,37 @@ function strip(img,n,frame,cx,cy,w,h){
  const right=Math.round(img.naturalWidth*(j+1)/n);
  ctx.drawImage(img,left,0,right-left,img.naturalHeight,Math.round(cx-w/2),Math.round(cy-h/2),w,h);
 }
-// Cache a contrasting silhouette once per hat frame, without editing the PNG.
-let hatTiles;
-function outlinedHat(frame){
- const g=layer(76,76);
- const left=Math.round(hatPic.naturalWidth*frame/cfg.hattuRuutuja);
- const right=Math.round(hatPic.naturalWidth*(frame+1)/cfg.hattuRuutuja);
- g.imageSmoothingEnabled=false;
- const blit=(dx,dy)=>g.drawImage(hatPic,left,0,right-left,hatPic.naturalHeight,5+dx,5+dy,66,66);
- for(const [dx,dy] of [[-3,0],[3,0],[0,-3],[0,3],[-2,-2],[-2,2],[2,-2],[2,2]])blit(dx,dy);
- g.globalCompositeOperation='source-in';g.fillStyle='#ff88df';g.fillRect(0,0,76,76);
- g.globalCompositeOperation='source-over';blit(0,0);
- return g.canvas;
+// Cache outlined frames. The second sheet has extra padding around each sprite.
+let projectileTiles;
+function outlinedFrames(pic,count,size){
+ return Array.from({length:count},(_,frame)=>{
+   const g=layer(76,76);
+   const left=Math.round(pic.naturalWidth*frame/count);
+   const right=Math.round(pic.naturalWidth*(frame+1)/count);
+   const offset=Math.round((76-size)/2);
+   g.imageSmoothingEnabled=false;
+   const blit=(dx,dy)=>g.drawImage(pic,left,0,right-left,pic.naturalHeight,
+     offset+dx,offset+dy,size,size);
+   for(const [dx,dy] of [[-3,0],[3,0],[0,-3],[0,3],[-2,-2],[-2,2],[2,-2],[2,2]])blit(dx,dy);
+   g.globalCompositeOperation='source-in';g.fillStyle='#ff88df';g.fillRect(0,0,76,76);
+   g.globalCompositeOperation='source-over';blit(0,0);
+   return g.canvas;
+ });
 }
 function drawEnemies(){
- if(!hatTiles)hatTiles=Array.from({length:cfg.hattuRuutuja},(_,i)=>outlinedHat(i));
+ if(!projectileTiles)projectileTiles={
+   1:outlinedFrames(hatPic,cfg.hattuRuutuja,66),
+   2:outlinedFrames(shot2Pic,cfg.ammus2Ruutuja,125)
+ };
  for(const f of foes){
    if(f.x-43<W&&f.x+43>0)f.seen=true;
    if(f.right){ctx.save();ctx.translate(Math.round(f.x),0);ctx.scale(-1,1)}
-   strip(enemyPic,cfg.vihollisRuutuja,f.frame,f.right?0:f.x,f.y,126,210);
+   strip(f.variant===2?enemy2Pic:enemyPic,cfg.vihollisRuutuja,f.frame,f.right?0:f.x,f.y,126,210);
    if(f.right)ctx.restore();
  }
  for(const a of hats){
 
+   const hatTiles=projectileTiles[a.variant||1];
    const frame=Math.floor(a.age*15)%hatTiles.length;
    ctx.drawImage(hatTiles[frame],Math.round(a.x)-38,Math.round(a.y)-38);
  }

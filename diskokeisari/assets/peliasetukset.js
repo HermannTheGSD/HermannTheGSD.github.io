@@ -19,14 +19,16 @@ const peliAsetukset = {
    laser:'laser1.png', // 4 × 1, ruutu 104 × 64
    terveys:'health_item1.png', partikkelit:'Particle1.png',
    elamat:'elkut.png', vihollinen:'vihu1.png', hattu:'vihu_ammus1.png',
+   vihollinen2:'vihu2.png', ammus2:'vihu_ammus2.png',
    savu:'savu.svg', auto:'auto1.png'
  },
- vihollisRuutuja:5, hattuRuutuja:4, // yksi vaakarivi
+ vihollisRuutuja:5, hattuRuutuja:4, ammus2Ruutuja:8, // yksi vaakarivi
  // Uusi tölkki 25–45 pelisekunnin välein. Osuus täydestä energiasta.
  tolkki:{valiMin:25, valiMax:45, nopeus:355, osuus:0.25},
  varaelamat:3, energia:100, hattuVahinko:20, tormaysVahinko:35,
  paluuSuoja:3, osumaSuoja:0.85, // sekuntia
  tasoSekunnit:120, yhteenvetoSekunnit:6, vihollisPisteet:10,
+ vihu2Osuus:[0.15,0.25], // todennäköisyys vihollista kohti tasoilla 1 ja 2
  ennakkoHeitto:0.35, // todennäköisyys vihollista kohti
  silmukka:0.18, // enintään yksi ehdokas ryhmää kohti
  ryhmaMin:3, ryhmaMax:6, ryhmaValiMin:2.6, ryhmaValiMax:3.8,

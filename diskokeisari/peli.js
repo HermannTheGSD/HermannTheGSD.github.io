@@ -19,7 +19,7 @@ function laserSound(){
 }
 const W=1920,H=1080,keys=new Set(), shots=[];
 let state='loading',x=240,y=468,time=0,flight=0,fire=0,last=0;
-let sky,city,normal,attack,laser,lifePic,enemyPic,hatPic,smokePic,healthPic,particlePic;
+let sky,city,normal,attack,laser,lifePic,enemyPic,hatPic,enemy2Pic,shot2Pic,smokePic,healthPic,particlePic;
 function layer(w,h){
   const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d');
 }
@@ -594,10 +594,10 @@ function tick(now){
  else setTimeout(()=>tick(performance.now()),8);
 }
 const art=cfg.kuvat;
-Promise.all([art.taivas,art.kaupunki,art.lento,art.ammunta,art.laser,art.elamat,art.vihollinen,art.hattu,art.savu,art.terveys,art.partikkelit].map(file=>new Promise((resolve,reject)=>{
+Promise.all([art.taivas,art.kaupunki,art.lento,art.ammunta,art.laser,art.elamat,art.vihollinen,art.hattu,art.vihollinen2,art.ammus2,art.savu,art.terveys,art.partikkelit].map(file=>new Promise((resolve,reject)=>{
  const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(file);img.src='assets/'+file;
 }))).then(images=>{
- [sky,city,normal,attack,laser,lifePic,enemyPic,hatPic,smokePic,healthPic,particlePic]=images;
+ [sky,city,normal,attack,laser,lifePic,enemyPic,hatPic,enemy2Pic,shot2Pic,smokePic,healthPic,particlePic]=images;
  const extended=layer(W,H);extended.drawImage(city,0,700,W,1,0,700,W,380);extended.drawImage(city,0,0);city=extended.canvas;
  state='title';go.disabled=false;if(page==='home')show('home');draw();
  requestAnimationFrame(tick);

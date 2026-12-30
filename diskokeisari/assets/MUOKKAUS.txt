@@ -54,3 +54,12 @@ Intro ja osumat
 • aanet.hero on vahinkoääni. aanet.gem on esineiden keräysääni, joka
   soi tölkin kohdalla yhdessä aanet.juoma-äänen kanssa.
 • Tauon ja lopetusvahvistuksen painikkeet piirretään peli.js-tiedostossa.
+
+Toinen vihollinen
+• vihu2.png sisältää viisi ruutua ja vihu_ammus2.png kahdeksan ruutua vaakarivillä.
+• peliasetukset.js-tiedoston vihu2Osuus määrittää uuden vihollisen osuuden
+  ryhmissä. Ensimmäinen arvo koskee tasoa 1 ja toinen tasoa 2.
+  Oletuksilla 0.15 ja 0.25 jokainen vihollinen on 15 tai 25 prosentin
+  todennäköisyydellä vihu2. Ryhmien koko ja ilmestymistahti säilyvät.
+• Molemmat viholliset käyttävät samaa nopeusaluetta, ammusnopeutta,
+  vahinkoa ja pistearvoa. Vihu2:n lentoradassa on ylimääräinen aalto.
