@@ -23,7 +23,7 @@ function validGame(s){
     ![1,2].includes(s.level)||![0,1].includes(s.ship)||![0,1,2,3].includes(s.difficulty)||
     ![s.score,s.lifetime,s.levelKills,s.lives].every(n=>Number.isSafeInteger(n)&&n>=0)||
     !range(s.energy,0,cfg.energia)||!range(s.x,0,W-256)||!range(s.y,0,H-144)||
-    !range(s.elapsed,0,cfg.tasoSekunnit)||!range(s.cooldown,0,151)||
+    !range(s.elapsed,0,Number.MAX_SAFE_INTEGER)||!range(s.cooldown,0,151)||
     !numeric(s,['sceneTime','time','flight','fire','musicTime','shield','waveDelay','previousRoute','pickupDelay','healFlash']))return false;
  const p=s.pref;
  if(!p||typeof p.sync!=='boolean'||typeof s.muted!=='boolean'||!range(p.bg,0,100)||!range(p.fx,0,100)||
@@ -49,11 +49,19 @@ function getSlot(i){
  }catch{}
  return {raw,error:'Virheellinen tallennus'};
 }
+function displayName(){
+ const input=$('#saveName'),mirror=$('#nameMirror');
+ numberText(mirror,input.value||input.placeholder);
+ mirror.classList.toggle('hint',!input.value);
+ mirror.scrollLeft=input.scrollLeft;
+}
 function initArchive(){
+ $('#saveName').addEventListener('input',displayName);
+ $('#saveName').addEventListener('scroll',()=>{$('#nameMirror').scrollLeft=$('#saveName').scrollLeft});
  for(let i=0;i<5;i++){
    const b=document.createElement('button');
    for(const tag of ['b','strong','em','span'])b.append(document.createElement(tag));
-   b.firstChild.textContent='0'+(i+1);
+   numberText(b.firstChild,'0'+(i+1));
    b.activate=()=>openSlot(i);
    slotButtons.push(b);$('#slotList').append(b);
  }
@@ -68,10 +76,10 @@ function showSlots(i,msg=''){
  slotButtons.forEach((b,j)=>{
    const {data:s,error}=getSlot(j);
    const [,name,points,details]=b.children;
-   name.textContent=s?s.name:error||'Tyhjä paikka';
-   points.textContent=s?pointsText(s.score)+' p':'';
-   details.textContent=s?'Taso '+s.level+' · '+clockText(s.elapsed)+' · '+cfg.vaikeudet[s.difficulty].nimi+' · '+
-     (s.ship?'It Getz It!':'BEER')+' · '+new Date(s.date).toLocaleString('fi-FI',{day:'numeric',month:'numeric',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+   numberText(name,s?s.name:error||'Tyhjä paikka');
+   numberText(points,s?pointsText(s.score)+' p':'');
+   numberText(details,s?'Taso '+s.level+' · '+clockText(s.elapsed)+' · '+cfg.vaikeudet[s.difficulty].nimi+' · '+
+     (s.ship?'It Getz It!':'BEER')+' · '+new Date(s.date).toLocaleString('fi-FI',{day:'numeric',month:'numeric',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'');
    b.setAttribute('aria-disabled',String(!saving&&!s));
  });
  show('slots',msg);choose(slotButtons[i]);
@@ -87,15 +95,15 @@ function archiveBack(){
 function openSlot(i){
  const {data,raw,error}=getSlot(i);
  if(state==='title'){
-   if(!data){statusLine.textContent=error||'Tämä paikka on tyhjä.';return}
+   if(!data){numberText(statusLine,error||'Tämä paikka on tyhjä.');return}
    restoreGame(data);ping();return;
  }
- if(state!=='pause'||raw===undefined){statusLine.textContent=error;return}
+ if(state!=='pause'||raw===undefined){numberText(statusLine,error);return}
  slotIndex=i;previousData=raw;
  const input=$('#saveName');
  input.value='';input.placeholder=slotDefault();
- $('#nameLabel').textContent='Paikka 0'+(i+1)+' · Tallennuksen nimi';
- show('naming');ping();
+ numberText($('#nameLabel'),'Paikka 0'+(i+1)+' · Tallennuksen nimi');
+ show('naming');displayName();ping();
 }
 function editName(e){
  if(e.isComposing)return;
@@ -105,7 +113,7 @@ function editName(e){
  if(e.code==='Escape')return archiveBack();
  if(previousData!==null){
    const old=getSlot(slotIndex).data;
-   $('#oldSave').textContent='Paikka 0'+(slotIndex+1)+' · '+(old?old.name:'Virheellinen tallennus');
+   numberText($('#oldSave'),'Paikka 0'+(slotIndex+1)+' · '+(old?old.name:'Virheellinen tallennus'));
    show('overwrite');ping();
  }else storeGame();
 }
@@ -130,6 +138,6 @@ function restoreGame(s){
  write(lifetimeKey,lifetime);write(prefKey,pref);
  music.muted=menuMusic.muted=s.muted;music.currentTime=Math.max(0,s.musicTime);
  pausedFlight=s.flight;pausedCooldown=s.cooldown;overAge=0;
- $('#points').textContent=score+' p';
+ refreshScore();
  state='pause';show('pause');start(false);draw();
 }

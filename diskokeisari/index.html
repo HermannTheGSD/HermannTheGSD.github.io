@@ -33,6 +33,7 @@ button img{display:block;width:100%;height:auto;image-rendering:pixelated}
 #controls:not([hidden])~#back{width:16cqw}
 #authors{position:absolute;bottom:1.2%;left:1%;font:normal .69cqw/1.26 Arial,sans-serif;color:white;text-shadow:0 1px 2px #000}
 h2,#points{margin:.3cqw 0 1cqw;font:900 2.45cqw monospace;color:#ffe565;text-shadow:0 .2cqw #8a2368;text-transform:uppercase;letter-spacing:.06em}
+#levelScore{font-size:1.16cqw;color:#8dfaff;margin-top:.32cqw}
 #points{position:absolute;left:2%;top:2%;font-size:1.6cqw;pointer-events:none}
 p,small{font:1.2cqw/1.4 Arial;color:#cdc9f7;margin:1cqw 0 .4cqw}
 small:not(:empty){display:block;color:#89edff}
@@ -83,7 +84,25 @@ main:not(.intro) #intro{opacity:0;pointer-events:none}
 #menu.archive .chosen:before{width:7cqw}
 #slotBack,#overwrite button{width:17cqw}
 #saveName{display:block;width:100%;font:bold 1.65cqw monospace;background:#25124b;color:#fff;padding:.85cqw;border:.2cqw solid #ffcc32;outline:none;user-select:text;caret-color:#fff}
-#saveName::placeholder{color:#d8bceb}
+/* The transparent input retains native editing, selection and accessibility. */
+.nameField{position:relative;background:#25124b}
+#saveName,#nameMirror{line-height:1.55;white-space:pre;text-align:left;letter-spacing:0}
+#saveName{position:relative;z-index:1;background:transparent;color:transparent}
+#saveName::placeholder{color:transparent}
+#saveName::selection{background:#96caff66;color:transparent}
+#nameMirror{position:absolute;inset:1.05cqw;font:bold 1.65cqw/1.55 monospace;overflow:hidden}
+#nameMirror.hint{color:#d8bceb}
+.digit{display:inline-block;width:.74em;height:1.11em;vertical-align:-.19em;
+ background:url("assets/luvut.png") no-repeat;background-size:1000% 100%;
+ image-rendering:pixelated;color:transparent;text-shadow:none;font-style:normal;
+ filter:drop-shadow(0 0 .045em #fff) drop-shadow(0 .07em .05em #07001d)}
+#nameMirror .digit{width:1ch;height:1em;vertical-align:-.14em}
+#runScore{font-size:2cqw}
+#points{background:#080420bd;padding:.35cqw .65cqw .5cqw;line-height:1.25}
+#slotList button>span{white-space:nowrap;font-size:1.01cqw}
+#slotList b{white-space:nowrap}
+#slotList strong{min-width:0}
+#slotList button{grid-template-columns:4cqw minmax(0,1fr) auto}
 .archive p{font:1.25cqw/1.5 monospace;color:white;overflow-wrap:anywhere}
 .archive #status{margin:.5cqw 0 0}
 </style>
@@ -94,9 +113,9 @@ main:not(.intro) #intro{opacity:0;pointer-events:none}
 <canvas width="1920" height="1080" aria-label="Diskokeisari – liiku nuolinäppäimillä ja ammu välilyönnillä"></canvas>
 <section id="menu">
 <div id="pause" hidden>
-<button id="resume">Palaa peliin</button>
-<button id="saveRun">Tallenna peli</button>
-<button id="endRun">Lopeta peli</button>
+<button id="resume" class="sprite"><span><img src="assets/PAINIKE_TAKAISIN.png" alt="Palaa peliin" draggable="false"></span></button>
+<button id="saveRun" class="sprite"><span><img src="assets/PAINIKE_TALLENNA_ASETUKSET.png" alt="Tallenna peli" draggable="false"></span></button>
+<button id="endRun" class="sprite"><span><img src="assets/PAINIKE_LOPETA.png" alt="Lopeta peli" draggable="false"></span></button>
 </div>
 <div id="confirm" hidden>
 <h2>Lopetetaanko peli?</h2>
@@ -117,7 +136,7 @@ main:not(.intro) #intro{opacity:0;pointer-events:none}
 <div id="naming" hidden>
 <h2>Tallenna peli</h2>
 <label for="saveName" id="nameLabel"></label>
-<input id="saveName" type="text" maxlength="32" autocomplete="off" spellcheck="false">
+<section class="nameField"><div id="nameMirror" aria-hidden="true"></div><input id="saveName" type="text" maxlength="32" autocomplete="off" spellcheck="false"></section>
 <p>Tyhjä nimi käyttää oletusnimeä.</p>
 <p>Enter · Tallenna　 Esc · Peruuta</p>
 </div>
@@ -177,7 +196,7 @@ main:not(.intro) #intro{opacity:0;pointer-events:none}
 <strong id="total"></strong><small id="continue"></small>
 </section>
 <section id="over" hidden><h2>PELI PÄÄTTYI</h2><div id="finalScore"></div>Enter · Päävalikko</section>
-<div id="points"  hidden></div>
+<div id="points" hidden><div id="runScore"></div><div id="levelScore"></div></div>
 <footer id="authors" hidden>HermannGSDsoftware<br>Mikko Virtanen (Aurec) · OctoSound · AtlasAudio</footer>
 <div id="note" role="status"></div>
 <audio id="menuMusic" loop preload="auto" src="assets/1/aurec-italo-disco-590519.mp3"></audio>

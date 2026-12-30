@@ -36,6 +36,27 @@ scores=Array.isArray(scores)?scores.filter(v=>Number.isSafeInteger(v)&&v>=0).sli
 const lifetimeKey='diskokeisari.total.1',savedTotal=read(lifetimeKey);
 let lifetime=Number.isSafeInteger(savedTotal)&&savedTotal>=0?savedTotal:scores.reduce((a,b)=>a+b,0);
 let ship=0,difficulty=0,carNormal,carAttack,carCrash,garageCar;
+// Keep readable text in the DOM while displaying the corresponding sprite cell.
+let digitSheet;
+function numberText(node,value){
+ const text=String(value);
+ node.textContent='';
+ for(const part of text.match(/[^0-9]+|[0-9]/g)||[]){
+   if(part.length===1&&part>='0'&&part<='9'){
+     const digit=document.createElement('i');
+     digit.className='digit';digit.textContent=part;
+     digit.style.backgroundPosition=(Number(part)*100/9)+'% 0';
+     node.append(digit);
+   }else node.append(document.createTextNode(part));
+ }
+}
+function drawDigits(value,left,top,height){
+ const width=Math.round(height*2/3);
+ for(const d of String(value)){
+   ctx.drawImage(digitSheet,Number(d)*100,0,100,150,left,top,width,height);
+   left+=width;
+ }
+}
 const pointsText=n=>n.toLocaleString('fi-FI');
 function creditPoints(amount){
  const stored=read(lifetimeKey);
@@ -50,8 +71,8 @@ function setupLabels(){
  $('#carShip').setAttribute('aria-pressed',String(!!ship));
  $('#carShip').setAttribute('aria-disabled',String(!available));
  $('#canShip span').textContent=ship?'Valitse':'Valittu';
- $('#carShip span').textContent=!available?'Lukittu · '+pointsText(cfg.autoRaja)+' p':ship?'Valittu':'Valitse';
- $('#balance').textContent='Kerätyt pisteet '+pointsText(lifetime)+' / '+pointsText(cfg.autoRaja);
+ numberText($('#carShip span'),!available?'Lukittu · '+pointsText(cfg.autoRaja)+' p':ship?'Valittu':'Valitse');
+ numberText($('#balance'),'Kerätyt pisteet '+pointsText(lifetime)+' / '+pointsText(cfg.autoRaja));
  $('#garageProgress i').style.width=Math.min(100,lifetime/cfg.autoRaja*100)+'%';
  cfg.vaikeudet.forEach((mode,i)=>$('#mode'+i).setAttribute('aria-pressed',String(i===difficulty)));
  $('#modeInfo').textContent='Valittu · '+cfg.vaikeudet[difficulty].nimi;
@@ -108,14 +129,14 @@ function volumes(){
  for(const a of voices)a.volume=pref.fx/100;
  for(const [id,out] of [['bg','mv'],['fx','sv']]){
    $('#'+id+'Rail').style.setProperty('--value',pref[id]+'%');
-   $('#'+id).value=pref[id];$('#'+out).textContent=pref[id]+' %';
+   $('#'+id).value=pref[id];numberText($('#'+out),pref[id]+' %');
  }
 }
 function play(){
  if(introActive)return;
  const revision=++audioRevision,track=gameTrack()?music:menuMusic;
  (track===music?menuMusic:music).pause();
- blocked=false;$('#note').textContent='';
+ blocked=false;numberText($('#note'),'');
  if(document.hidden||music.muted){track.pause();return}
  track.play().catch(err=>{
    if(revision!==audioRevision||err.name==='AbortError')return;
@@ -244,16 +265,17 @@ volumes();
 const controlArt=['YLOS','ALAS','VASEN','OIKEA','AMMU','TAUKO','MUSIIKKI','KOKORUUTU'];
 const buttons=names.map((name,i)=>{
  const b=document.createElement('button');const img=document.createElement('img');img.src='assets/'+controlArt[i]+'.png';img.alt=name;b.append(img,document.createElement('b'));$('#binds').append(b);
- b.activate=()=>{capture=i;refresh();statusLine.textContent='Paina uutta näppäintä. Esc peruu.'};
+ b.activate=()=>{capture=i;refresh();numberText(statusLine,'Paina uutta näppäintä. Esc peruu.');};
  return b;
 });
 function refresh(){
- buttons.forEach((b,i)=>b.lastChild.textContent=capture===i?'…':pretty(pref.bind[i]));
+ buttons.forEach((b,i)=>numberText(b.lastChild,capture===i?'…':pretty(pref.bind[i])));
  $('#syncValue').textContent=(pref.sync?'Päällä':'Pois');
  $('#sync').setAttribute('aria-pressed',String(pref.sync));
  volumes();
 }
 function show(id,msg=''){
+ if(id==='home')menu.hidden=false;
  cancelPress();
  page=id;capture=-1;$('#authors').hidden=id!=='home'||state!=='title'||introActive;
  for(const section of menu.querySelectorAll(':scope > div'))section.hidden=section.id!==page;
@@ -261,7 +283,7 @@ function show(id,msg=''){
  menu.classList.toggle('hangar',id==='ships');
  $('#back').hidden=isArchive(id)||['home','prepare','ships','difficulty'].includes(id)||state==='pause';
  if(['prepare','ships','difficulty'].includes(id))setupLabels();
- statusLine.textContent=msg;
+ numberText(statusLine,msg);
  refresh();
  if(id==='naming'){
    selected=null;
@@ -285,12 +307,12 @@ $('#back').activate=()=>{
 $('#sync').activate=()=>{pref.sync=!pref.sync;refresh()};
 $('#save').activate=()=>{
  const saved=write(prefKey,pref);
- statusLine.textContent=saved?'Asetukset tallennettu.':'Tallennus selaimeen epäonnistui.';
+ numberText(statusLine,saved?'Asetukset tallennettu.':'Tallennus selaimeen epäonnistui.');
  if(saved)ping();
 };
 $('#reset').activate=()=>{
  pref=defaults();music.muted=menuMusic.muted=false;
- refresh();play();statusLine.textContent='Oletukset palautettu. Tallenna säilyttääksesi ne.';
+ refresh();play();numberText(statusLine,'Oletukset palautettu. Tallenna säilyttääksesi ne.');
 };
 for(const id of ['bg','fx'])$('#'+id).oninput=e=>{
  pref[id]=Number(e.target.value);volumes();
@@ -299,16 +321,22 @@ for(const id of ['bg','fx'])$('#'+id).oninput=e=>{
 $('#fx').onchange=()=>{if(pref.fx)laserSound()};
 let level=1,score=0,levelKills=0;
 
+// All enemies have the same point value. Existing saves already track kills per level.
+function levelPoints(kills=levelKills){return kills*cfg.vihollisPisteet}
+function refreshScore(){
+ numberText($('#runScore'),pointsText(score)+' p');
+ numberText($('#levelScore'),'Taso '+level+' · '+pointsText(levelPoints())+' / '+pointsText(cfg.tasoPisteet)+' p');
+}
 function completeLevel(){
  state='results';sceneTime=0;keys.clear();shots.length=0;fire=0;
  $('#points').hidden=true;
- $('#stageName').textContent='Diskokaupunki · Taso '+level;
+ numberText($('#stageName'),'Diskokaupunki · Taso '+level);
  $('#stageTitle').textContent=level===2?'PELI LÄPÄISTY':'TASO LÄPÄISTY';
- $('#kills').textContent='Tuhotut viholliset: '+levelKills;
- $('#earned').textContent='Tason pisteet: '+levelKills*cfg.vihollisPisteet;
- $('#total').textContent='Yhteensä '+score+' p';
- $('#continue').textContent=level===1?'Seuraavaksi Diskokaupunki · Taso 2':'Enter · Päävalikko';
- if(level===2&&!recordScore())$('#continue').textContent='Tallennus epäonnistui · Enter päävalikkoon';
+ numberText($('#kills'),'Tuhotut viholliset: '+levelKills);
+ numberText($('#earned'),'Tason pisteet: '+levelPoints());
+ numberText($('#total'),'Yhteensä '+score+' p');
+ numberText($('#continue'),level===1?'Seuraavaksi Diskokaupunki · Taso 2':'Enter · Päävalikko');
+ if(level===2&&!recordScore())numberText($('#continue'),'Tallennus epäonnistui · Enter päävalikkoon');
  $('#results').hidden=false;
  play();
 }
@@ -342,7 +370,7 @@ function advanceScene(dt){
    state='level';sceneTime-=darkTime;play();
  }
  if(state==='level'&&sceneTime>=levelTime){
-   state='play';keys.clear();$('#points').textContent=score+' p';$('#points').hidden=false;
+   state='play';keys.clear();refreshScore();$('#points').hidden=false;
  }
 }
 function dim(amount){
@@ -375,8 +403,6 @@ Object.assign(glyph,{
  P:[126,127,99,99,127,126,96,96,96],
  N:[99,115,123,123,111,111,103,99,99],
  T:[127,127,28,28,28,28,28,28,28],
- '2':[126,127,3,3,63,126,96,127,127],
- '1':[12,28,60,12,12,12,12,63,63]
 });
 // Match the 343 × 93 menu artwork using the game's own pixel alphabet.
 Object.assign(glyph,{
@@ -387,7 +413,7 @@ Object.assign(glyph,{
  Y:[99,99,99,54,28,28,28,28,28],
  Ä:[54,0,62,99,99,127,127,99,99]
 });
-for(const id of ['saveRun','replaceSave','keepSave','resume','endRun','yes','no']){
+for(const id of ['replaceSave','keepSave','yes','no']){
  const button=$('#'+id),label=button.textContent;
  const g=layer(343,93);
  g.fillStyle='#000';g.fillRect(10,10,333,83);
@@ -419,7 +445,9 @@ function pixelLine(text,top,unit,ink){
    let left=start;
    for(const c of text){
      const n=width(c);
-     if(c!==' ')glyph[c].forEach((bits,j)=>{
+     if(/[0-9]/.test(c)){
+       if(dy===0)drawDigits(c,left,top-unit,unit*11);
+     }else if(c!==' ')glyph[c].forEach((bits,j)=>{
        for(let i=0;i<n;i++)if(bits&(1<<(n-i-1)))ctx.fillRect(left+i*unit,top+dy+j*unit,unit,unit);
      });
      left+=(n+1)*unit;
@@ -462,7 +490,7 @@ for(const id of ['returnHome','cancelShip','cancelMode'])$('#'+id).activate=()=>
 for(const [i,id] of ['canShip','carShip'].entries()){
  $('#'+id).activate=()=>{
    if(i===1&&lifetime<cfg.autoRaja){
-     statusLine.textContent='Tarvitset vielä '+pointsText(cfg.autoRaja-lifetime)+' pistettä.';
+     numberText(statusLine,'Tarvitset vielä '+pointsText(cfg.autoRaja-lifetime)+' pistettä.');
      backSound();return;
    }
    ship=i;show('prepare');ping();
@@ -515,10 +543,10 @@ addEventListener('keydown',e=>{
  if(k==='Tab'){e.preventDefault();return}
  if(capture>=0){
    e.preventDefault();if(e.repeat)return;
-   if(k==='Escape'){capture=-1;refresh();statusLine.textContent='';return}
-   if(/^(Shift|Alt|Control|Meta|Tab|CapsLock|Unidentified)/.test(k)){statusLine.textContent='Valitse toinen näppäin.';return}
-   if(pref.bind.some((key,i)=>i!==capture&&key===k)){statusLine.textContent='Näppäin on jo käytössä. Valitse toinen.';return}
-   pref.bind[capture]=k;capture=-1;refresh();statusLine.textContent='Muutos käytössä. Tallenna asetuksissa.';return;
+   if(k==='Escape'){capture=-1;refresh();numberText(statusLine,'');return}
+   if(/^(Shift|Alt|Control|Meta|Tab|CapsLock|Unidentified)/.test(k)){numberText(statusLine,'Valitse toinen näppäin.');return}
+   if(pref.bind.some((key,i)=>i!==capture&&key===k)){numberText(statusLine,'Näppäin on jo käytössä. Valitse toinen.');return}
+   pref.bind[capture]=k;capture=-1;refresh();numberText(statusLine,'Muutos käytössä. Tallenna asetuksissa.');return;
  }
  const action=pref.bind.indexOf(k);
  if(state==='fly'||state==='level'){
@@ -588,22 +616,17 @@ function update(dt){
  if(state==='fly'||state==='level'){time+=dt;flight+=dt;advanceScene(dt);return}
  if(state!=='play'){time+=dt;flight+=dt;return}
  if(fall){crashStep(dt);return}
- if(elapsed>=cfg.tasoSekunnit){completeLevel();return}
+ if(levelPoints()>=cfg.tasoPisteet){completeLevel();return}
  // Small substeps prevent fast lasers crossing an enemy between frames.
  while(dt>0&&!fall){
-   const stepTime=Math.min(dt,1/120,cfg.tasoSekunnit-elapsed);dt-=stepTime;
+   const stepTime=Math.min(dt,1/120);dt-=stepTime;
    time+=stepTime;flight+=stepTime;elapsed+=stepTime;
    const dx=keys.has(pref.bind[3])-keys.has(pref.bind[2]),dy=keys.has(pref.bind[1])-keys.has(pref.bind[0]);
    const step=stepTime*670/(Math.hypot(dx,dy)||1);
    x=Math.max(0,Math.min(W-256,x+step*dx));y=Math.max(0,Math.min(H-144,y+step*dy));
    combatStep(stepTime);
-   if(elapsed>=cfg.tasoSekunnit-1e-8){
-     elapsed=cfg.tasoSekunnit;
-     if(!fall)completeLevel();
-     return;
-   }
+   if(state==='results')return;
  }
- $('#points').textContent=score+' p';
 }
 function scroll(img,speed,top){
  const offset=Math.floor(time*speed)%W;
@@ -704,10 +727,10 @@ function makeCarSheet(pic,count,car,exhaust=true){
  return g.canvas;
 }
 const art=cfg.kuvat;
-Promise.all([art.taivas,art.kaupunki,art.lento,art.ammunta,art.laser,art.elamat,art.vihollinen,art.hattu,art.vihollinen2,art.ammus2,art.savu,art.terveys,art.partikkelit,art.auto,art.autoValikko].map(file=>new Promise((resolve,reject)=>{
+Promise.all([art.taivas,art.kaupunki,art.lento,art.ammunta,art.laser,art.elamat,art.vihollinen,art.hattu,art.vihollinen2,art.ammus2,art.savu,art.terveys,art.partikkelit,'luvut.png',art.auto,art.autoValikko].map(file=>new Promise((resolve,reject)=>{
  const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(file);img.src='assets/'+file;
 }))).then(images=>{
- [sky,city,normal,attack,laser,lifePic,enemyPic,hatPic,enemy2Pic,shot2Pic,smokePic,healthPic,particlePic]=images;
+ [sky,city,normal,attack,laser,lifePic,enemyPic,hatPic,enemy2Pic,shot2Pic,smokePic,healthPic,particlePic,digitSheet]=images;
  const car=images[images.length-2];garageCar=images[images.length-1];
  carNormal=makeCarSheet(normal,8,car);
  carAttack=makeCarSheet(attack,3,car);
@@ -715,4 +738,4 @@ Promise.all([art.taivas,art.kaupunki,art.lento,art.ammunta,art.laser,art.elamat,
  const extended=layer(W,H);extended.drawImage(city,0,700,W,1,0,700,W,380);extended.drawImage(city,0,0);city=extended.canvas;
  state='title';go.disabled=false;if(page==='home')show('home');draw();
  requestAnimationFrame(tick);
-}).catch(file=>{enterMenu();go.textContent='LATAUSVIRHE';$('#note').textContent='Tarkista assets/'+file});
+}).catch(file=>{enterMenu();go.textContent='LATAUSVIRHE';numberText($('#note'),'Tarkista assets/'+file)});

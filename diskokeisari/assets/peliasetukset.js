@@ -27,7 +27,7 @@ const peliAsetukset = {
  tolkki:{valiMin:25, valiMax:45, nopeus:355, osuus:0.25},
  varaelamat:3, energia:100, hattuVahinko:20, tormaysVahinko:35,
  paluuSuoja:3, osumaSuoja:0.85, // sekuntia
- tasoSekunnit:120, yhteenvetoSekunnit:6, vihollisPisteet:10,
+ tasoPisteet:5000, yhteenvetoSekunnit:6, vihollisPisteet:10,
  vihu2Osuus:[0.15,0.25], // todennäköisyys vihollista kohti tasoilla 1 ja 2
  ennakkoHeitto:0.35, // todennäköisyys vihollista kohti
  silmukka:0.18, // enintään yksi ehdokas ryhmää kohti

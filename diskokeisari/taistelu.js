@@ -144,7 +144,7 @@ function endFlight(){
  }else{
    state='over';overAge=0;keys.clear();$('#points').hidden=true;
    const saved=recordScore();
-   $('#finalScore').textContent=score+' p'+(saved?'':' · Tallennus epäonnistui');
+   numberText($('#finalScore'),score+' p'+(saved?'':' · Tallennus epäonnistui'));
    $('#over').hidden=false;play();
  }
 }
@@ -229,6 +229,9 @@ function combatStep(dt){
      }else{
        burst(hit.x,hit.y);foes.splice(foes.indexOf(hit),1);
        levelKills++;score+=cfg.vihollisPisteet;creditPoints(cfg.vihollisPisteet);
+       // Resolve victory before any other hits or damage in this step.
+       if(levelPoints()>=cfg.tasoPisteet){completeLevel();return}
+       refreshScore();
      }
    }
    if(hit||s.x>W)shots.splice(i,1);
@@ -316,8 +319,7 @@ function drawVitals(){
  ctx.globalAlpha=x<270&&y>800&&!fall?0.6:1;
  ctx.fillStyle='#06031cdd';ctx.fillRect(22,920,254,138);
  ctx.drawImage(lifePic,32,925,84,84);
- ctx.font='900 58px monospace';ctx.fillStyle='#ff54bc';ctx.fillText(String(lives),127,997);
- ctx.fillStyle='#fff';ctx.fillText(String(lives),124,994);
+ drawDigits(lives,126,936,63);
  const ratio=energy/cfg.energia;
  ctx.fillStyle=healFlash>0?'#64ff84':'#cbd3ff';ctx.fillRect(34,1016,230,30);
  ctx.fillStyle='#150c24';ctx.fillRect(37,1019,224,24);
